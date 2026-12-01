@@ -1,6 +1,8 @@
 {
-  "SKETCHFAB_MODEL_URL": "https://sketchfab.com/models/5523be2e355441679b8fad667176c97b/embed",
-  "SKETCHFAB_MODEL_SOURCE_URL": "https://sketchfab.com/3d-models/fontaine-bartholdi-place-des-terreaux-lyon-5523be2e355441679b8fad667176c97b",
+  "MODEL_3D_URL": "http://10.0.2.2:8766/institut_lumiere_lyon.glb",
+  "MODEL_3D_SOURCE_URL": "https://sketchfab.com/3d-models/institut-lumiere-lyon-2261810fffa84c2b9f6743a5f70413ed",
+  "MODEL_3D_TITLE": "Institut Lumière, Lyon",
+  "MODEL_3D_ATTRIBUTION": "Archéomatique · CC BY-NC 4.0",
   "SUPABASE_URL": "http://127.0.0.1:54321",
   "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0"
 }

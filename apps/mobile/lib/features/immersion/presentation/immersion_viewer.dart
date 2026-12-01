@@ -1,10 +1,12 @@
-import 'dart:async';
-
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:design_tokens/design_tokens.dart';
 import 'package:flutter/material.dart';
-import 'package:webview_flutter/webview_flutter.dart';
+import 'package:model_viewer_plus/model_viewer_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+const _cameraDepart = '0deg 90deg 30%';
+const _cameraProche = 'auto 0deg 0.05m';
+const _cameraHaute = 'auto 90deg auto';
+const _sensibiliteCamera = '0.5';
 
 typedef ImmersionViewerBuilder = Widget Function(
   BuildContext context,
@@ -15,18 +17,24 @@ class ImmersionViewer extends StatefulWidget {
   const ImmersionViewer({
     super.key,
     required this.modelRef,
-    required this.sourceRef,
     required this.titre,
-    required this.attribution,
     required this.onBack,
+    this.sourceRef,
+    this.attribution,
+    this.scale,
+    this.cameraOrbit,
+    this.cameraTarget,
     this.viewerBuilder,
   });
 
   final Uri modelRef;
-  final Uri sourceRef;
+  final Uri? sourceRef;
   final String titre;
-  final String attribution;
+  final String? attribution;
   final VoidCallback onBack;
+  final String? scale;
+  final String? cameraOrbit;
+  final String? cameraTarget;
   final ImmersionViewerBuilder? viewerBuilder;
 
   @override
@@ -34,109 +42,68 @@ class ImmersionViewer extends StatefulWidget {
 }
 
 class _ImmersionViewerState extends State<ImmersionViewer> {
-  WebViewController? _controller;
-  bool _loading = true;
   bool _error = false;
-  bool _sourceOuverte = false;
+  int _tentative = 0;
 
-  @override
-  void initState() {
-    super.initState();
-    if (widget.viewerBuilder == null && !kIsWeb) {
-      _controller = WebViewController();
-      unawaited(_charger(widget.modelRef));
-    } else if (kIsWeb) {
-      _error = true;
-    }
-  }
-
-  Future<void> _charger(Uri url) async {
-    final controller = _controller;
-    if (controller == null) return;
-
-    setState(() {
-      _loading = true;
-      _error = false;
-    });
-
-    try {
-      await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
-      await controller.setNavigationDelegate(
-        NavigationDelegate(
-          onPageStarted: (_) => _mettreAJour(chargement: true),
-          onPageFinished: (_) => _mettreAJour(chargement: false),
-          onWebResourceError: (error) {
-            if (error.isForMainFrame == true) _mettreAJour(erreur: true);
-          },
-        ),
+  Future<void> _ouvrirSource(BuildContext context, Uri sourceRef) async {
+    final ouverte = await launchUrl(sourceRef);
+    if (!ouverte && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Impossible d’ouvrir la source.')),
       );
-      await controller.loadRequest(url);
-    } on PlatformException {
-      _mettreAJour(erreur: true);
     }
-  }
-
-  void _mettreAJour({bool? chargement, bool? erreur}) {
-    if (!mounted) return;
-    setState(() {
-      if (chargement != null) _loading = chargement;
-      if (erreur != null) _error = erreur;
-    });
-  }
-
-  Future<void> _retour() async {
-    final controller = _controller;
-    if (_sourceOuverte && controller != null && await controller.canGoBack()) {
-      _sourceOuverte = false;
-      await controller.goBack();
-      return;
-    }
-    widget.onBack();
-  }
-
-  Future<void> _ouvrirSource() async {
-    _sourceOuverte = true;
-    await _charger(widget.sourceRef);
-  }
-
-  Future<void> _reessayer() async {
-    _sourceOuverte = false;
-    await _charger(widget.modelRef);
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final sourceRef = widget.sourceRef;
+    final attribution = widget.attribution;
     final viewer =
         widget.viewerBuilder?.call(context, widget.modelRef) ??
-        (_controller == null
-            ? const SizedBox.shrink()
-            : WebViewWidget(controller: _controller!));
+        ModelViewer(
+          key: ValueKey(_tentative),
+          src: widget.modelRef.toString(),
+          alt: widget.titre,
+          ar: false,
+          cameraControls: true,
+          disablePan: false,
+          autoRotate: false,
+          loading: Loading.eager,
+          scale: widget.scale,
+          cameraTarget: widget.cameraTarget,
+          cameraOrbit: widget.cameraOrbit ?? _cameraDepart,
+          minCameraOrbit: _cameraProche,
+          maxCameraOrbit: _cameraHaute,
+          javascriptChannels: {
+            JavascriptChannel(
+              'HistoLyon',
+              onMessageReceived: (message) {
+                if (message.message == 'error' && mounted) {
+                  setState(() => _error = true);
+                }
+              },
+            ),
+          },
+          relatedJs:
+              """
+            const viewer = document.querySelector('model-viewer');
+            viewer.setAttribute('orbit-sensitivity', '$_sensibiliteCamera');
+            viewer.addEventListener(
+              'error',
+              () => {
+                if (typeof HistoLyon !== 'undefined') {
+                  HistoLyon.postMessage('error');
+                }
+              }
+            );
+          """,
+        );
 
     return Stack(
       fit: StackFit.expand,
       children: [
         viewer,
-        if (_loading && !_error && widget.viewerBuilder == null)
-          Center(
-            child: Material(
-              borderRadius: BorderRadius.circular(TOK_RADIUS_LG),
-              child: Padding(
-                padding: const EdgeInsets.all(TOK_SPACE_LG),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const CircularProgressIndicator(),
-                    const SizedBox(height: TOK_SPACE_MD),
-                    Text(
-                      'Chargement de la reconstitution…',
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
         if (_error)
           Center(
             child: Material(
@@ -148,7 +115,10 @@ class _ImmersionViewerState extends State<ImmersionViewer> {
                   children: [
                     const Text('La visionneuse 3D est indisponible.'),
                     TextButton(
-                      onPressed: () => unawaited(_reessayer()),
+                      onPressed: () => setState(() {
+                        _error = false;
+                        _tentative++;
+                      }),
                       child: const Text('Réessayer'),
                     ),
                   ],
@@ -163,8 +133,30 @@ class _ImmersionViewerState extends State<ImmersionViewer> {
             bottom: false,
             child: IconButton.filledTonal(
               tooltip: 'Retour au pin',
-              onPressed: () => unawaited(_retour()),
+              onPressed: widget.onBack,
               icon: const Icon(Icons.arrow_back),
+            ),
+          ),
+        ),
+        Positioned(
+          top: 0,
+          right: 0,
+          child: SafeArea(
+            child: IgnorePointer(
+              child: Material(
+                color: theme.colorScheme.surfaceContainer,
+                borderRadius: BorderRadius.circular(TOK_RADIUS_LG),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: TOK_SPACE_MD,
+                    vertical: TOK_SPACE_SM,
+                  ),
+                  child: Text(
+                    'Glisser : tourner · 2 doigts : déplacer / zoomer',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ),
+              ),
             ),
           ),
         ),
@@ -186,14 +178,14 @@ class _ImmersionViewerState extends State<ImmersionViewer> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(widget.titre, style: theme.textTheme.titleMedium),
-                    Text(widget.attribution, style: theme.textTheme.bodySmall),
-                    TextButton.icon(
-                      onPressed: _controller == null
-                          ? null
-                          : () => unawaited(_ouvrirSource()),
-                      icon: const Icon(Icons.open_in_new),
-                      label: const Text('Voir la source sur Sketchfab'),
-                    ),
+                    if (attribution != null && attribution.isNotEmpty)
+                      Text(attribution, style: theme.textTheme.bodySmall),
+                    if (sourceRef != null)
+                      TextButton.icon(
+                        onPressed: () => _ouvrirSource(context, sourceRef),
+                        icon: const Icon(Icons.open_in_new),
+                        label: const Text('Voir la source et la licence'),
+                      ),
                   ],
                 ),
               ),

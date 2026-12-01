@@ -31,6 +31,28 @@
 
   <title>HistoLyon</title>
   <link rel="manifest" href="manifest.json">
+  <script
+    type="module"
+    src="assets/packages/model_viewer_plus/assets/model-viewer.min.js"
+    defer
+  ></script>
+  <script>
+    const configureModelViewer = (element) => {
+      if (!(element instanceof Element)) return;
+      if (element.matches('model-viewer')) {
+        element.setAttribute('orbit-sensitivity', '0.5');
+      }
+      element.querySelectorAll('model-viewer').forEach((viewer) => {
+        viewer.setAttribute('orbit-sensitivity', '0.5');
+      });
+    };
+    new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        mutation.addedNodes.forEach(configureModelViewer);
+      });
+    }).observe(document.documentElement, { childList: true, subtree: true });
+    configureModelViewer(document.documentElement);
+  </script>
 </head>
 <body>
   <!--

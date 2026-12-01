@@ -2,38 +2,45 @@ import 'package:flutter/material.dart';
 
 import 'immersion_viewer.dart';
 
-const _modelUrl = String.fromEnvironment('SKETCHFAB_MODEL_URL');
-const _sourceUrl = String.fromEnvironment('SKETCHFAB_MODEL_SOURCE_URL');
-const _slugFontaine = 'fontaine-bartholdi';
-const _titreFontaine = 'Fontaine Bartholdi, Place des Terreaux, Lyon';
+const _modelUrl = String.fromEnvironment('MODEL_3D_URL');
+const _sourceUrl = String.fromEnvironment('MODEL_3D_SOURCE_URL');
+const _titreModele = String.fromEnvironment('MODEL_3D_TITLE');
+const _attributionModele = String.fromEnvironment('MODEL_3D_ATTRIBUTION');
+const _echelleModele = String.fromEnvironment('MODEL_3D_SCALE');
 
 class Modele3dEcran extends StatelessWidget {
   const Modele3dEcran({
     super.key,
     required this.slug,
     this.modelUrl = _modelUrl,
-    this.sourceUrl = _sourceUrl,
+    this.sourceUrl,
+    this.titre,
+    this.attribution,
+    this.echelle,
     this.viewerBuilder,
   });
 
   final String slug;
   final String modelUrl;
-  final String sourceUrl;
+  final String? sourceUrl;
+  final String? titre;
+  final String? attribution;
+  final String? echelle;
   final ImmersionViewerBuilder? viewerBuilder;
 
   @override
   Widget build(BuildContext context) {
-    final modelRef = _sketchfabUri(modelUrl);
-    final sourceRef = _sketchfabUri(sourceUrl);
-    if (slug != _slugFontaine || modelRef == null || sourceRef == null) {
+    final modelRef = _modeleUri(modelUrl);
+    final sourceRef = _sourceUri(sourceUrl ?? _sourceUrl);
+    if (modelRef == null) {
       return Scaffold(
         appBar: AppBar(),
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Ce modèle 3D est indisponible.'),
-              Text(slug),
+              const Text('Le modèle 3D est indisponible.'),
+              Text(modelUrl),
             ],
           ),
         ),
@@ -44,8 +51,13 @@ class Modele3dEcran extends StatelessWidget {
       body: ImmersionViewer(
         modelRef: modelRef,
         sourceRef: sourceRef,
-        titre: _titreFontaine,
-        attribution: 'Modèle par 3Di · Sketchfab',
+        titre:
+            titre ??
+            (_titreModele.isEmpty ? _titreDepuisSlug(slug) : _titreModele),
+        attribution:
+            attribution ??
+            (_attributionModele.isEmpty ? null : _attributionModele),
+        scale: echelle ?? (_echelleModele.isEmpty ? null : _echelleModele),
         viewerBuilder: viewerBuilder,
         onBack: () => Navigator.of(context).maybePop(),
       ),
@@ -53,10 +65,25 @@ class Modele3dEcran extends StatelessWidget {
   }
 }
 
-Uri? _sketchfabUri(String value) {
+Uri? _modeleUri(String value) {
   final uri = Uri.tryParse(value);
-  if (uri == null || uri.scheme != 'https' || uri.host != 'sketchfab.com') {
-    return null;
+  if (uri == null || !uri.path.toLowerCase().endsWith('.glb')) return null;
+  if (uri.scheme == 'https' && uri.host.isNotEmpty) return uri;
+  if (uri.scheme == 'http' &&
+      const {'localhost', '127.0.0.1', '10.0.2.2', '::1'}.contains(uri.host)) {
+    return uri;
   }
+  return null;
+}
+
+Uri? _sourceUri(String value) {
+  final uri = Uri.tryParse(value);
+  if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) return null;
   return uri;
 }
+
+String _titreDepuisSlug(String slug) => slug
+    .split('-')
+    .where((part) => part.isNotEmpty)
+    .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
+    .join(' ');
