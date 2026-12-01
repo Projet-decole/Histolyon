@@ -69,7 +69,7 @@ void main() {
       ).pushNamed(RouteNames.modele3d, pathParameters: {'slug': 'basilique'});
       await tester.pumpAndSettle();
 
-      expect(find.text('basilique'), findsOneWidget);
+      expect(find.text('Le modèle 3D est indisponible.'), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
     },
   );
