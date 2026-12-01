@@ -5,13 +5,13 @@ import 'package:mobile/features/immersion/presentation/immersion_ecran.dart';
 import 'package:mobile/features/immersion/presentation/immersion_viewer.dart';
 
 void main() {
-  testWidgets('ouvre le modèle Sketchfab dans la visionneuse', (tester) async {
+  testWidgets('affiche le modèle GLB configuré et sa licence', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Modele3dEcran(
           slug: 'fontaine-bartholdi',
           modelUrl: 'http://127.0.0.1:8766/place_des_terreaux_-_lyon.glb',
-          sourceUrl: 'https://sketchfab.com/3d-models/fontaine-bartholdi-place-des-terreaux-lyon-5523be2e355441679b8fad667176c97b',
+          sourceUrl: 'https://sketchfab.com/3d-models/place-des-terreaux-lyon-ebfc82e2176e48f2b3ec339922ee4c5a',
           viewerBuilder: (context, modelRef) =>
               const SizedBox(key: Key('moteur-3d')),
         ),
@@ -22,24 +22,21 @@ void main() {
 
     expect(
       viewer.modelRef,
-      Uri.https(
-        '127.0.0.1:8766',
-        '/place_des_terreaux_-_lyon.glb',
-      ),
+      Uri.parse('http://127.0.0.1:8766/place_des_terreaux_-_lyon.glb'),
     );
     expect(
       viewer.sourceRef,
       Uri.https(
         'sketchfab.com',
-        '/3d-models/fontaine-bartholdi-place-des-terreaux-lyon-5523be2e355441679b8fad667176c97b',
+        '/3d-models/place-des-terreaux-lyon-ebfc82e2176e48f2b3ec339922ee4c5a',
       ),
     );
     expect(
-      find.text('Fontaine Bartholdi, Place des Terreaux, Lyon'),
+      find.text('Place des Terreaux, Lyon'),
       findsOneWidget,
     );
-    expect(find.text('Modèle par 3Di · Sketchfab'), findsOneWidget);
-    expect(find.text('Voir la source sur Sketchfab'), findsOneWidget);
+    expect(find.text('JeromeD · CC BY 4.0'), findsOneWidget);
+    expect(find.text('Voir la source et la licence'), findsOneWidget);
     expect(find.byKey(const Key('moteur-3d')), findsOneWidget);
   });
 
@@ -59,7 +56,7 @@ void main() {
           slug: 'fontaine-bartholdi',
           modelUrl: 'http://example.com/fontaine.glb',
           sourceUrl:
-              'https://sketchfab.com/3d-models/fontaine-bartholdi-place-des-terreaux-lyon-5523be2e355441679b8fad667176c97b',
+              'https://sketchfab.com/3d-models/place-des-terreaux-lyon-ebfc82e2176e48f2b3ec339922ee4c5a',
         ),
       ),
     );
