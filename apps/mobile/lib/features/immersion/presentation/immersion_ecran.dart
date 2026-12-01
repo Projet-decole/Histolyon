@@ -1,19 +1,62 @@
 import 'package:flutter/material.dart';
 
-/// Consultation 3D / AR d'un modèle (D8), ouverte au-dessus des onglets.
-///
-/// Écran provisoire posé par le squelette : à remplacer par la vraie
-/// implémentation (voir l'issue GitHub de la feature).
+import 'immersion_viewer.dart';
+
+const _modelUrl = String.fromEnvironment('SKETCHFAB_MODEL_URL');
+const _sourceUrl = String.fromEnvironment('SKETCHFAB_MODEL_SOURCE_URL');
+const _slugFontaine = 'fontaine-bartholdi';
+const _titreFontaine = 'Fontaine Bartholdi, Place des Terreaux, Lyon';
+
 class Modele3dEcran extends StatelessWidget {
-  const Modele3dEcran({super.key, required this.slug});
+  const Modele3dEcran({
+    super.key,
+    required this.slug,
+    this.modelUrl = _modelUrl,
+    this.sourceUrl = _sourceUrl,
+    this.viewerBuilder,
+  });
 
   final String slug;
+  final String modelUrl;
+  final String sourceUrl;
+  final ImmersionViewerBuilder? viewerBuilder;
 
   @override
   Widget build(BuildContext context) {
+    final modelRef = _sketchfabUri(modelUrl);
+    final sourceRef = _sketchfabUri(sourceUrl);
+    if (slug != _slugFontaine || modelRef == null || sourceRef == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Ce modèle 3D est indisponible.'),
+              Text(slug),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Modèle 3D')),
-      body: Center(child: Text(slug)),
+      body: ImmersionViewer(
+        modelRef: modelRef,
+        sourceRef: sourceRef,
+        titre: _titreFontaine,
+        attribution: 'Modèle par 3Di · Sketchfab',
+        viewerBuilder: viewerBuilder,
+        onBack: () => Navigator.of(context).maybePop(),
+      ),
     );
   }
+}
+
+Uri? _sketchfabUri(String value) {
+  final uri = Uri.tryParse(value);
+  if (uri == null || uri.scheme != 'https' || uri.host != 'sketchfab.com') {
+    return null;
+  }
+  return uri;
 }

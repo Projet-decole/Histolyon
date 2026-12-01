@@ -10,6 +10,8 @@ void main() {
       MaterialApp(
         home: Modele3dEcran(
           slug: 'fontaine-bartholdi',
+          modelUrl: 'https://sketchfab.com/models/5523be2e355441679b8fad667176c97b/embed',
+          sourceUrl: 'https://sketchfab.com/3d-models/fontaine-bartholdi-place-des-terreaux-lyon-5523be2e355441679b8fad667176c97b',
           viewerBuilder: (context, modelRef) =>
               const SizedBox(key: Key('moteur-3d')),
         ),
@@ -25,6 +27,19 @@ void main() {
         '/models/5523be2e355441679b8fad667176c97b/embed',
       ),
     );
+    expect(
+      viewer.sourceRef,
+      Uri.https(
+        'sketchfab.com',
+        '/3d-models/fontaine-bartholdi-place-des-terreaux-lyon-5523be2e355441679b8fad667176c97b',
+      ),
+    );
+    expect(
+      find.text('Fontaine Bartholdi, Place des Terreaux, Lyon'),
+      findsOneWidget,
+    );
+    expect(find.text('Modèle par 3Di · Sketchfab'), findsOneWidget);
+    expect(find.text('Voir la source sur Sketchfab'), findsOneWidget);
     expect(find.byKey(const Key('moteur-3d')), findsOneWidget);
   });
 

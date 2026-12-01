@@ -53,7 +53,7 @@ dependencies:
   path_provider: ^2.1.5
   uuid: ^4.6.0
   maplibre: 0.3.7+1
-
+  webview_flutter: ^4.14.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
