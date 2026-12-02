@@ -16,16 +16,20 @@ class CarteEcran extends ConsumerWidget {
     final frise = ref.watch(friseProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Carte')),
-      body: Column(
+      body: Stack(
         children: [
-          const Expanded(child: Center(child: Text('Carte — à venir'))),
-          SafeArea(
-            top: false,
-            child: switch (frise) {
-              AsyncData(:final value) => SliderEpoques(frise: value),
-              AsyncError() => const Text('Les époques sont indisponibles.'),
-              _ => const SizedBox.shrink(),
-            },
+          const Center(child: Text('Carte — à venir')),
+          // Le slider flotte au-dessus du fond de carte (maquette).
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: SafeArea(
+              top: false,
+              child: switch (frise) {
+                AsyncData(:final value) => SliderEpoques(frise: value),
+                AsyncError() => const Text('Les époques sont indisponibles.'),
+                _ => const SizedBox.shrink(),
+              },
+            ),
           ),
         ],
       ),

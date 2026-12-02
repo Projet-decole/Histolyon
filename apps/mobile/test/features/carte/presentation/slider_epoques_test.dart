@@ -8,7 +8,7 @@ import 'package:mobile/features/carte/presentation/slider_epoques.dart';
 
 const _frise = FriseEpoques(
   epoques: [
-    EpoqueFrise(slug: 'a', libelle: 'Époque A', borneDebut: 0, borneFin: 10),
+    EpoqueFrise(slug: 'a', libelle: 'Époque A', borneDebut: -50, borneFin: 10),
     EpoqueFrise(slug: 'b', libelle: 'Époque B', borneDebut: 10, borneFin: 20),
     EpoqueFrise(slug: 'c', libelle: 'Époque C', borneDebut: 20, borneFin: 30),
   ],
@@ -107,5 +107,15 @@ void main() {
 
     expect(container.read(plageEpoquesSelectionProvider), isNull);
     expect(find.text('Époque C'), findsOneWidget);
+  });
+
+  testWidgets('les dates de la frise, avant J.-C. compris', (tester) async {
+    await _monter(tester);
+    expect(find.text('50 av. J.-C. – 30'), findsOneWidget);
+  });
+
+  testWidgets('les dates d’une seule époque', (tester) async {
+    await _monter(tester, plage: (depuis: 'b', jusqua: 'b'));
+    expect(find.text('10 – 20'), findsOneWidget);
   });
 }
