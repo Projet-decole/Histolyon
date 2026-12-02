@@ -68,6 +68,8 @@ class Modele3dEcran extends StatelessWidget {
 Uri? _modeleUri(String value) {
   final uri = Uri.tryParse(value);
   if (uri == null || !uri.path.toLowerCase().endsWith('.glb')) return null;
+  // Modèle embarqué (MVP hors ligne) : un asset Flutter déclaré dans pubspec.
+  if (!uri.hasScheme && uri.path.startsWith('assets/')) return uri;
   if (uri.scheme == 'https' && uri.host.isNotEmpty) return uri;
   if (uri.scheme == 'http' &&
       const {'localhost', '127.0.0.1', '10.0.2.2', '::1'}.contains(uri.host)) {
