@@ -404,7 +404,10 @@ class _Geometrie {
 }
 
 /// Noms au-dessus du rail : ceux des périodes en vue large, ceux des époques
-/// en vue resserrée (CAP-D1.2 R12).
+/// en vue resserrée (CAP-D1.2 R12). Chaque nom garde sa largeur, centré sur
+/// sa période ou son époque et décalé pour rester dans le cadre ; quand deux
+/// noms se chevauchent, le plus étendu reste : un nom absent vaut mieux
+/// qu'un nom tronqué.
 class _Etiquettes extends StatelessWidget {
   const _Etiquettes({required this.frise, required this.geo});
 
@@ -415,7 +418,8 @@ class _Etiquettes extends StatelessWidget {
   Widget build(BuildContext context) {
     final fenetre = geo.fenetre;
     final style = TOK_TYPO_UI_XS.copyWith(color: TOK_COLOR_TEXTE_SECONDAIRE);
-    final noms = <(String, double, double)>[];
+    // (nom, centre, étendue en époques) des noms candidats.
+    final candidats = <(String, double, double)>[];
     if (frise.vueLarge(fenetre)) {
       for (final p in frise.periodes) {
         final rangs = [
@@ -426,40 +430,46 @@ class _Etiquettes extends StatelessWidget {
         final debut = math.max(rangs.first - 0.5, fenetre.debut);
         final fin = math.min(rangs.last + 0.5, fenetre.fin);
         if (fin <= debut) continue;
-        noms.add((
-          p.libelle,
-          geo.x((debut + fin) / 2),
-          (fin - debut) * geo.pas,
-        ));
+        candidats.add((p.libelle, geo.x((debut + fin) / 2), fin - debut));
       }
     } else {
       for (var i = fenetre.debut.ceil(); i <= fenetre.fin.floor(); i++) {
-        noms.add((frise.epoques[i].libelle, geo.x(i.toDouble()), geo.pas));
+        candidats.add((frise.epoques[i].libelle, geo.x(i.toDouble()), 1));
       }
+    }
+    candidats.sort((a, b) => b.$3.compareTo(a.$3));
+    final places = <(String, double, double)>[]; // nom, gauche, largeur
+    for (final (nom, centre, _) in candidats) {
+      final largeur =
+          (TextPainter(
+            text: TextSpan(text: nom, style: style),
+            textDirection: TextDirection.ltr,
+            maxLines: 1,
+          )..layout()).width.ceilToDouble() +
+          1;
+      final gauche = (centre - largeur / 2)
+          .clamp(0.0, math.max(geo.largeur - largeur, 0.0))
+          .toDouble();
+      final libre = places.every(
+        (p) =>
+            gauche + largeur + TOK_SPACE_SM <= p.$2 ||
+            p.$2 + p.$3 + TOK_SPACE_SM <= gauche,
+      );
+      if (libre) places.add((nom, gauche, largeur));
     }
     return SizedBox(
       key: const Key('etiquettes-frise'),
       height: (style.fontSize ?? TOK_SPACE_MD) * (style.height ?? 1),
-      child: ClipRect(
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            for (final (nom, centre, largeur) in noms)
-              Positioned(
-                left: centre - largeur / 2,
-                width: largeur,
-                top: 0,
-                child: Text(
-                  nom,
-                  style: style,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-          ],
-        ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          for (final (nom, gauche, _) in places)
+            Positioned(
+              left: gauche,
+              top: 0,
+              child: Text(nom, style: style, maxLines: 1, softWrap: false),
+            ),
+        ],
       ),
     );
   }
