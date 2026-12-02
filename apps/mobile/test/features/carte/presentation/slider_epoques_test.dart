@@ -153,10 +153,15 @@ void main() {
   ) async {
     await _monter(tester, plage: (depuis: 'b', jusqua: 'c'));
 
-    final debut = tester.getCenter(find.byKey(const Key('dates-debut')));
-    final fin = tester.getCenter(find.byKey(const Key('dates-fin')));
-    expect(debut.dx, moreOrLessEquals(_poignee(tester, 0).dx, epsilon: 1));
-    expect(fin.dx, moreOrLessEquals(_poignee(tester, 1).dx, epsilon: 1));
+    // Chaque poignée est au-dessus de son bloc (centré dessous, ou décalé
+    // pour rester dans la carte près d'un bord).
+    final debut = tester.getRect(find.byKey(const Key('dates-debut')));
+    final fin = tester.getRect(find.byKey(const Key('dates-fin')));
+    final x0 = _poignee(tester, 0).dx;
+    final x1 = _poignee(tester, 1).dx;
+    expect(x0, inInclusiveRange(debut.left, debut.right));
+    expect(x1, inInclusiveRange(fin.left, fin.right));
+    expect(debut.right, lessThan(fin.left));
     expect(_dansLesDates('10', 'dates-debut'), findsOneWidget);
     expect(_dansLesDates('Époque B', 'dates-debut'), findsOneWidget);
     expect(_dansLesDates('30', 'dates-fin'), findsOneWidget);

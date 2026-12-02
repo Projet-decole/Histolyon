@@ -98,8 +98,8 @@ class _SliderEpoquesState extends ConsumerState<SliderEpoques>
   FenetreFrise _fenetreDepart = (debut: 0, fin: 0);
   FenetreFrise _fenetreArrivee = (debut: 0, fin: 0);
 
-  /// Élargissement tant qu'une poignée est tenue au bord.
-  late final Ticker _elargissement = createTicker(_elargir);
+  /// Élargissement ou resserrement de la frise pendant le geste (R13).
+  late final Ticker _elargissement = createTicker(_ajusterFenetre);
   Duration _dernierPas = Duration.zero;
 
   /// Dernier titre affiché, gardé pendant qu'il s'estompe.
@@ -169,44 +169,91 @@ class _SliderEpoquesState extends ConsumerState<SliderEpoques>
   }
 
   /// Place la poignée tenue sous le doigt ; au-delà d'un bord de la frise
-  /// visible, elle s'y arrête et l'élargissement démarre (R13).
+  /// visible, elle s'y arrête et l'élargissement démarre ; dans la moitié
+  /// centrale, le resserrement démarre (R13).
   void _suivreDoigt() {
     final tenue = _tenue;
     final fenetre = _fenetre;
     if (tenue == null || fenetre == null) return;
     final geo = _Geometrie(_largeur, fenetre);
-    final brute = geo.positionBrute(_doigt);
-    final auBord =
-        (brute > fenetre.fin && fenetre.fin < _frise.dernier) ||
-        (brute < fenetre.debut && fenetre.debut > 0);
-    _positions[tenue] = brute.clamp(fenetre.debut, fenetre.fin).toDouble();
-    if (auBord && !_elargissement.isActive) {
+    _positions[tenue] = geo.position(_doigt);
+    if (_ajustement(fenetre) != null && !_elargissement.isActive) {
       _dernierPas = Duration.zero;
       _elargissement.start();
-    } else if (!auBord && _elargissement.isActive) {
-      _elargissement.stop();
     }
   }
 
-  void _elargir(Duration ecoule) {
+  /// Ce que la frise doit faire sous le doigt : s'élargir vers la fin ou le
+  /// début (bord atteint), se resserrer vers son cadrage (poignée dans la
+  /// moitié centrale), ou rien (`null`).
+  ({bool elargir, bool versLaFin})? _ajustement(FenetreFrise fenetre) {
+    final geo = _Geometrie(_largeur, fenetre);
+    final brute = geo.positionBrute(_doigt);
+    if (brute > fenetre.fin && fenetre.fin < _frise.dernier) {
+      return (elargir: true, versLaFin: true);
+    }
+    if (brute < fenetre.debut && fenetre.debut > 0) {
+      return (elargir: true, versLaFin: false);
+    }
+    final relatif =
+        (geo.x(_positions[_tenue!]) - geo.x(fenetre.debut)) /
+        math.max(geo.x(fenetre.fin) - geo.x(fenetre.debut), 1);
+    final cible = _cadrageEnCours();
+    final resserrable =
+        cible.debut > fenetre.debut + 1e-3 || cible.fin < fenetre.fin - 1e-3;
+    if (relatif >= 0.25 && relatif <= 0.75 && resserrable) {
+      return (elargir: false, versLaFin: true);
+    }
+    return null;
+  }
+
+  /// Cadrage de la plage telle qu'elle se calerait maintenant (R12).
+  FenetreFrise _cadrageEnCours() => _frise.cadrer(
+    _frise.caler(math.min(_positions[0], _positions[1])),
+    _frise.caler(math.max(_positions[0], _positions[1])),
+  );
+
+  /// Un pas de l'élargissement ou du resserrement, à chaque image.
+  void _ajusterFenetre(Duration ecoule) {
     final fenetre = _fenetre;
     if (fenetre == null || _tenue == null) return;
     final dt = (ecoule - _dernierPas).inMicroseconds / 1e6;
     _dernierPas = ecoule;
+    final ajustement = _ajustement(fenetre);
+    if (ajustement == null) {
+      _elargissement.stop();
+      return;
+    }
     final geo = _Geometrie(_largeur, fenetre);
-    final versLaFin = geo.positionBrute(_doigt) > fenetre.fin;
-    // Plus le doigt s'enfonce dans le bord, plus la frise s'élargit vite.
-    final bord = versLaFin ? geo.x(fenetre.fin) : geo.x(fenetre.debut);
-    final profondeur = ((_doigt - bord).abs() / (_zonePrise / 2)).clamp(
-      0.25,
-      1.0,
-    );
-    setState(() {
-      _fenetre = _frise.elargir(
+    final FenetreFrise suivante;
+    if (ajustement.elargir) {
+      // Plus le doigt s'enfonce dans le bord, plus la frise s'élargit vite.
+      final bord = ajustement.versLaFin
+          ? geo.x(fenetre.fin)
+          : geo.x(fenetre.debut);
+      final profondeur = ((_doigt - bord).abs() / (_zonePrise / 2)).clamp(
+        0.25,
+        1.0,
+      );
+      suivante = _frise.elargir(
         fenetre,
-        versLaFin: versLaFin,
+        versLaFin: ajustement.versLaFin,
         epoques: _vitesseElargissement * profondeur * dt,
       );
+    } else {
+      // Chaque bord se rapproche de son cadrage, sans jamais reculer.
+      final cible = _cadrageEnCours();
+      final pas = _vitesseElargissement * dt;
+      suivante = (
+        debut: math.min(
+          fenetre.debut + pas,
+          math.max(fenetre.debut, cible.debut),
+        ),
+        fin: math.max(fenetre.fin - pas, math.min(fenetre.fin, cible.fin)),
+      );
+    }
+    setState(() {
+      _fenetre = suivante;
       _suivreDoigt();
     });
   }
@@ -344,26 +391,12 @@ class _SliderEpoquesState extends ConsumerState<SliderEpoques>
             ),
           ),
         ),
-        CustomSingleChildLayout(
-          delegate: _CentreSur(geo.x((bas + haut) / 2)),
-          child: Column(
-            key: const Key('dates-plage'),
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                _datesPlage(_frise, depuis, jusqua),
-                style: TOK_TYPO_UI_MD.copyWith(
-                  color: TOK_COLOR_TEXTE_SECONDAIRE,
-                ),
-              ),
-              Text(
-                _libellePlage(_frise, depuis, jusqua),
-                style: TOK_TYPO_UI_SM.copyWith(
-                  color: TOK_COLOR_TEXTE_SECONDAIRE,
-                ),
-              ),
-            ],
-          ),
+        _Dates(
+          frise: _frise,
+          depuis: depuis,
+          jusqua: jusqua,
+          xDebut: geo.x(bas),
+          xFin: geo.x(haut),
         ),
       ],
     );
@@ -568,34 +601,123 @@ class _Poignee extends StatelessWidget {
   );
 }
 
-/// Centre l'enfant sur l'abscisse donnée, sans le laisser déborder.
-class _CentreSur extends SingleChildLayoutDelegate {
-  _CentreSur(this.centre);
+/// Sous chaque poignée, la date et l'époque de son bord (R5) ; un seul bloc
+/// centré quand les poignées sont superposées ou trop proches pour deux.
+/// Les blocs peuvent déborder dans la marge de la carte pour rester alignés
+/// sur leur poignée.
+class _Dates extends StatelessWidget {
+  const _Dates({
+    required this.frise,
+    required this.depuis,
+    required this.jusqua,
+    required this.xDebut,
+    required this.xFin,
+  });
 
-  final double centre;
+  final FriseEpoques frise;
+  final int depuis;
+  final int jusqua;
+  final double xDebut;
+  final double xFin;
 
-  @override
-  BoxConstraints getConstraintsForChild(BoxConstraints contraintes) =>
-      contraintes.loosen();
-
-  @override
-  Size getSize(BoxConstraints contraintes) => Size(
-    contraintes.maxWidth,
-    TOK_TYPO_UI_MD.fontSize! * TOK_TYPO_UI_MD.height! +
-        TOK_TYPO_UI_SM.fontSize! * TOK_TYPO_UI_SM.height!,
+  static final _date = TOK_TYPO_UI_MD.copyWith(
+    color: TOK_COLOR_TEXTE_SECONDAIRE,
+  );
+  static final _epoque = TOK_TYPO_UI_SM.copyWith(
+    color: TOK_COLOR_TEXTE_SECONDAIRE,
   );
 
   @override
-  Offset getPositionForChild(Size taille, Size enfant) => Offset(
-    (centre - enfant.width / 2).clamp(
-      0,
-      math.max(taille.width - enfant.width, 0),
-    ),
-    0,
-  );
+  Widget build(BuildContext context) {
+    final hauteur =
+        _date.fontSize! * _date.height! + _epoque.fontSize! * _epoque.height!;
+    return SizedBox(
+      height: hauteur,
+      child: LayoutBuilder(
+        builder: (context, contraintes) {
+          final largeur = contraintes.maxWidth;
+          final debut = (
+            _annee(frise.epoques[depuis].borneDebut),
+            frise.epoques[depuis].libelle,
+          );
+          final fin = (
+            _annee(frise.epoques[jusqua].borneFin),
+            frise.epoques[jusqua].libelle,
+          );
+          final gauche = _place(debut, xDebut, largeur);
+          final droite = _place(fin, xFin, largeur);
+          final separes =
+              depuis != jusqua &&
+              gauche.$1 + gauche.$2 + TOK_SPACE_SM <= droite.$1;
+          final blocs = separes
+              ? [
+                  (const Key('dates-debut'), debut, gauche.$1),
+                  (const Key('dates-fin'), fin, droite.$1),
+                ]
+              : [
+                  () {
+                    final plage = (
+                      _datesPlage(frise, depuis, jusqua),
+                      _libellePlage(frise, depuis, jusqua),
+                    );
+                    return (
+                      const Key('dates-plage'),
+                      plage,
+                      _place(plage, (xDebut + xFin) / 2, largeur).$1,
+                    );
+                  }(),
+                ];
+          return Stack(
+            clipBehavior: Clip.none,
+            children: [
+              for (final (cle, (date, epoque), left) in blocs)
+                Positioned(
+                  left: left,
+                  top: 0,
+                  child: Column(
+                    key: cle,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(date, style: _date, maxLines: 1, softWrap: false),
+                      Text(
+                        epoque,
+                        style: _epoque,
+                        maxLines: 1,
+                        softWrap: false,
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
 
-  @override
-  bool shouldRelayout(_CentreSur ancien) => ancien.centre != centre;
+  /// Bord gauche et largeur d'un bloc centré sur [centre], gardé dans la
+  /// carte (son rembourrage compris).
+  (double, double) _place(
+    (String, String) bloc,
+    double centre,
+    double largeur,
+  ) {
+    double mesure(String texte, TextStyle style) =>
+        (TextPainter(
+          text: TextSpan(text: texte, style: style),
+          textDirection: TextDirection.ltr,
+          maxLines: 1,
+        )..layout()).width.ceilToDouble() +
+        1;
+    final l = math.max(mesure(bloc.$1, _date), mesure(bloc.$2, _epoque));
+    final gauche = (centre - l / 2)
+        .clamp(
+          -TOK_SPACE_LG,
+          math.max(largeur + TOK_SPACE_LG - l, -TOK_SPACE_LG),
+        )
+        .toDouble();
+    return (gauche, l);
+  }
 }
 
 String _libellePlage(FriseEpoques frise, int depuis, int jusqua) {
