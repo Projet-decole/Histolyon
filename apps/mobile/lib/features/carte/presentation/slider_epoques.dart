@@ -318,7 +318,7 @@ class _SliderEpoquesState extends ConsumerState<SliderEpoques>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Etiquettes(frise: _frise, geo: geo),
+        _Etiquettes(frise: _frise, geo: geo, depuis: depuis, jusqua: jusqua),
         GestureDetector(
           key: const Key('rail-frise'),
           behavior: HitTestBehavior.opaque,
@@ -442,16 +442,32 @@ class _Geometrie {
 /// noms se chevauchent, le plus étendu reste : un nom absent vaut mieux
 /// qu'un nom tronqué.
 class _Etiquettes extends StatelessWidget {
-  const _Etiquettes({required this.frise, required this.geo});
+  const _Etiquettes({
+    required this.frise,
+    required this.geo,
+    required this.depuis,
+    required this.jusqua,
+  });
 
   final FriseEpoques frise;
   final _Geometrie geo;
 
+  /// La plage calée, dont les noms ressortent (R5).
+  final int depuis;
+  final int jusqua;
+
   @override
   Widget build(BuildContext context) {
     final fenetre = geo.fenetre;
-    final style = TOK_TYPO_UI_XS.copyWith(color: TOK_COLOR_TEXTE_SECONDAIRE);
-    // (nom, centre, étendue en époques) des noms candidats.
+    // Noms de la plage en brique, graisse 500 (7,2:1 sur la carte) ; les
+    // autres en brun doux, graisse 400 (9,1:1). Inter s'arrête à 500.
+    final enAvant = TOK_TYPO_UI_XS.copyWith(color: TOK_COLOR_PRIMARY_FONCE);
+    final discret = TOK_TYPO_UI_XS.copyWith(
+      color: TOK_COLOR_TEXTE_SECONDAIRE,
+      fontWeight: FontWeight.w400,
+    );
+    // (nom, centre, priorité) des noms candidats : les bouts de la plage
+    // d'abord, puis le reste de la plage, puis les plus étendus.
     final candidats = <(String, double, double)>[];
     if (frise.vueLarge(fenetre)) {
       for (final p in frise.periodes) {
@@ -463,16 +479,30 @@ class _Etiquettes extends StatelessWidget {
         final debut = math.max(rangs.first - 0.5, fenetre.debut);
         final fin = math.min(rangs.last + 0.5, fenetre.fin);
         if (fin <= debut) continue;
-        candidats.add((p.libelle, geo.x((debut + fin) / 2), fin - debut));
+        final dansLaPlage = rangs.last >= depuis && rangs.first <= jusqua;
+        final bout = rangs.contains(depuis) || rangs.contains(jusqua);
+        candidats.add((
+          p.libelle,
+          geo.x((debut + fin) / 2),
+          (bout ? 200 : 0) + (dansLaPlage ? 100 : 0) + fin - debut,
+        ));
       }
     } else {
       for (var i = fenetre.debut.ceil(); i <= fenetre.fin.floor(); i++) {
-        candidats.add((frise.epoques[i].libelle, geo.x(i.toDouble()), 1));
+        final bout = i == depuis || i == jusqua;
+        final dansLaPlage = i >= depuis && i <= jusqua;
+        candidats.add((
+          frise.epoques[i].libelle,
+          geo.x(i.toDouble()),
+          (bout ? 200 : 0) + (dansLaPlage ? 100 : 0) + 1,
+        ));
       }
     }
     candidats.sort((a, b) => b.$3.compareTo(a.$3));
-    final places = <(String, double, double)>[]; // nom, gauche, largeur
-    for (final (nom, centre, _) in candidats) {
+    // nom, gauche, largeur, style
+    final places = <(String, double, double, TextStyle)>[];
+    for (final (nom, centre, priorite) in candidats) {
+      final style = priorite >= 100 ? enAvant : discret;
       final largeur =
           (TextPainter(
             text: TextSpan(text: nom, style: style),
@@ -488,15 +518,15 @@ class _Etiquettes extends StatelessWidget {
             gauche + largeur + TOK_SPACE_SM <= p.$2 ||
             p.$2 + p.$3 + TOK_SPACE_SM <= gauche,
       );
-      if (libre) places.add((nom, gauche, largeur));
+      if (libre) places.add((nom, gauche, largeur, style));
     }
     return SizedBox(
       key: const Key('etiquettes-frise'),
-      height: (style.fontSize ?? TOK_SPACE_MD) * (style.height ?? 1),
+      height: (enAvant.fontSize ?? TOK_SPACE_MD) * (enAvant.height ?? 1),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          for (final (nom, gauche, _) in places)
+          for (final (nom, gauche, _, style) in places)
             Positioned(
               left: gauche,
               top: 0,
@@ -601,10 +631,10 @@ class _Poignee extends StatelessWidget {
   );
 }
 
-/// Sous chaque poignée, la date et l'époque de son bord (R5) ; un seul bloc
-/// centré quand les poignées sont superposées ou trop proches pour deux.
-/// Les blocs peuvent déborder dans la marge de la carte pour rester alignés
-/// sur leur poignée.
+/// Sous chaque poignée, la date de son bord (R5) ; un seul bloc centré quand
+/// les poignées sont superposées ou trop proches pour deux. Les noms sont
+/// tous au-dessus du rail. Les blocs peuvent déborder de 8 px dans la marge
+/// de la carte pour rester alignés sur leur poignée.
 class _Dates extends StatelessWidget {
   const _Dates({
     required this.frise,
@@ -620,72 +650,50 @@ class _Dates extends StatelessWidget {
   final double xDebut;
   final double xFin;
 
-  static final _date = TOK_TYPO_UI_MD.copyWith(
-    color: TOK_COLOR_TEXTE_SECONDAIRE,
-  );
-  static final _epoque = TOK_TYPO_UI_SM.copyWith(
+  static final _style = TOK_TYPO_UI_MD.copyWith(
     color: TOK_COLOR_TEXTE_SECONDAIRE,
   );
 
   @override
   Widget build(BuildContext context) {
-    final hauteur =
-        _date.fontSize! * _date.height! + _epoque.fontSize! * _epoque.height!;
     return SizedBox(
-      height: hauteur,
+      height: _style.fontSize! * _style.height!,
       child: LayoutBuilder(
         builder: (context, contraintes) {
           final largeur = contraintes.maxWidth;
-          final debut = (
-            _annee(frise.epoques[depuis].borneDebut),
-            frise.epoques[depuis].libelle,
-          );
-          final fin = (
-            _annee(frise.epoques[jusqua].borneFin),
-            frise.epoques[jusqua].libelle,
-          );
+          final debut = _annee(frise.epoques[depuis].borneDebut);
+          final fin = _annee(frise.epoques[jusqua].borneFin);
           final gauche = _place(debut, xDebut, largeur);
           final droite = _place(fin, xFin, largeur);
           final separes =
               depuis != jusqua &&
               gauche.$1 + gauche.$2 + TOK_SPACE_SM <= droite.$1;
+          final plage = _datesPlage(frise, depuis, jusqua);
           final blocs = separes
               ? [
                   (const Key('dates-debut'), debut, gauche.$1),
                   (const Key('dates-fin'), fin, droite.$1),
                 ]
               : [
-                  () {
-                    final plage = (
-                      _datesPlage(frise, depuis, jusqua),
-                      _libellePlage(frise, depuis, jusqua),
-                    );
-                    return (
-                      const Key('dates-plage'),
-                      plage,
-                      _place(plage, (xDebut + xFin) / 2, largeur).$1,
-                    );
-                  }(),
+                  (
+                    const Key('dates-plage'),
+                    plage,
+                    _place(plage, (xDebut + xFin) / 2, largeur).$1,
+                  ),
                 ];
           return Stack(
             clipBehavior: Clip.none,
             children: [
-              for (final (cle, (date, epoque), left) in blocs)
+              for (final (cle, date, left) in blocs)
                 Positioned(
                   left: left,
                   top: 0,
-                  child: Column(
+                  child: Text(
+                    date,
                     key: cle,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(date, style: _date, maxLines: 1, softWrap: false),
-                      Text(
-                        epoque,
-                        style: _epoque,
-                        maxLines: 1,
-                        softWrap: false,
-                      ),
-                    ],
+                    style: _style,
+                    maxLines: 1,
+                    softWrap: false,
                   ),
                 ),
             ],
@@ -697,19 +705,14 @@ class _Dates extends StatelessWidget {
 
   /// Bord gauche et largeur d'un bloc centré sur [centre], gardé dans la
   /// carte, à 8 px au plus dans son rembourrage.
-  (double, double) _place(
-    (String, String) bloc,
-    double centre,
-    double largeur,
-  ) {
-    double mesure(String texte, TextStyle style) =>
+  (double, double) _place(String texte, double centre, double largeur) {
+    final l =
         (TextPainter(
-          text: TextSpan(text: texte, style: style),
+          text: TextSpan(text: texte, style: _style),
           textDirection: TextDirection.ltr,
           maxLines: 1,
         )..layout()).width.ceilToDouble() +
         1;
-    final l = math.max(mesure(bloc.$1, _date), mesure(bloc.$2, _epoque));
     final gauche = (centre - l / 2)
         .clamp(
           -TOK_SPACE_SM,
@@ -718,12 +721,6 @@ class _Dates extends StatelessWidget {
         .toDouble();
     return (gauche, l);
   }
-}
-
-String _libellePlage(FriseEpoques frise, int depuis, int jusqua) {
-  final debut = frise.epoques[depuis].libelle;
-  if (depuis == jusqua) return debut;
-  return '$debut – ${frise.epoques[jusqua].libelle}';
 }
 
 /// « 476 – 1492 », « 680 av. J.-C. – 476 » (années négatives = avant J.-C.).

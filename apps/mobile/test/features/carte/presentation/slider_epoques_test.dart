@@ -56,7 +56,11 @@ Future<double> _pas(WidgetTester tester) async =>
 /// Un texte de l'étiquette des dates, sous le rail (la rangée de noms au-dessus
 /// du rail peut afficher les mêmes époques).
 Finder _dansLesDates(String texte, [String bloc = 'dates-plage']) =>
-    find.descendant(of: find.byKey(Key(bloc)), matching: find.text(texte));
+    find.descendant(
+      of: find.byKey(Key(bloc)),
+      matching: find.text(texte),
+      matchRoot: true,
+    );
 
 double _opaciteTitre(WidgetTester tester) => tester
     .widget<AnimatedOpacity>(
