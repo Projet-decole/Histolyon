@@ -120,5 +120,14 @@ Lucide `route`, couleur `TOK-COLOR-TEXTE-SECONDAIRE`. Distance d’un parcours (
 ## ICN-UI-ETAPES — Étapes
 Lucide `milestone`, couleur `TOK-COLOR-TEXTE-SECONDAIRE`. Nombre d’étapes d’un parcours.
 
+## ICN-UI-FAVORI — Favori
+Lucide `heart`. Ajouter ou retirer un lieu ou un parcours des favoris, et état vide des favoris sur le profil (favoris locaux, #101). Couleur `TOK-COLOR-TEXTE-PRINCIPAL`, `TOK-COLOR-PRIMARY` quand l'élément est en favori.
+
+## ICN-UI-SUPPRIMER — Supprimer
+Lucide `trash-2`. Retirer un favori de la liste du profil. Couleur `TOK-COLOR-TEXTE-SECONDAIRE`.
+
+## ICN-UI-LE-SAVIEZ-VOUS — Le saviez-vous
+Lucide `lightbulb`. Signe de l'encart « Le saviez-vous » dans la consultation d'un pin (CAP-D2.6). Couleur `TOK-COLOR-OR-ACCENT`.
+
 ## Hors MVP
-Tous les autres identifiants de l’inventaire, avec leur nom Lucide, restent à documenter ici quand leur fonction passe en MVP : lecture audio (`play`, `pause`), favori (`heart`), partage (`share`), signalement (`flag`), recherche (`search`), filtre (`sliders-horizontal`), couche cartographique (`layers`), création (`plus`), visibilité d’un mot de passe (`eye`, `eye-off`), caméra (`camera`), notification (`bell`), anonymat (`user-x`), provenance éditoriale (`badge-check`) et communautaire (`users`), vérification en cours (`clock`), mode surprise (`dice-5`), mode présentation (`monitor-play`), langue (`languages`), et les 10 icônes du back-office (`circle-check`, `circle-x`, `shield-check`, `book-open-check`, `circle-arrow-up`, `archive`, `archive-restore`, `layout-dashboard`, `list`, `eye`). Les 11 versions 14 px des catégories sont reportées dans la source (à produire à la validation visuelle).
+Tous les autres identifiants de l’inventaire, avec leur nom Lucide, restent à documenter ici quand leur fonction passe en MVP : lecture audio (`play`, `pause`), partage (`share`), signalement (`flag`), recherche (`search`), filtre (`sliders-horizontal`), couche cartographique (`layers`), création (`plus`), visibilité d’un mot de passe (`eye`, `eye-off`), caméra (`camera`), notification (`bell`), anonymat (`user-x`), provenance éditoriale (`badge-check`) et communautaire (`users`), vérification en cours (`clock`), mode surprise (`dice-5`), mode présentation (`monitor-play`), langue (`languages`), et les 10 icônes du back-office (`circle-check`, `circle-x`, `shield-check`, `book-open-check`, `circle-arrow-up`, `archive`, `archive-restore`, `layout-dashboard`, `list`, `eye`). Les 11 versions 14 px des catégories sont reportées dans la source (à produire à la validation visuelle).
