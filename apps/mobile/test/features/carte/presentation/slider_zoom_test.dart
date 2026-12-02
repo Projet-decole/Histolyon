@@ -116,4 +116,38 @@ void main() {
     expect(plage.depuis, 'e3');
     expect(int.parse(plage.jusqua.substring(1)), greaterThan(4));
   });
+
+  testWidgets(
+    'ramenée au milieu, la poignée resserre la frise pendant le geste',
+    (tester) async {
+      final container = await _monter(
+        tester,
+        plage: (depuis: 'e3', jusqua: 'e3'),
+      );
+      final rail = tester.getRect(find.byKey(const Key('rail-frise')));
+
+      // Élargir d'abord, poignée de fin tenue au bord droit.
+      final geste = await tester.startGesture(_poignee(tester, 1));
+      await geste.moveTo(Offset(rail.right, _poignee(tester, 1).dy));
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      final elargie = _poignee(tester, 0).dx;
+
+      // Puis la ramener au milieu : la frise se resserre avant la relâche, si
+      // bien que la poignée de début (E3) s'éloigne du bord gauche.
+      await geste.moveTo(Offset(rail.center.dx, _poignee(tester, 1).dy));
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(_poignee(tester, 0).dx, greaterThan(elargie + 1));
+      expect(container.read(plageEpoquesSelectionProvider), (
+        depuis: 'e3',
+        jusqua: 'e3',
+      ));
+
+      await geste.up();
+      await tester.pumpAndSettle();
+    },
+  );
 }

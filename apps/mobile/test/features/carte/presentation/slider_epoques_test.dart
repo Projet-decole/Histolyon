@@ -54,10 +54,8 @@ Future<double> _pas(WidgetTester tester) async =>
 
 /// Un texte de l'étiquette des dates, sous le rail (la rangée de noms au-dessus
 /// du rail peut afficher les mêmes époques).
-Finder _dansLesDates(String texte) => find.descendant(
-  of: find.byKey(const Key('dates-plage')),
-  matching: find.text(texte),
-);
+Finder _dansLesDates(String texte, [String bloc = 'dates-plage']) =>
+    find.descendant(of: find.byKey(Key(bloc)), matching: find.text(texte));
 
 double _opaciteTitre(WidgetTester tester) => tester
     .widget<AnimatedOpacity>(
@@ -75,7 +73,8 @@ void main() {
     await _monter(tester);
 
     expect(_poignee(tester, 0).dx, lessThan(_poignee(tester, 1).dx));
-    expect(find.text('Époque A – Époque C'), findsOneWidget);
+    expect(_dansLesDates('Époque A', 'dates-debut'), findsOneWidget);
+    expect(_dansLesDates('Époque C', 'dates-fin'), findsOneWidget);
     expect(_opaciteTitre(tester), 0);
   });
 
@@ -84,7 +83,8 @@ void main() {
 
     expect(find.text('Période 1'), findsOneWidget);
     expect(_opaciteTitre(tester), 1);
-    expect(find.text('Époque A – Époque B'), findsOneWidget);
+    expect(_dansLesDates('Époque A', 'dates-debut'), findsOneWidget);
+    expect(_dansLesDates('Époque B', 'dates-fin'), findsOneWidget);
   });
 
   testWidgets('une seule époque : poignées superposées, un seul libellé', (
@@ -148,17 +148,25 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('les dates suivent les poignées', (tester) async {
+  testWidgets('chaque poignée a sa date et son époque juste en dessous', (
+    tester,
+  ) async {
     await _monter(tester, plage: (depuis: 'b', jusqua: 'c'));
 
-    final etiquette = tester.getCenter(find.byKey(const Key('dates-plage')));
-    final milieu = (_poignee(tester, 0).dx + _poignee(tester, 1).dx) / 2;
-    expect(etiquette.dx, moreOrLessEquals(milieu, epsilon: 1));
+    final debut = tester.getCenter(find.byKey(const Key('dates-debut')));
+    final fin = tester.getCenter(find.byKey(const Key('dates-fin')));
+    expect(debut.dx, moreOrLessEquals(_poignee(tester, 0).dx, epsilon: 1));
+    expect(fin.dx, moreOrLessEquals(_poignee(tester, 1).dx, epsilon: 1));
+    expect(_dansLesDates('10', 'dates-debut'), findsOneWidget);
+    expect(_dansLesDates('Époque B', 'dates-debut'), findsOneWidget);
+    expect(_dansLesDates('30', 'dates-fin'), findsOneWidget);
+    expect(_dansLesDates('Époque C', 'dates-fin'), findsOneWidget);
   });
 
   testWidgets('les dates de la frise, avant J.-C. compris', (tester) async {
     await _monter(tester);
-    expect(find.text('50 av. J.-C. – 30'), findsOneWidget);
+    expect(_dansLesDates('50 av. J.-C.', 'dates-debut'), findsOneWidget);
+    expect(_dansLesDates('30', 'dates-fin'), findsOneWidget);
   });
 
   testWidgets('les dates d’une seule époque', (tester) async {
