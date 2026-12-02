@@ -1,4 +1,3 @@
-import 'package:design_tokens/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -194,7 +193,7 @@ void main() {
   });
 
   testWidgets(
-    'les noms sont tous au-dessus du rail, ceux de la plage en brique',
+    'les noms sont tous au-dessus du rail, ceux de la plage en gras',
     (tester) async {
       await _monter(tester, plage: (depuis: 'b', jusqua: 'c'));
 
@@ -204,9 +203,11 @@ void main() {
           matching: find.text(texte),
         ),
       );
-      expect(nom('Époque B').style?.color, TOK_COLOR_PRIMARY_FONCE);
-      expect(nom('Époque C').style?.color, TOK_COLOR_PRIMARY_FONCE);
-      expect(nom('Époque A').style?.color, TOK_COLOR_TEXTE_SECONDAIRE);
+      expect(nom('Époque B').style?.fontWeight, FontWeight.w700);
+      expect(nom('Époque C').style?.fontWeight, FontWeight.w700);
+      expect(nom('Époque A').style?.fontWeight, FontWeight.w400);
+      // Même couleur pour tous : seule la graisse distingue la plage.
+      expect(nom('Époque B').style?.color, nom('Époque A').style?.color);
       // Plus aucun nom d'époque sous le rail.
       expect(_dansLesDates('Époque B', 'dates-debut'), findsNothing);
     },

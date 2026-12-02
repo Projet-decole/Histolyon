@@ -459,9 +459,12 @@ class _Etiquettes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fenetre = geo.fenetre;
-    // Noms de la plage en brique, graisse 500 (7,2:1 sur la carte) ; les
-    // autres en brun doux, graisse 400 (9,1:1). Inter s'arrête à 500.
-    final enAvant = TOK_TYPO_UI_XS.copyWith(color: TOK_COLOR_PRIMARY_FONCE);
+    // Même couleur pour tous (brun doux, 9,1:1) : seule la graisse distingue
+    // la plage, en gras (exception d'Inter, TOKENS.md).
+    final enAvant = TOK_TYPO_UI_XS.copyWith(
+      color: TOK_COLOR_TEXTE_SECONDAIRE,
+      fontWeight: FontWeight.w700,
+    );
     final discret = TOK_TYPO_UI_XS.copyWith(
       color: TOK_COLOR_TEXTE_SECONDAIRE,
       fontWeight: FontWeight.w400,
