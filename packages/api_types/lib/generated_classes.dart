@@ -52,6 +52,7 @@ extension SupadartClient on SupabaseClient {
   SupabaseQueryBuilder get membre_equipe => from('membre_equipe');
   SupabaseQueryBuilder get trace_validation => from('trace_validation');
   SupabaseQueryBuilder get commentaire => from('commentaire');
+  SupabaseQueryBuilder get periode => from('periode');
   SupabaseQueryBuilder get epoque => from('epoque');
   SupabaseQueryBuilder get parcours => from('parcours');
   SupabaseQueryBuilder get categorie => from('categorie');
@@ -1830,6 +1831,107 @@ class Commentaire implements SupadartClass<Commentaire> {
   }
 }
 
+class Periode implements SupadartClass<Periode> {
+  final String id;
+  final String slug;
+  final String libelle;
+  final int ordre;
+  final DateTime createdAt;
+
+  const Periode({
+    required this.id,
+    required this.slug,
+    required this.libelle,
+    required this.ordre,
+    required this.createdAt,
+  });
+
+  static String get table_name => 'periode';
+  static String get c_id => 'id';
+  static String get c_slug => 'slug';
+  static String get c_libelle => 'libelle';
+  static String get c_ordre => 'ordre';
+  static String get c_createdAt => 'created_at';
+
+  static List<Periode> converter(List<Map<String, dynamic>> data) {
+    return data.map(Periode.fromJson).toList();
+  }
+
+  static Periode converterSingle(Map<String, dynamic> data) {
+    return Periode.fromJson(data);
+  }
+
+  static Map<String, dynamic> _generateMap({
+    String? id,
+    String? slug,
+    String? libelle,
+    int? ordre,
+    DateTime? createdAt,
+  }) {
+    return {
+      if (id != null) 'id': id,
+      if (slug != null) 'slug': slug,
+      if (libelle != null) 'libelle': libelle,
+      if (ordre != null) 'ordre': ordre,
+      if (createdAt != null) 'created_at': createdAt.toUtc().toIso8601String(),
+    };
+  }
+
+  static Map<String, dynamic> insert({
+    String? id,
+    required String slug,
+    required String libelle,
+    required int ordre,
+    DateTime? createdAt,
+  }) {
+    return _generateMap(
+      id: id,
+      slug: slug,
+      libelle: libelle,
+      ordre: ordre,
+      createdAt: createdAt,
+    );
+  }
+
+  static Map<String, dynamic> update({
+    String? id,
+    String? slug,
+    String? libelle,
+    int? ordre,
+    DateTime? createdAt,
+  }) {
+    return _generateMap(
+      id: id,
+      slug: slug,
+      libelle: libelle,
+      ordre: ordre,
+      createdAt: createdAt,
+    );
+  }
+
+  factory Periode.fromJson(Map<String, dynamic> jsonn) {
+    return Periode(
+      id: jsonn['id'] != null ? jsonn['id'].toString() : '',
+      slug: jsonn['slug'] != null ? jsonn['slug'].toString() : '',
+      libelle: jsonn['libelle'] != null ? jsonn['libelle'].toString() : '',
+      ordre: jsonn['ordre'] != null ? int.parse(jsonn['ordre'].toString()) : 0,
+      createdAt: jsonn['created_at'] != null
+          ? DateTime.parse(jsonn['created_at'].toString())
+          : DateTime.fromMillisecondsSinceEpoch(0),
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return _generateMap(
+      id: id,
+      slug: slug,
+      libelle: libelle,
+      ordre: ordre,
+      createdAt: createdAt,
+    );
+  }
+}
+
 class Epoque implements SupadartClass<Epoque> {
   final String id;
   final String slug;
@@ -1838,6 +1940,7 @@ class Epoque implements SupadartClass<Epoque> {
   final int borneFin;
   final int ordre;
   final DateTime createdAt;
+  final String? periodeId;
 
   const Epoque({
     required this.id,
@@ -1847,6 +1950,7 @@ class Epoque implements SupadartClass<Epoque> {
     required this.borneFin,
     required this.ordre,
     required this.createdAt,
+    this.periodeId,
   });
 
   static String get table_name => 'epoque';
@@ -1857,6 +1961,7 @@ class Epoque implements SupadartClass<Epoque> {
   static String get c_borneFin => 'borne_fin';
   static String get c_ordre => 'ordre';
   static String get c_createdAt => 'created_at';
+  static String get c_periodeId => 'periode_id';
 
   static List<Epoque> converter(List<Map<String, dynamic>> data) {
     return data.map(Epoque.fromJson).toList();
@@ -1874,6 +1979,7 @@ class Epoque implements SupadartClass<Epoque> {
     int? borneFin,
     int? ordre,
     DateTime? createdAt,
+    String? periodeId,
   }) {
     return {
       if (id != null) 'id': id,
@@ -1883,6 +1989,7 @@ class Epoque implements SupadartClass<Epoque> {
       if (borneFin != null) 'borne_fin': borneFin,
       if (ordre != null) 'ordre': ordre,
       if (createdAt != null) 'created_at': createdAt.toUtc().toIso8601String(),
+      if (periodeId != null) 'periode_id': periodeId,
     };
   }
 
@@ -1894,6 +2001,7 @@ class Epoque implements SupadartClass<Epoque> {
     required int borneFin,
     required int ordre,
     DateTime? createdAt,
+    String? periodeId,
   }) {
     return _generateMap(
       id: id,
@@ -1903,6 +2011,7 @@ class Epoque implements SupadartClass<Epoque> {
       borneFin: borneFin,
       ordre: ordre,
       createdAt: createdAt,
+      periodeId: periodeId,
     );
   }
 
@@ -1914,6 +2023,7 @@ class Epoque implements SupadartClass<Epoque> {
     int? borneFin,
     int? ordre,
     DateTime? createdAt,
+    String? periodeId,
   }) {
     return _generateMap(
       id: id,
@@ -1923,6 +2033,7 @@ class Epoque implements SupadartClass<Epoque> {
       borneFin: borneFin,
       ordre: ordre,
       createdAt: createdAt,
+      periodeId: periodeId,
     );
   }
 
@@ -1941,6 +2052,9 @@ class Epoque implements SupadartClass<Epoque> {
       createdAt: jsonn['created_at'] != null
           ? DateTime.parse(jsonn['created_at'].toString())
           : DateTime.fromMillisecondsSinceEpoch(0),
+      periodeId: jsonn['periode_id'] != null
+          ? jsonn['periode_id'].toString()
+          : null,
     );
   }
 
@@ -1953,6 +2067,7 @@ class Epoque implements SupadartClass<Epoque> {
       borneFin: borneFin,
       ordre: ordre,
       createdAt: createdAt,
+      periodeId: periodeId,
     );
   }
 }
