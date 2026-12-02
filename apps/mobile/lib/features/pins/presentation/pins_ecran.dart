@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/icones/icone.dart';
+import '../../../core/navigation/bouton_retour.dart';
 import '../../../core/router/route_names.dart';
 import '../domain/fiche_pin.dart';
 
@@ -47,7 +48,7 @@ class _PinEcranState extends ConsumerState<PinEcran> {
     final fiche = ref.watch(fichePinProvider(widget.slug));
     if (fiche.value is FicheRetiree) _fermerPinRetire();
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(leading: const BoutonRetour()),
       body: switch (fiche) {
         AsyncData(value: FicheDisponible() && final f) => _Fiche(f),
         AsyncError() => _Erreur(
@@ -123,7 +124,7 @@ class _Fiche extends StatelessWidget {
           spacing: TOK_SPACE_SM,
           runSpacing: TOK_SPACE_SM,
           children: [
-            _Chip(pin.categorie),
+            _Chip(pin.categorie, icone: Icone.pourCategorie(pin.categorieSlug)),
             for (final e in pin.epoqueLibelles) _Chip(e),
           ],
         ),
@@ -154,9 +155,12 @@ class _Fiche extends StatelessWidget {
 
 /// COMP-CHIP-CATEGORIE / COMP-CHIP-EPOQUE, en affichage seul au MVP.
 class _Chip extends StatelessWidget {
-  const _Chip(this.libelle);
+  const _Chip(this.libelle, {this.icone});
 
   final String libelle;
+
+  /// Icône de catégorie en 20 px (ICONES.md R2) ; aucune pour une époque.
+  final Icone? icone;
 
   @override
   Widget build(BuildContext context) {
@@ -169,7 +173,20 @@ class _Chip extends StatelessWidget {
         color: TOK_COLOR_FOND_SECONDAIRE,
         borderRadius: BorderRadius.circular(TOK_RADIUS_PILL),
       ),
-      child: Text(libelle, style: TOK_TYPO_UI_MD),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icone case final icone?) ...[
+            IconeApp(
+              icone,
+              taille: TailleIcone.md,
+              couleur: TOK_COLOR_TEXTE_PRINCIPAL,
+            ),
+            const SizedBox(width: TOK_SPACE_XS),
+          ],
+          Text(libelle, style: TOK_TYPO_UI_MD),
+        ],
+      ),
     );
   }
 }
@@ -195,7 +212,7 @@ class _SaviezVous extends StatelessWidget {
             children: [
               const IconeApp(
                 Icone.uiLeSaviezVous,
-                couleur: TOK_COLOR_OR_ACCENT,
+                couleur: TOK_COLOR_TEXTE_SECONDAIRE,
               ),
               const SizedBox(width: TOK_SPACE_SM),
               Text('Le saviez-vous', style: TOK_TYPO_UI_LG),
