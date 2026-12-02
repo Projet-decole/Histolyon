@@ -52,6 +52,13 @@ Offset _poignee(WidgetTester tester, int i) =>
 Future<double> _pas(WidgetTester tester) async =>
     (_poignee(tester, 1).dx - _poignee(tester, 0).dx).abs() / 2;
 
+/// Un texte de l'étiquette des dates, sous le rail (la rangée de noms au-dessus
+/// du rail peut afficher les mêmes époques).
+Finder _dansLesDates(String texte) => find.descendant(
+  of: find.byKey(const Key('dates-plage')),
+  matching: find.text(texte),
+);
+
 double _opaciteTitre(WidgetTester tester) => tester
     .widget<AnimatedOpacity>(
       find.ancestor(
@@ -86,7 +93,7 @@ void main() {
     await _monter(tester, plage: (depuis: 'c', jusqua: 'c'));
 
     expect(_poignee(tester, 0), _poignee(tester, 1));
-    expect(find.text('Époque C'), findsOneWidget);
+    expect(_dansLesDates('Époque C'), findsOneWidget);
     expect(find.text('Période 2'), findsOneWidget);
   });
 
@@ -135,7 +142,7 @@ void main() {
     await tester.pump();
 
     expect(container.read(plageEpoquesSelectionProvider), isNull);
-    expect(find.text('Époque C'), findsOneWidget);
+    expect(_dansLesDates('Époque C'), findsOneWidget);
 
     await geste.up();
     await tester.pumpAndSettle();

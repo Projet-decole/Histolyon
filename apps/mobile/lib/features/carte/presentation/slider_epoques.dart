@@ -1,8 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:design_tokens/design_tokens.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,8 +13,15 @@ import '../domain/frise_epoques.dart';
 /// TOK-DUR-STANDARD (MOUVEMENT.md) : calage d'une poignée, fondu du titre.
 const _dureeStandard = Duration(milliseconds: 250);
 
+/// TOK-DUR-LONG : recadrage de la frise visible à la relâche (R12).
+const _dureeLongue = Duration(milliseconds: 400);
+
 /// TOK-DUR-COURT : réaction d'une poignée qu'on saisit.
 const _dureeCourte = Duration(milliseconds: 150);
+
+/// Vitesse d'élargissement de la frise quand une poignée est tenue au bord,
+/// en époques par seconde, au plus profond du bord (CAP-D1.2 R13).
+const _vitesseElargissement = 4.0;
 
 /// Poignée de la maquette (ECR-CARTE-PRINCIPALE--nominal_charge) : 24 pt à
 /// l'œil, cerclage blanc de 3 pt ; zone de prise de 48 dp (cible tactile
@@ -28,16 +36,21 @@ const _largeurGraduation = TOK_SPACE_XS / 3;
 /// Slider d'époques en plage (CAP-D1.2, COMP-SLIDER-EPOQUE, DEC-112).
 ///
 /// Une carte flottante au-dessus du fond de carte : titre de la période en
-/// haut à gauche, rail gradué d'une marque par époque, deux poignées libres,
-/// puis les dates et les époques de la plage, qui suivent les poignées.
+/// haut à gauche, noms des époques ou des périodes, rail gradué d'une marque
+/// par époque, deux poignées libres, puis les dates et les époques de la
+/// plage, qui suivent les poignées.
 ///
 /// Les deux poignées sont libres : la plage va de la plus à gauche à la plus
 /// à droite, si bien qu'une poignée peut passer par-dessus l'autre et que les
 /// rôles « depuis » et « jusqu'à » s'échangent d'eux-mêmes. Pendant le geste,
 /// la poignée suit le doigt et seule la plage affichée change ; à la
 /// relâche, elle se cale sur l'époque la plus proche et la plage partagée est
-/// mise à jour (les pins ne se rechargent qu'à ce moment, R7). Le zoom de la
-/// frise (R12, R13) viendra avec #187.
+/// mise à jour (les pins ne se rechargent qu'à ce moment, R7).
+///
+/// Zoom (R12, R13) : seule une partie de la frise est visible, cadrée au
+/// repos sur la plage avec une époque de marge. Une poignée tenue au bord de
+/// cette partie s'y arrête et la frise s'élargit de ce côté, l'autre bord
+/// restant fixe ; à la relâche, la frise se recadre en douceur.
 class SliderEpoques extends ConsumerStatefulWidget {
   const SliderEpoques({super.key, required this.frise});
 
@@ -48,10 +61,13 @@ class SliderEpoques extends ConsumerStatefulWidget {
 }
 
 class _SliderEpoquesState extends ConsumerState<SliderEpoques>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   /// Position de chaque poignée, en époques (0 = la première). Pas ordonnées :
   /// une poignée peut passer devant l'autre.
   final _positions = <double>[0, 0];
+
+  /// Partie visible de la frise, `null` avant la première synchronisation.
+  FenetreFrise? _fenetre;
 
   /// Poignée tenue par le doigt, `null` au repos.
   int? _tenue;
@@ -60,13 +76,31 @@ class _SliderEpoquesState extends ConsumerState<SliderEpoques>
   /// geste pour que la poignée ne saute pas sous le doigt.
   double _ecart = 0;
 
-  /// Calage animé à la relâche : positions de départ et d'arrivée.
+  /// Dernière abscisse du doigt (écart compris), relue à chaque pas de
+  /// l'élargissement.
+  double _doigt = 0;
+
+  /// Largeur du rail, connue au dernier rendu.
+  double _largeur = 0;
+
+  /// Calage animé à la relâche : positions et fenêtre de départ et d'arrivée.
   late final AnimationController _calage = AnimationController(
     vsync: this,
     duration: _dureeStandard,
   )..addListener(_suivreCalage);
   List<double> _depart = [0, 0];
   List<double> _arrivee = [0, 0];
+
+  late final AnimationController _recadrage = AnimationController(
+    vsync: this,
+    duration: _dureeLongue,
+  )..addListener(_suivreRecadrage);
+  FenetreFrise _fenetreDepart = (debut: 0, fin: 0);
+  FenetreFrise _fenetreArrivee = (debut: 0, fin: 0);
+
+  /// Élargissement tant qu'une poignée est tenue au bord.
+  late final Ticker _elargissement = createTicker(_elargir);
+  Duration _dernierPas = Duration.zero;
 
   /// Dernier titre affiché, gardé pendant qu'il s'estompe.
   String? _dernierTitre;
@@ -75,21 +109,27 @@ class _SliderEpoquesState extends ConsumerState<SliderEpoques>
 
   @override
   void dispose() {
+    _elargissement.dispose();
     _calage.dispose();
+    _recadrage.dispose();
     super.dispose();
   }
 
-  /// Aligne les poignées sur la plage partagée quand elle change ailleurs
-  /// (lancement, parcours), sans toucher à un geste ou un calage en cours.
+  /// Aligne les poignées et la fenêtre sur la plage partagée quand elle
+  /// change ailleurs (lancement, parcours), sans toucher à un geste, un
+  /// calage ou un recadrage en cours.
   void _synchroniser(PlageEpoques? plage) {
-    if (_tenue != null || _calage.isAnimating) return;
+    if (_tenue != null || _calage.isAnimating || _recadrage.isAnimating) {
+      return;
+    }
     final i = _frise.indices(plage);
     final bas = math.min(_positions[0], _positions[1]);
     final haut = math.max(_positions[0], _positions[1]);
-    if (bas == i.depuis && haut == i.jusqua) return;
+    if (_fenetre != null && bas == i.depuis && haut == i.jusqua) return;
     _positions
       ..[0] = i.depuis.toDouble()
       ..[1] = i.jusqua.toDouble();
+    _fenetre = _frise.cadrer(i.depuis, i.jusqua);
   }
 
   void _suivreCalage() {
@@ -101,6 +141,18 @@ class _SliderEpoquesState extends ConsumerState<SliderEpoques>
     });
   }
 
+  void _suivreRecadrage() {
+    final t = Curves.easeInOut.transform(_recadrage.value);
+    double entre(double a, double b) => a + (b - a) * t;
+    setState(
+      () => _fenetre = (
+        debut: entre(_fenetreDepart.debut, _fenetreArrivee.debut),
+        fin: entre(_fenetreDepart.fin, _fenetreArrivee.fin),
+      ),
+    );
+  }
+
+  /// Cale les poignées, publie la plage, puis recadre la frise dessus.
   void _caler() {
     _depart = [..._positions];
     _arrivee = [for (final p in _positions) _frise.caler(p).toDouble()];
@@ -111,6 +163,52 @@ class _SliderEpoquesState extends ConsumerState<SliderEpoques>
         .definir(_frise.plage(bas, haut));
     HapticFeedback.mediumImpact(); // TOK-HAP-FRANC
     _calage.forward(from: 0);
+    _fenetreDepart = _fenetre!;
+    _fenetreArrivee = _frise.cadrer(bas, haut);
+    _recadrage.forward(from: 0);
+  }
+
+  /// Place la poignée tenue sous le doigt ; au-delà d'un bord de la frise
+  /// visible, elle s'y arrête et l'élargissement démarre (R13).
+  void _suivreDoigt() {
+    final tenue = _tenue;
+    final fenetre = _fenetre;
+    if (tenue == null || fenetre == null) return;
+    final geo = _Geometrie(_largeur, fenetre);
+    final brute = geo.positionBrute(_doigt);
+    final auBord =
+        (brute > fenetre.fin && fenetre.fin < _frise.dernier) ||
+        (brute < fenetre.debut && fenetre.debut > 0);
+    _positions[tenue] = brute.clamp(fenetre.debut, fenetre.fin).toDouble();
+    if (auBord && !_elargissement.isActive) {
+      _dernierPas = Duration.zero;
+      _elargissement.start();
+    } else if (!auBord && _elargissement.isActive) {
+      _elargissement.stop();
+    }
+  }
+
+  void _elargir(Duration ecoule) {
+    final fenetre = _fenetre;
+    if (fenetre == null || _tenue == null) return;
+    final dt = (ecoule - _dernierPas).inMicroseconds / 1e6;
+    _dernierPas = ecoule;
+    final geo = _Geometrie(_largeur, fenetre);
+    final versLaFin = geo.positionBrute(_doigt) > fenetre.fin;
+    // Plus le doigt s'enfonce dans le bord, plus la frise s'élargit vite.
+    final bord = versLaFin ? geo.x(fenetre.fin) : geo.x(fenetre.debut);
+    final profondeur = ((_doigt - bord).abs() / (_zonePrise / 2)).clamp(
+      0.25,
+      1.0,
+    );
+    setState(() {
+      _fenetre = _frise.elargir(
+        fenetre,
+        versLaFin: versLaFin,
+        epoques: _vitesseElargissement * profondeur * dt,
+      );
+      _suivreDoigt();
+    });
   }
 
   @override
@@ -150,17 +248,20 @@ class _SliderEpoquesState extends ConsumerState<SliderEpoques>
             ),
           ),
           LayoutBuilder(
-            builder: (context, contraintes) =>
-                _rail(contraintes.maxWidth, depuis, jusqua),
+            builder: (context, contraintes) {
+              _largeur = contraintes.maxWidth;
+              return _rail(depuis, jusqua);
+            },
           ),
         ],
       ),
     );
   }
 
-  /// Le rail, les poignées et l'étiquette des dates, à la largeur donnée.
-  Widget _rail(double largeur, int depuis, int jusqua) {
-    final geo = _Geometrie(largeur, _frise.dernier);
+  /// Les noms, le rail, les poignées et l'étiquette des dates.
+  Widget _rail(int depuis, int jusqua) {
+    final fenetre = _fenetre!;
+    final geo = _Geometrie(_largeur, fenetre);
     final bas = math.min(_positions[0], _positions[1]);
     final haut = math.max(_positions[0], _positions[1]);
     // La poignée la plus à gauche annonce le début, l'autre la fin.
@@ -170,28 +271,31 @@ class _SliderEpoquesState extends ConsumerState<SliderEpoques>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        _Etiquettes(frise: _frise, geo: geo),
         GestureDetector(
+          key: const Key('rail-frise'),
           behavior: HitTestBehavior.opaque,
           // Le geste part du point où le doigt s'est posé, pas de celui où
           // le glissé est reconnu : la poignée ne saute pas.
           dragStartBehavior: DragStartBehavior.down,
           onHorizontalDragStart: (d) {
             _calage.stop();
+            _recadrage.stop();
             final tenue = _plusProche(geo.position(d.localPosition.dx));
             setState(() {
               _tenue = tenue;
               _ecart = geo.x(_positions[tenue]) - d.localPosition.dx;
+              _doigt = d.localPosition.dx + _ecart;
             });
           },
           onHorizontalDragUpdate: (d) {
-            final tenue = _tenue;
-            if (tenue == null) return;
-            setState(
-              () =>
-                  _positions[tenue] = geo.position(d.localPosition.dx + _ecart),
-            );
+            setState(() {
+              _doigt = d.localPosition.dx + _ecart;
+              _suivreDoigt();
+            });
           },
           onHorizontalDragEnd: (_) {
+            _elargissement.stop();
             setState(() => _tenue = null);
             _caler();
           },
@@ -207,7 +311,12 @@ class _SliderEpoquesState extends ConsumerState<SliderEpoques>
               children: [
                 Positioned.fill(
                   child: CustomPaint(
-                    painter: _Rail(geo: geo, bas: bas, haut: haut),
+                    painter: _Rail(
+                      geo: geo,
+                      dernier: _frise.dernier,
+                      bas: bas,
+                      haut: haut,
+                    ),
                   ),
                 ),
                 for (var k = 0; k < 2; k++)
@@ -245,13 +354,12 @@ class _SliderEpoquesState extends ConsumerState<SliderEpoques>
                 _datesPlage(_frise, depuis, jusqua),
                 style: TOK_TYPO_UI_MD.copyWith(
                   color: TOK_COLOR_TEXTE_SECONDAIRE,
-                  fontWeight: FontWeight.w600,
                 ),
               ),
               Text(
                 _libellePlage(_frise, depuis, jusqua),
                 style: TOK_TYPO_UI_SM.copyWith(
-                  color: TOK_COLOR_TEXTE_TERTIAIRE,
+                  color: TOK_COLOR_TEXTE_SECONDAIRE,
                 ),
               ),
             ],
@@ -269,42 +377,118 @@ class _SliderEpoquesState extends ConsumerState<SliderEpoques>
       : 1;
 }
 
-/// Correspondance entre une position (en époques) et un abscisse : le rail
-/// s'arrête à une demi-zone de prise des bords, pour que les poignées des
-/// extrémités restent entièrement saisissables.
+/// Correspondance entre une position (en époques) et une abscisse, pour la
+/// partie visible de la frise : le rail s'arrête à une demi-zone de prise des
+/// bords, pour que les poignées des extrémités restent saisissables.
 class _Geometrie {
-  _Geometrie(this.largeur, this.dernier);
+  _Geometrie(this.largeur, this.fenetre);
 
   final double largeur;
-  final int dernier;
+  final FenetreFrise fenetre;
 
   double get _debut => _zonePrise / 2;
   double get _longueur => math.max(largeur - _zonePrise, 0);
-  double get pas => dernier == 0 ? 0 : _longueur / dernier;
+  double get _etendue => fenetre.fin - fenetre.debut;
 
-  double x(double position) => _debut + position * pas;
+  /// Largeur d'une époque à l'écran.
+  double get pas => _etendue == 0 ? 0 : _longueur / _etendue;
+
+  double x(double position) => _debut + (position - fenetre.debut) * pas;
+
+  /// Position sous l'abscisse, hors de la partie visible comprise.
+  double positionBrute(double x) =>
+      pas == 0 ? fenetre.debut : fenetre.debut + (x - _debut) / pas;
 
   double position(double x) =>
-      pas == 0 ? 0 : ((x - _debut) / pas).clamp(0, dernier).toDouble();
+      positionBrute(x).clamp(fenetre.debut, fenetre.fin).toDouble();
 }
 
-/// Rail sable, plage en orange, une marque verticale par époque.
+/// Noms au-dessus du rail : ceux des périodes en vue large, ceux des époques
+/// en vue resserrée (CAP-D1.2 R12).
+class _Etiquettes extends StatelessWidget {
+  const _Etiquettes({required this.frise, required this.geo});
+
+  final FriseEpoques frise;
+  final _Geometrie geo;
+
+  @override
+  Widget build(BuildContext context) {
+    final fenetre = geo.fenetre;
+    final style = TOK_TYPO_UI_XS.copyWith(color: TOK_COLOR_TEXTE_SECONDAIRE);
+    final noms = <(String, double, double)>[];
+    if (frise.vueLarge(fenetre)) {
+      for (final p in frise.periodes) {
+        final rangs = [
+          for (final s in p.epoques)
+            frise.epoques.indexWhere((e) => e.slug == s),
+        ].where((i) => i >= 0).toList();
+        if (rangs.isEmpty) continue;
+        final debut = math.max(rangs.first - 0.5, fenetre.debut);
+        final fin = math.min(rangs.last + 0.5, fenetre.fin);
+        if (fin <= debut) continue;
+        noms.add((
+          p.libelle,
+          geo.x((debut + fin) / 2),
+          (fin - debut) * geo.pas,
+        ));
+      }
+    } else {
+      for (var i = fenetre.debut.ceil(); i <= fenetre.fin.floor(); i++) {
+        noms.add((frise.epoques[i].libelle, geo.x(i.toDouble()), geo.pas));
+      }
+    }
+    return SizedBox(
+      key: const Key('etiquettes-frise'),
+      height: (style.fontSize ?? TOK_SPACE_MD) * (style.height ?? 1),
+      child: ClipRect(
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            for (final (nom, centre, largeur) in noms)
+              Positioned(
+                left: centre - largeur / 2,
+                width: largeur,
+                top: 0,
+                child: Text(
+                  nom,
+                  style: style,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Rail sable, plage en orange, une marque verticale par époque visible.
 class _Rail extends CustomPainter {
-  _Rail({required this.geo, required this.bas, required this.haut});
+  _Rail({
+    required this.geo,
+    required this.dernier,
+    required this.bas,
+    required this.haut,
+  });
 
   final _Geometrie geo;
+  final int dernier;
   final double bas;
   final double haut;
 
   @override
   void paint(Canvas canvas, Size size) {
     final y = size.height / 2;
+    final fenetre = geo.fenetre;
     final rayon = const Radius.circular(_epaisseurRail / 2);
     canvas.drawRRect(
       RRect.fromLTRBR(
-        geo.x(0),
+        geo.x(fenetre.debut),
         y - _epaisseurRail / 2,
-        geo.x(geo.dernier.toDouble()),
+        geo.x(fenetre.fin),
         y + _epaisseurRail / 2,
         rayon,
       ),
@@ -320,7 +504,7 @@ class _Rail extends CustomPainter {
       ),
       Paint()..color = TOK_COLOR_PRIMARY_CLAIR,
     );
-    for (var i = 0; i <= geo.dernier; i++) {
+    for (var i = fenetre.debut.ceil(); i <= fenetre.fin.floor(); i++) {
       final dansLaPlage = i >= bas - 0.001 && i <= haut + 0.001;
       canvas.drawRRect(
         RRect.fromRectAndRadius(
@@ -341,7 +525,10 @@ class _Rail extends CustomPainter {
 
   @override
   bool shouldRepaint(_Rail ancien) =>
-      ancien.bas != bas || ancien.haut != haut || ancien.geo.pas != geo.pas;
+      ancien.bas != bas ||
+      ancien.haut != haut ||
+      ancien.geo.fenetre != geo.fenetre ||
+      ancien.geo.largeur != geo.largeur;
 }
 
 /// Poignée orange cerclée de blanc, détachée du fond par une ombre ; elle
