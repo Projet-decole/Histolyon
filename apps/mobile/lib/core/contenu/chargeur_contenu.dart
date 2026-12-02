@@ -247,7 +247,13 @@ class ChargeurContenu {
     final cache = _cache;
     if (cache != null) return cache;
     try {
-      final texte = await _bundle.loadString(cheminContenuEmbarque);
+      // Le cache est ici (`_cache`), pas dans l'AssetBundle : celui de
+      // `rootBundle` survit d'un test de widget à l'autre et y garde un
+      // chargement resté en suspens.
+      final texte = await _bundle.loadString(
+        cheminContenuEmbarque,
+        cache: false,
+      );
       return _cache = ContenuEmbarque.depuisJson(texte);
     } catch (e) {
       throw ContenuIndisponible('contenu embarqué illisible : $e');

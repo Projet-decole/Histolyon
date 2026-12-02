@@ -90,6 +90,67 @@
       "ordre": 10
     }
   ],
+  "periodes": [
+    {
+      "id": "a0932c08-334e-4356-992c-85141f489375",
+      "slug": "prehistoire",
+      "libelle": "Préhistoire",
+      "ordre": 1,
+      "epoques": [
+        "prehistoire"
+      ]
+    },
+    {
+      "id": "9284baa3-816a-45cc-a40f-fe1dfdcc9262",
+      "slug": "antiquite",
+      "libelle": "Antiquité",
+      "ordre": 2,
+      "epoques": [
+        "antiquite"
+      ]
+    },
+    {
+      "id": "0ff3c747-0239-4003-a201-59563695d902",
+      "slug": "moyen_age",
+      "libelle": "Moyen Âge",
+      "ordre": 3,
+      "epoques": [
+        "haut_moyen_age",
+        "moyen_age_classique",
+        "bas_moyen_age"
+      ]
+    },
+    {
+      "id": "18dedd91-bbe4-4e0e-af13-ddbe8abab0d4",
+      "slug": "epoque_moderne",
+      "libelle": "Époque moderne",
+      "ordre": 4,
+      "epoques": [
+        "epoque_moderne"
+      ]
+    },
+    {
+      "id": "a5f00117-0072-444f-bc0b-8447a7b38606",
+      "slug": "revolution_xixe_siecle",
+      "libelle": "Révolution et XIXe siècle",
+      "ordre": 5,
+      "epoques": [
+        "revolution_empire",
+        "xixe_siecle"
+      ]
+    },
+    {
+      "id": "a448ce54-6f41-4023-bc56-02a00983183f",
+      "slug": "xxe_xxie_siecles",
+      "libelle": "XXe et XXIe siècles",
+      "ordre": 6,
+      "epoques": [
+        "guerres_mondiales",
+        "xxe_siecle",
+        "xxie_siecle"
+      ]
+    }
+  ],
   "categories": [
     {
       "id": "9df72f8d-a04a-4dc6-a2e4-b32fbb935d5e",

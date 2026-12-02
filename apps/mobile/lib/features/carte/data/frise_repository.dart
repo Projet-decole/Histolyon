@@ -1,6 +1,14 @@
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
 import '../../../core/contenu/chargeur_contenu.dart';
+import '../../../core/contenu/chargeur_contenu_provider.dart';
+import '../../../core/log/app_logger.dart';
 import '../../../core/models/failure.dart';
 import '../../../core/session/session_providers.dart';
+
+part 'frise_repository.g.dart';
+
+const _log = AppLogger('carte');
 
 /// Une époque, position du slider (DEC-112).
 final class EpoqueFrise {
@@ -43,23 +51,80 @@ final class FriseEpoques {
   final List<EpoqueFrise> epoques;
   final List<PeriodeFrise> periodes;
 
-  IndicesPlage indices(PlageEpoques? plage) => throw UnimplementedError();
+  int get dernier => epoques.length - 1;
 
-  PlageEpoques plage(int depuis, int jusqua) => throw UnimplementedError();
+  /// Positions de [plage] ; `null` ou une époque inconnue : toute la frise.
+  IndicesPlage indices(PlageEpoques? plage) {
+    final toute = (depuis: 0, jusqua: dernier);
+    if (plage == null) return toute;
+    final depuis = epoques.indexWhere((e) => e.slug == plage.depuis);
+    final jusqua = epoques.indexWhere((e) => e.slug == plage.jusqua);
+    if (depuis < 0 || jusqua < 0 || depuis > jusqua) return toute;
+    return (depuis: depuis, jusqua: jusqua);
+  }
 
-  PeriodeFrise? periodeDe(int depuis, int jusqua) => throw UnimplementedError();
+  PlageEpoques plage(int depuis, int jusqua) =>
+      (depuis: epoques[depuis].slug, jusqua: epoques[jusqua].slug);
 
-  List<String> slugsDans(int depuis, int jusqua) => throw UnimplementedError();
+  /// La période qui contient toute la plage, ou `null` si elle déborde sur
+  /// plusieurs périodes (titre estompé, carte de base : CAP-D1.2 R6).
+  PeriodeFrise? periodeDe(int depuis, int jusqua) {
+    final slugs = slugsDans(depuis, jusqua);
+    for (final p in periodes) {
+      if (slugs.every(p.epoques.contains)) return p;
+    }
+    return null;
+  }
 
-  int caler(double position) => throw UnimplementedError();
+  List<String> slugsDans(int depuis, int jusqua) => [
+    for (var i = depuis; i <= jusqua; i++) epoques[i].slug,
+  ];
+
+  /// Calage sur l'époque la plus proche (CAP-D1.2 R3).
+  int caler(double position) => position.round().clamp(0, dernier);
 }
 
 /// Lit la frise du slider dans le contenu embarqué (DEC-04, DEC-112).
 class FriseRepository {
   FriseRepository(this._chargeur);
 
-  // ignore: unused_field
   final ChargeurContenu _chargeur;
 
-  Future<Result<FriseEpoques>> frise() => throw UnimplementedError();
+  Future<Result<FriseEpoques>> frise() async {
+    try {
+      final contenu = await _chargeur.charger();
+      final epoques = [...contenu.epoques]
+        ..sort((a, b) => a.ordre.compareTo(b.ordre));
+      final periodes = [...contenu.periodes]
+        ..sort((a, b) => a.ordre.compareTo(b.ordre));
+      return Ok(
+        FriseEpoques(
+          epoques: [
+            for (final e in epoques)
+              EpoqueFrise(
+                slug: e.slug,
+                libelle: e.libelle,
+                borneDebut: e.borneDebut,
+                borneFin: e.borneFin,
+              ),
+          ],
+          periodes: [
+            for (final p in periodes)
+              PeriodeFrise(
+                slug: p.slug,
+                libelle: p.libelle,
+                epoques: p.epoques,
+              ),
+          ],
+        ),
+      );
+    } catch (e, pile) {
+      _log.erreur('lecture de la frise des époques', e, pile);
+      return Err(InconnueFailure('$e'));
+    }
+  }
 }
+
+@riverpod
+FriseRepository friseRepository(Ref ref) =>
+    FriseRepository(ref.watch(chargeurContenuProvider));

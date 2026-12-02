@@ -1,5 +1,5 @@
 // Génère l'instantané de contenu embarqué dans l'app (DEC-04) depuis
-// `content/` : époques, catégories, sources et pins éditoriaux. `content/demo/`
+// `content/` : époques, périodes, catégories, sources et pins éditoriaux. `content/demo/`
 // n'est jamais embarqué.
 //
 // Usage :
@@ -19,6 +19,7 @@ const cheminSortie = 'apps/mobile/assets/contenu/contenu.json';
 /// Dossiers de `content/` embarqués, dans l'ordre de leurs clés JSON.
 const _dossiers = {
   'epoques': 'epoques',
+  'periodes': 'periodes',
   'categories': 'categories',
   'sources': 'sources',
   'pins': 'pins',
@@ -32,7 +33,15 @@ Future<void> main(List<String> args) async {
 /// `racine` : racine du dépôt (le répertoire courant par défaut).
 Future<int> executer(List<String> args, {Directory? racine}) async {
   final base = racine?.path ?? Directory.current.path;
-  final contenu = _genererJson(Directory('$base/content'));
+  final dossierContenu = Directory('$base/content');
+  final incoherences = _verifierPeriodes(dossierContenu);
+  if (incoherences.isNotEmpty) {
+    for (final i in incoherences) {
+      stderr.writeln('tools/gen_contenu_embarque : $i');
+    }
+    return 1;
+  }
+  final contenu = _genererJson(dossierContenu);
   final fichier = File('$base/$cheminSortie');
 
   if (args.contains('--verifier')) {
@@ -65,6 +74,41 @@ String _genererJson(Directory content) {
     );
   }
   return '${const JsonEncoder.withIndent('  ').convert(sortie)}\n';
+}
+
+/// Découpage en périodes (DEC-112) : chaque époque appartient à une seule
+/// période, et les périodes, dans leur ordre, reprennent les époques dans
+/// l'ordre du slider. Renvoie les incohérences, vide si tout va bien.
+List<String> _verifierPeriodes(Directory content) {
+  final epoques = [
+    for (final e in _lireDossier(Directory('${content.path}/epoques')))
+      '${e['slug']}',
+  ];
+  final periodes = _lireDossier(Directory('${content.path}/periodes'));
+  final incoherences = <String>[];
+  final rangees = <String>[];
+  for (final p in periodes) {
+    for (final e in (p['epoques'] as List? ?? const [])) {
+      if (!epoques.contains('$e')) {
+        incoherences.add("période '${p['slug']}' : époque inconnue '$e'.");
+      } else if (rangees.contains('$e')) {
+        incoherences.add("époque '$e' rangée dans plusieurs périodes.");
+      }
+      rangees.add('$e');
+    }
+  }
+  for (final e in epoques) {
+    if (!rangees.contains(e)) {
+      incoherences.add("époque '$e' sans période.");
+    }
+  }
+  if (incoherences.isEmpty && rangees.join(',') != epoques.join(',')) {
+    incoherences.add(
+      "les périodes ne suivent pas l'ordre des époques "
+      '(${rangees.join(', ')} au lieu de ${epoques.join(', ')}).',
+    );
+  }
+  return incoherences;
 }
 
 /// Les YAML d'un dossier, triés par `ordre` puis par `slug` (déterministe).
