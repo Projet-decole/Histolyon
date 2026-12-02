@@ -33,7 +33,6 @@ Kenji comprend le mécanisme sans tutoriel ni texte ; Mme Martin défile entre t
 
 ## Version MVP / reporté
 - MVP : une plage d’époques choisie avec deux poignées, sur les 11 époques de `content/epoques/*.yaml` regroupées en 6 périodes (`content/periodes/*.yaml`, DEC-112) ; un pin appartient à une seule époque (DEC-02).
-- Ticket suivant : le zoom de la frise (R12, R13). Sans lui, la frise entière reste visible.
 - Reporté (S2) : alternative non gestuelle pour les déficiences motrices (QO-102) ; pins multi-époques (CAP-D2.3).
 
 ## Règles
@@ -48,8 +47,8 @@ R8. L’échantillonnage du geste est celui de TOK-TMP-THROTTLE-DRAG-SLIDER. Auc
 R9. Époques et périodes viennent du catalogue de `content/`, pas du code de l’écran (INV-07).
 R10. Au lancement, la plage couvre toute la frise : carte neutre, sans titre, tous les pins (DEC-112).
 R11. Un parcours actif place la plage sur l’époque de l’étape courante à chaque changement d’étape (TOK-CHO-PILOTAGE-AUTOMATIQUE-EPOQUE, DEC-07). Un geste sur le slider prime et arrête ce pilotage, sans interrompre le parcours.
-R12. (Zoom, ticket suivant) La frise visible cadre la plage avec une marge d’une époque de chaque côté ; vue large : noms des périodes, vue resserrée : noms des époques.
-R13. (Zoom, ticket suivant) Le zoom suit le doigt : une poignée au bord de la frise visible s’y arrête et l’échelle s’ajuste, l’autre poignée restant visible.
+R12. Au repos, la frise visible cadre la plage avec une marge d’une époque de chaque côté, et se recadre en douceur à la relâche (TOK-DUR-LONG). Au-delà de 6 époques visibles, on lit les noms des périodes, sinon ceux des époques.
+R13. Pendant le geste, une poignée qui atteint le bord de la frise visible s’y arrête, et la frise s’élargit de ce côté tant que le doigt y reste (jusqu’à 4 époques par seconde, selon la profondeur), l’autre bord restant fixe.
 R14. Au premier lancement, une indication « Glissez pour traverser les époques. » désigne le slider (FLX-A1) ; elle disparaît au premier geste.
 
 ## États et cas limites
