@@ -40,7 +40,7 @@ R1. Deux poignées, « depuis » et « jusqu’à », délimitent une plage d’
 R2. Sur la même époque, les deux poignées se superposent et n’en font plus qu’une.
 R3. À la relâche, la poignée déplacée se cale sur l’époque la plus proche (TOK-CHO-CALAGE-EPOQUE).
 R4. Chaque époque occupe la même largeur sur la frise, quelle que soit sa durée en années.
-R5. La plage est lisible pendant le geste : sous chaque poignée, la date de son bord (un seul bloc si elles sont proches) ; au-dessus du rail, les noms, ceux de la plage en brique.
+R5. La plage est lisible pendant le geste : sous chaque poignée, la date de son bord (un seul bloc si elles sont proches) ; au-dessus du rail, les noms, ceux de la plage en gras.
 R6. Si la plage tient dans une période, son nom s’affiche en titre en haut à gauche du slider ; sinon le titre s’estompe (TOK-DUR-STANDARD) et la carte prend l’apparence de base (CAP-D1.3).
 R7. La carte montre les pins de toutes les époques de la plage. Ils se rechargent en fondu à la fin du geste, jamais pendant.
 R8. L’échantillonnage du geste est celui de TOK-TMP-THROTTLE-DRAG-SLIDER. Aucun repli à fréquence réduite n’est prévu au MVP.

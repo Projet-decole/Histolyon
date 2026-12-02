@@ -99,7 +99,7 @@ Titres uniquement, jamais le texte courant. Graisses 700 et 800. Repli : Georgia
 Récit long ; italique pour les citations. Graisses 400 et 600. Repli : Georgia, puis serif système.
 
 ## TOK-FONT-INTERFACE — Inter
-Libellés, boutons, métadonnées, navigation. Graisses 400 et 500. Jamais pour un titre éditorial.
+Libellés, boutons, métadonnées, navigation. Graisses 400 et 500, et 700 pour une seule exception : les noms de la plage choisie au-dessus du slider d’époques (décision du 02/12/2026, CAP-D1.2 R5). Jamais pour un titre éditorial.
 
 ## Échelle typographique
 Chaque texte de l’app utilise un de ces 12 tokens (fonte, taille, graisse, interligne dans le package).
