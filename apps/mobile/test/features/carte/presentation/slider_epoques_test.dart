@@ -1,3 +1,4 @@
+import 'package:design_tokens/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -73,8 +74,8 @@ void main() {
     await _monter(tester);
 
     expect(_poignee(tester, 0).dx, lessThan(_poignee(tester, 1).dx));
-    expect(_dansLesDates('Époque A', 'dates-debut'), findsOneWidget);
-    expect(_dansLesDates('Époque C', 'dates-fin'), findsOneWidget);
+    expect(_dansLesDates('50 av. J.-C.', 'dates-debut'), findsOneWidget);
+    expect(_dansLesDates('30', 'dates-fin'), findsOneWidget);
     expect(_opaciteTitre(tester), 0);
   });
 
@@ -83,19 +84,20 @@ void main() {
 
     expect(find.text('Période 1'), findsOneWidget);
     expect(_opaciteTitre(tester), 1);
-    expect(_dansLesDates('Époque A', 'dates-debut'), findsOneWidget);
-    expect(_dansLesDates('Époque B', 'dates-fin'), findsOneWidget);
+    expect(_dansLesDates('50 av. J.-C.', 'dates-debut'), findsOneWidget);
+    expect(_dansLesDates('20', 'dates-fin'), findsOneWidget);
   });
 
-  testWidgets('une seule époque : poignées superposées, un seul libellé', (
-    tester,
-  ) async {
-    await _monter(tester, plage: (depuis: 'c', jusqua: 'c'));
+  testWidgets(
+    'une seule époque : poignées superposées, un seul bloc de dates',
+    (tester) async {
+      await _monter(tester, plage: (depuis: 'c', jusqua: 'c'));
 
-    expect(_poignee(tester, 0), _poignee(tester, 1));
-    expect(_dansLesDates('Époque C'), findsOneWidget);
-    expect(find.text('Période 2'), findsOneWidget);
-  });
+      expect(_poignee(tester, 0), _poignee(tester, 1));
+      expect(_dansLesDates('20 – 30'), findsOneWidget);
+      expect(find.text('Période 2'), findsOneWidget);
+    },
+  );
 
   testWidgets('à la relâche, la poignée se cale et la plage est partagée', (
     tester,
@@ -142,15 +144,13 @@ void main() {
     await tester.pump();
 
     expect(container.read(plageEpoquesSelectionProvider), isNull);
-    expect(_dansLesDates('Époque C'), findsOneWidget);
+    expect(_dansLesDates('20 – 30'), findsOneWidget);
 
     await geste.up();
     await tester.pumpAndSettle();
   });
 
-  testWidgets('chaque poignée a sa date et son époque juste en dessous', (
-    tester,
-  ) async {
+  testWidgets('chaque poignée a sa date juste en dessous', (tester) async {
     await _monter(tester, plage: (depuis: 'b', jusqua: 'c'));
 
     // Chaque poignée est au-dessus de son bloc (centré dessous, ou décalé
@@ -163,9 +163,7 @@ void main() {
     expect(x1, inInclusiveRange(fin.left, fin.right));
     expect(debut.right, lessThan(fin.left));
     expect(_dansLesDates('10', 'dates-debut'), findsOneWidget);
-    expect(_dansLesDates('Époque B', 'dates-debut'), findsOneWidget);
     expect(_dansLesDates('30', 'dates-fin'), findsOneWidget);
-    expect(_dansLesDates('Époque C', 'dates-fin'), findsOneWidget);
   });
 
   testWidgets('les dates de la frise, avant J.-C. compris', (tester) async {
@@ -190,4 +188,23 @@ void main() {
     expect(find.bySemanticsLabel('Fin de la plage : Époque B'), findsOneWidget);
     semantique.dispose();
   });
+
+  testWidgets(
+    'les noms sont tous au-dessus du rail, ceux de la plage en brique',
+    (tester) async {
+      await _monter(tester, plage: (depuis: 'b', jusqua: 'c'));
+
+      Text nom(String texte) => tester.widget<Text>(
+        find.descendant(
+          of: find.byKey(const Key('etiquettes-frise')),
+          matching: find.text(texte),
+        ),
+      );
+      expect(nom('Époque B').style?.color, TOK_COLOR_PRIMARY_FONCE);
+      expect(nom('Époque C').style?.color, TOK_COLOR_PRIMARY_FONCE);
+      expect(nom('Époque A').style?.color, TOK_COLOR_TEXTE_SECONDAIRE);
+      // Plus aucun nom d'époque sous le rail.
+      expect(_dansLesDates('Époque B', 'dates-debut'), findsNothing);
+    },
+  );
 }
