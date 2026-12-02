@@ -44,6 +44,10 @@ final class PeriodeFrise {
 /// Positions d'une plage sur la frise (indices des époques).
 typedef IndicesPlage = ({int depuis, int jusqua});
 
+/// Partie visible de la frise, en époques (bornes non entières pendant un
+/// élargissement ou une animation).
+typedef FenetreFrise = ({double debut, double fin});
+
 /// La frise du slider : époques ordonnées et périodes (CAP-D1.2).
 final class FriseEpoques {
   const FriseEpoques({required this.epoques, required this.periodes});
@@ -79,6 +83,16 @@ final class FriseEpoques {
   List<String> slugsDans(int depuis, int jusqua) => [
     for (var i = depuis; i <= jusqua; i++) epoques[i].slug,
   ];
+
+  FenetreFrise cadrer(int depuis, int jusqua) => throw UnimplementedError();
+
+  bool vueLarge(FenetreFrise fenetre) => throw UnimplementedError();
+
+  FenetreFrise elargir(
+    FenetreFrise fenetre, {
+    required bool versLaFin,
+    required double epoques,
+  }) => throw UnimplementedError();
 
   /// Calage sur l'époque la plus proche (CAP-D1.2 R3).
   int caler(double position) => position.round().clamp(0, dernier);
