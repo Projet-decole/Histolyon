@@ -49,7 +49,7 @@ Bornes et libellés validés par l’historienne (DEC-111), sauf la Préhistoire
 Identifiants du corpus : `EPQ-` + slug en majuscules, `_` → `-` (`moyen_age_classique` donne `EPQ-MOYEN-AGE-CLASSIQUE`).
 
 ## Périodes
-Les époques sont regroupées en périodes (DEC-112, découpage provisoire) : `content/periodes/*.yaml`, avec `slug`, `libelle`, `ordre` et `epoques` (slugs ordonnés). Leurs bornes se déduisent de leurs époques. Chaque époque a une seule période, et celles d’une période sont contiguës (vérifié par `tools/gen_contenu_embarque.dart`). Pas de table SQL avant le S2.
+Les époques sont regroupées en périodes (DEC-112, découpage provisoire) : `content/periodes/*.yaml` (`slug`, `libelle`, `ordre`), et chaque époque nomme la sienne (`periode: <slug>`). Leurs bornes se déduisent de leurs époques, contiguës (vérifié par `tools/gen_contenu_embarque.dart`). SQL : table `periode`, `epoque.periode_id`.
 
 ## Relations
 Référencée par les pins (MVP : un pin, une époque, DEC-02), les parcours (≥ 1, ENT-PARCOURS) et les modèles 3D (exactement 1, ENT-MODELE-3D). Quand un parcours est actif, la plage du slider se place sur l’époque de l’étape courante (DEC-07, DEC-112).
@@ -61,7 +61,7 @@ Aucun statut. Catalogue ouvert, additions seulement (INV-07).
 INV-07 ; INV-08 (liaison n-n possible) ; bornes cohérentes (contrainte SQL).
 
 ## Correspondance SQL
-Table `epoque` : `id`, `slug`, `libelle`, `borne_debut`, `borne_fin`, `ordre`, `created_at` ; contrainte `epoque_bornes_coherentes`. Liaisons : `pin_epoque`, `parcours_epoque`, `modele_3d.epoque_id`. Écart : la source parle d’« année ou expression de période », le SQL fixe des entiers (DEC-74).
+Table `epoque` : `id`, `slug`, `libelle`, `borne_debut`, `borne_fin`, `ordre`, `periode_id`, `created_at` ; contrainte `epoque_bornes_coherentes`. Liaisons : `pin_epoque`, `parcours_epoque`, `modele_3d.epoque_id`. Écart : la source parle d’« année ou expression de période », le SQL fixe des entiers (DEC-74).
 
 ## Hors MVP
 Fragments musicaux par époque ; ajout d’époques.

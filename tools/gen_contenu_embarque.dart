@@ -73,39 +73,51 @@ String _genererJson(Directory content) {
       Directory('${content.path}/${entree.value}'),
     );
   }
+  // Chaque époque nomme sa période ; l'app reçoit aussi, pour chaque
+  // période, la liste ordonnée de ses époques.
+  final epoques = sortie['epoques']! as List<Map<String, Object?>>;
+  for (final p in sortie['periodes']! as List<Map<String, Object?>>) {
+    p['epoques'] = [
+      for (final e in epoques)
+        if (e['periode'] == p['slug']) e['slug'],
+    ];
+  }
   return '${const JsonEncoder.withIndent('  ').convert(sortie)}\n';
 }
 
-/// Découpage en périodes (DEC-112) : chaque époque appartient à une seule
-/// période, et les périodes, dans leur ordre, reprennent les époques dans
-/// l'ordre du slider. Renvoie les incohérences, vide si tout va bien.
+/// Découpage en périodes (DEC-112) : chaque époque nomme une période connue
+/// (`periode`), les époques d'une période sont contiguës dans l'ordre du
+/// slider, et les périodes se suivent dans ce même ordre. Renvoie les
+/// incohérences, vide si tout va bien.
 List<String> _verifierPeriodes(Directory content) {
-  final epoques = [
-    for (final e in _lireDossier(Directory('${content.path}/epoques')))
-      '${e['slug']}',
-  ];
-  final periodes = _lireDossier(Directory('${content.path}/periodes'));
+  final epoques = _lireDossier(Directory('${content.path}/epoques'));
+  final ordres = {
+    for (final p in _lireDossier(Directory('${content.path}/periodes')))
+      '${p['slug']}': (p['ordre'] as int?) ?? 0,
+  };
   final incoherences = <String>[];
-  final rangees = <String>[];
-  for (final p in periodes) {
-    for (final e in (p['epoques'] as List? ?? const [])) {
-      if (!epoques.contains('$e')) {
-        incoherences.add("période '${p['slug']}' : époque inconnue '$e'.");
-      } else if (rangees.contains('$e')) {
-        incoherences.add("époque '$e' rangée dans plusieurs périodes.");
-      }
-      rangees.add('$e');
-    }
-  }
+  final suite = <String>[];
   for (final e in epoques) {
-    if (!rangees.contains(e)) {
-      incoherences.add("époque '$e' sans période.");
+    final periode = e['periode'];
+    if (periode == null) {
+      incoherences.add("époque '${e['slug']}' sans période.");
+    } else if (!ordres.containsKey('$periode')) {
+      incoherences.add("époque '${e['slug']}' : période inconnue '$periode'.");
+    } else if (suite.isEmpty || suite.last != '$periode') {
+      suite.add('$periode');
     }
   }
-  if (incoherences.isEmpty && rangees.join(',') != epoques.join(',')) {
+  if (incoherences.isNotEmpty) return incoherences;
+  if (suite.toSet().length != suite.length) {
     incoherences.add(
-      "les périodes ne suivent pas l'ordre des époques "
-      '(${rangees.join(', ')} au lieu de ${epoques.join(', ')}).',
+      'les époques d\'une période ne sont pas contiguës (${suite.join(', ')}).',
+    );
+  }
+  final triee = [...suite]..sort((a, b) => ordres[a]!.compareTo(ordres[b]!));
+  if (incoherences.isEmpty && triee.join(',') != suite.join(',')) {
+    incoherences.add(
+      "l'ordre des périodes ne suit pas celui des époques "
+      '(${suite.join(', ')}).',
     );
   }
   return incoherences;

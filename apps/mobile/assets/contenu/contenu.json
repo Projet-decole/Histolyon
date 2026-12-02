@@ -7,7 +7,8 @@
       "libelle": "Préhistoire",
       "borne_debut": -5000,
       "borne_fin": -680,
-      "ordre": 0
+      "ordre": 0,
+      "periode": "prehistoire"
     },
     {
       "id": "d67a8516-9938-470f-bf0c-e3d682b88d25",
@@ -15,7 +16,8 @@
       "libelle": "Antiquité",
       "borne_debut": -680,
       "borne_fin": 476,
-      "ordre": 1
+      "ordre": 1,
+      "periode": "antiquite"
     },
     {
       "id": "895b0621-a799-4f12-b90e-9d1985ae8c73",
@@ -23,7 +25,8 @@
       "libelle": "Haut Moyen Âge",
       "borne_debut": 476,
       "borne_fin": 987,
-      "ordre": 2
+      "ordre": 2,
+      "periode": "moyen_age"
     },
     {
       "id": "112e5aae-b1ff-4951-b2a2-71560a541126",
@@ -31,7 +34,8 @@
       "libelle": "Moyen Âge classique",
       "borne_debut": 987,
       "borne_fin": 1328,
-      "ordre": 3
+      "ordre": 3,
+      "periode": "moyen_age"
     },
     {
       "id": "858f3dd0-1384-433d-aa7f-a1d0df518fc5",
@@ -39,7 +43,8 @@
       "libelle": "Bas Moyen Âge",
       "borne_debut": 1328,
       "borne_fin": 1492,
-      "ordre": 4
+      "ordre": 4,
+      "periode": "moyen_age"
     },
     {
       "id": "969b55a2-a27b-4577-a8c2-9d33df1aff2a",
@@ -47,7 +52,8 @@
       "libelle": "Époque moderne",
       "borne_debut": 1492,
       "borne_fin": 1789,
-      "ordre": 5
+      "ordre": 5,
+      "periode": "epoque_moderne"
     },
     {
       "id": "2389c86f-7215-41cb-8f7a-cb4d953239c1",
@@ -55,7 +61,8 @@
       "libelle": "Révolution et Ier Empire",
       "borne_debut": 1789,
       "borne_fin": 1815,
-      "ordre": 6
+      "ordre": 6,
+      "periode": "revolution_xixe_siecle"
     },
     {
       "id": "c0715e21-4bec-4a63-b0c5-dba4f17138d4",
@@ -63,7 +70,8 @@
       "libelle": "XIXe siècle",
       "borne_debut": 1815,
       "borne_fin": 1914,
-      "ordre": 7
+      "ordre": 7,
+      "periode": "revolution_xixe_siecle"
     },
     {
       "id": "913c33d0-d7c8-4880-a9dd-84c5302af43d",
@@ -71,7 +79,8 @@
       "libelle": "Guerres mondiales",
       "borne_debut": 1914,
       "borne_fin": 1945,
-      "ordre": 8
+      "ordre": 8,
+      "periode": "xxe_xxie_siecles"
     },
     {
       "id": "79316513-326e-4c6b-8f6a-9c35bca3d5cd",
@@ -79,7 +88,8 @@
       "libelle": "XXe siècle",
       "borne_debut": 1945,
       "borne_fin": 2000,
-      "ordre": 9
+      "ordre": 9,
+      "periode": "xxe_xxie_siecles"
     },
     {
       "id": "d428b876-df1e-4876-94de-e6190d65223d",
@@ -87,7 +97,8 @@
       "libelle": "XXIe siècle",
       "borne_debut": 2000,
       "borne_fin": 2027,
-      "ordre": 10
+      "ordre": 10,
+      "periode": "xxe_xxie_siecles"
     }
   ],
   "periodes": [

@@ -1,8 +1,6 @@
 # Découpage provisoire (DEC-112), en attendant celui de l'historienne.
-# Les bornes de la période se déduisent de ses époques.
+# Ses époques la nomment (champ `periode`) ; ses bornes s'en déduisent.
 id: 9284baa3-816a-45cc-a40f-fe1dfdcc9262
 slug: antiquite
 libelle: Antiquité
 ordre: 2
-epoques:
-  - antiquite
