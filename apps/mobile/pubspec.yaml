@@ -53,6 +53,7 @@ dependencies:
   path_provider: ^2.1.5
   uuid: ^4.6.0
   maplibre: 0.3.7+1
+  flutter_svg: ^2.5.1
 
 dev_dependencies:
   flutter_test:
