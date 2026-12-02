@@ -696,7 +696,7 @@ class _Dates extends StatelessWidget {
   }
 
   /// Bord gauche et largeur d'un bloc centré sur [centre], gardé dans la
-  /// carte (son rembourrage compris).
+  /// carte, à 8 px au plus dans son rembourrage.
   (double, double) _place(
     (String, String) bloc,
     double centre,
@@ -712,8 +712,8 @@ class _Dates extends StatelessWidget {
     final l = math.max(mesure(bloc.$1, _date), mesure(bloc.$2, _epoque));
     final gauche = (centre - l / 2)
         .clamp(
-          -TOK_SPACE_LG,
-          math.max(largeur + TOK_SPACE_LG - l, -TOK_SPACE_LG),
+          -TOK_SPACE_SM,
+          math.max(largeur + TOK_SPACE_SM - l, -TOK_SPACE_SM),
         )
         .toDouble();
     return (gauche, l);
