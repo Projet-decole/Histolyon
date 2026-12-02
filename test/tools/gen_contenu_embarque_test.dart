@@ -26,6 +26,7 @@ libelle: Seconde
 borne_debut: 1000
 borne_fin: 1500
 ordre: 2
+periode: periode_unique
 ''');
     ecrire('content/epoques/a.yaml', '''
 id: e1
@@ -34,6 +35,7 @@ libelle: Première
 borne_debut: 0
 borne_fin: 1000
 ordre: 1
+periode: periode_unique
 ''');
     ecrire('content/categories/anecdote.yaml', '''
 id: c1
@@ -69,7 +71,6 @@ id: per1
 slug: periode_unique
 libelle: Période unique
 ordre: 1
-epoques: [a_epoque, b_epoque]
 ''');
     // Le contenu de démonstration ne doit jamais être embarqué.
     ecrire('content/demo/pins/demo.yaml', 'id: d1\nslug: demo\n');
@@ -111,54 +112,40 @@ epoques: [a_epoque, b_epoque]
   );
 
   group('découpage en périodes incohérent (DEC-112)', () {
-    void periodes(String a, String b) {
-      File('${racine.path}/content/periodes/p.yaml').deleteSync();
-      ecrire('content/periodes/p1.yaml', a);
-      ecrire('content/periodes/p2.yaml', b);
-    }
+    void epoque(String slug, int ordre, String? periode) => ecrire(
+      'content/epoques/$slug.yaml',
+      'id: $slug\nslug: $slug\nlibelle: $slug\nborne_debut: 0\n'
+          'borne_fin: 1\nordre: $ordre\n'
+          '${periode == null ? '' : 'periode: $periode\n'}',
+    );
+    void periode(String slug, int ordre) => ecrire(
+      'content/periodes/$slug.yaml',
+      'id: $slug\nslug: $slug\nlibelle: $slug\nordre: $ordre\n',
+    );
 
     test('une époque sans période fait échouer', () async {
-      ecrire('content/periodes/p.yaml', '''
-id: per1
-slug: periode_unique
-libelle: Période unique
-ordre: 1
-epoques: [a_epoque]
-''');
+      epoque('c_epoque', 3, null);
       expect(await executer([], racine: racine), 1);
       expect(sortie().existsSync(), isFalse);
     });
 
-    test('une époque dans deux périodes fait échouer', () async {
-      periodes(
-        'id: p1\nslug: p1\nlibelle: Un\nordre: 1\nepoques: [a_epoque]\n',
-        'id: p2\nslug: p2\nlibelle: Deux\nordre: 2\n'
-            'epoques: [a_epoque, b_epoque]\n',
-      );
+    test('une période inconnue fait échouer', () async {
+      epoque('c_epoque', 3, 'inconnue');
       expect(await executer([], racine: racine), 1);
     });
 
-    test('une époque inconnue fait échouer', () async {
-      ecrire('content/periodes/p.yaml', '''
-id: per1
-slug: periode_unique
-libelle: Période unique
-ordre: 1
-epoques: [a_epoque, b_epoque, inconnue]
-''');
+    test('les époques d’une période doivent être contiguës', () async {
+      periode('p2', 2);
+      epoque('c_epoque', 3, 'p2');
+      epoque('d_epoque', 4, 'periode_unique');
       expect(await executer([], racine: racine), 1);
     });
 
-    test(
-      'des périodes qui ne suivent pas l’ordre des époques font échouer',
-      () async {
-        periodes(
-          'id: p1\nslug: p1\nlibelle: Un\nordre: 1\nepoques: [b_epoque]\n',
-          'id: p2\nslug: p2\nlibelle: Deux\nordre: 2\nepoques: [a_epoque]\n',
-        );
-        expect(await executer([], racine: racine), 1);
-      },
-    );
+    test('les périodes suivent l’ordre des époques', () async {
+      periode('p0', 0);
+      epoque('c_epoque', 3, 'p0');
+      expect(await executer([], racine: racine), 1);
+    });
   });
 
   test('la génération est déterministe', () async {
