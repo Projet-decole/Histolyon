@@ -76,6 +76,37 @@ void main() {
     );
   });
 
+  testWidgets('ouvre un modèle embarqué dans les assets de l’app', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Modele3dEcran(
+          slug: 'fontaine-bartholdi',
+          modelUrl: 'assets/modeles/fontaine-bartholdi.glb',
+          viewerBuilder: (context, modelRef) =>
+              const SizedBox(key: Key('moteur-3d')),
+        ),
+      ),
+    );
+
+    final viewer = tester.widget<ImmersionViewer>(find.byType(ImmersionViewer));
+
+    expect(viewer.modelRef, Uri.parse('assets/modeles/fontaine-bartholdi.glb'));
+    expect(find.byKey(const Key('moteur-3d')), findsOneWidget);
+  });
+
+  testWidgets('refuse un chemin local hors des assets', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Modele3dEcran(slug: 'x', modelUrl: '/tmp/fontaine.glb'),
+      ),
+    );
+
+    expect(find.text('Le modèle 3D est indisponible.'), findsOneWidget);
+    expect(find.byType(ImmersionViewer), findsNothing);
+  });
+
   testWidgets('refuse un modèle HTTP hors de la machine locale', (
     tester,
   ) async {
