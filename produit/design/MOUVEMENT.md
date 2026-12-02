@@ -4,7 +4,7 @@ type: document
 titre: "Mouvement : durées, courbes, chorégraphies et comportements"
 statut: mvp
 liens:
-  decisions: [DEC-05, DEC-07, DEC-09, DEC-20]
+  decisions: [DEC-05, DEC-07, DEC-09, DEC-20, DEC-112]
   questions: [QO-804, QO-805, QO-806]
 anciens_ids: []
 sources:
@@ -17,7 +17,7 @@ sources:
   - conception/11-reponse-parametrique/04-mappings-parametriques.yaml:301
   - conception/11-reponse-parametrique/05-comportements-temporels-purs.yaml:37
   - conception/11-reponse-parametrique/05-comportements-temporels-purs.yaml:139
-derniere_verif: 2026-10-24
+derniere_verif: 2026-12-02
 ---
 
 # Mouvement
@@ -97,6 +97,8 @@ Position et échelle mises à jour à 60 Hz pendant un déplacement ou un zoom.
 ## Mappings paramétriques
 
 ## TOK-MAP-SLIDER-VERS-AXES-CARTE — Slider vers les cinq axes du fond
+Depuis DEC-112, l’apparence suit la **période** de la plage, et non plus la position continue du slider : chaque période prend les valeurs de l’ancre de l’époque désignée dans CARTE.md (« Les périodes et leurs apparences »), une plage sur plusieurs périodes prend l’ancre EPQ-XXIE-SIECLE, et le passage d’une ancre à l’autre est un fondu (`TOK-DUR-STANDARD`, `TOK-CRV-EASE-IN-OUT`). Les positions et l’interpolation continue décrites ci-dessous ne s’appliquent plus ; les valeurs des ancres restent la référence du calibrage.
+
 Entrée : position du slider, continue de 0,0 à 1,0. Les dix époques sont des ancres de cet axe (distribution non uniforme, plus large pour les époques anciennes). Sorties interpolées en continu :
 
 | axe | unité | plage indicative |
@@ -147,10 +149,10 @@ En ligne ou hors ligne avec fonds de carte disponibles : opacité des tuiles 1,0
 Chaque chorégraphie liste ses étapes avec leur durée et leur courbe.
 
 ## TOK-CHO-CALAGE-EPOQUE — Calage du slider
-Au relâchement du doigt : le curseur se cale sur l’époque ancrée la plus proche et le fond prend les valeurs de l’ancre (`TOK-DUR-STANDARD`, `TOK-CRV-EASE-OUT`, `TOK-HAP-FRANC`) ; ensuite les pins de l’époque apparaissent en fondu par lot, sans animation pin par pin (`TOK-DUR-COURT`), puis les regroupements sont recalculés, puis, si un parcours est actif, l’atténuation des étapes hors époque. Pendant le glissement, le fond s’interpole sans que les pins se rechargent (`TOK-DUR-CONTINU`, `TOK-CRV-LINEAIRE`).
+Au relâchement du doigt : la poignée déplacée se cale sur l’époque la plus proche (`TOK-DUR-STANDARD`, `TOK-CRV-EASE-OUT`, `TOK-HAP-FRANC`) ; ensuite les pins des époques de la plage apparaissent en fondu par lot, sans animation pin par pin (`TOK-DUR-COURT`), puis les regroupements sont recalculés, puis, si un parcours est actif, l’atténuation des étapes hors époque. Pendant le glissement, la poignée suit le doigt (`TOK-DUR-CONTINU`, `TOK-CRV-LINEAIRE`) et le fond ne change qu’en fondu si la période de la plage change, sans que les pins se rechargent (DEC-112).
 
 ## TOK-CHO-PILOTAGE-AUTOMATIQUE-EPOQUE — Slider piloté par le parcours
-À chaque changement d’étape qui impose une autre époque, le curseur glisse vers l’époque cible et le fond s’interpole en même temps (`TOK-DUR-LONG`, `TOK-CRV-EASE-IN-OUT`), puis les pins de l’époque apparaissent (`TOK-DUR-COURT`). Pas d’haptique. Si l’utilisateur touche le slider, il prend la main et le pilotage s’arrête (DEC-07).
+À chaque changement d’étape qui impose une autre époque, la plage glisse vers l’époque cible (poignées superposées) et le fond change en fondu si la période change (`TOK-DUR-LONG`, `TOK-CRV-EASE-IN-OUT`), puis les pins de l’époque apparaissent (`TOK-DUR-COURT`). Pas d’haptique. Si l’utilisateur touche le slider, il prend la main et le pilotage s’arrête (DEC-07).
 
 ## TOK-CHO-LANCEMENT-PARCOURS — Lancement d’un parcours
 Tap sur « lancer » dans la fiche du parcours : la fiche sort en fondu et glisse vers le bas (`TOK-DUR-LONG`, `TOK-CRV-EASE-IN`, `TOK-HAP-LEGER`) ; à 100 ms les pins passent à leurs variantes de contexte et le tracé apparaît en fondu (`TOK-DUR-STANDARD`, `TOK-CRV-EASE-OUT`) ; à 200 ms la surface persistante de parcours arrive (`TOK-DUR-STANDARD`, `TOK-CRV-SPRING-DOUX`) ; enfin le slider se place sur l’époque de l’étape courante si elle est différente (variante raccourcie, `TOK-DUR-STANDARD`, `TOK-CRV-EASE-IN-OUT`). Un seul mode, pas à pas manuel (DEC-05).

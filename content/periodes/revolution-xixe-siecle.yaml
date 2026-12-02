@@ -1,0 +1,9 @@
+# Découpage provisoire (DEC-112), en attendant celui de l'historienne.
+# Les bornes de la période se déduisent de ses époques.
+id: a5f00117-0072-444f-bc0b-8447a7b38606
+slug: revolution_xixe_siecle
+libelle: Révolution et XIXe siècle
+ordre: 5
+epoques:
+  - revolution_empire
+  - xixe_siecle

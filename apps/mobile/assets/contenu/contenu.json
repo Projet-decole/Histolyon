@@ -2,6 +2,14 @@
   "_genere": "dart run tools/gen_contenu_embarque.dart — ne pas éditer",
   "epoques": [
     {
+      "id": "1d3014ee-16c4-4ab4-93ee-976392a8941a",
+      "slug": "prehistoire",
+      "libelle": "Préhistoire",
+      "borne_debut": -5000,
+      "borne_fin": -680,
+      "ordre": 0
+    },
+    {
       "id": "d67a8516-9938-470f-bf0c-e3d682b88d25",
       "slug": "antiquite",
       "libelle": "Antiquité",

@@ -8,14 +8,14 @@ jalon: JAL-FU2
 liens:
   entites: [ENT-PIN, ENT-PARCOURS, ENT-MODELE-3D]
   invariants: [INV-07, INV-08]
-  decisions: [DEC-02, DEC-07, DEC-08, DEC-74, DEC-111]
+  decisions: [DEC-02, DEC-07, DEC-08, DEC-74, DEC-111, DEC-112]
 anciens_ids: [epoque]
 sources:
   - conception/04-donnees/01-contenu.yaml:189
   - supabase/migrations/0001_socle.sql:57
   - content/epoques/antiquite.yaml:1
 budget_tokens: 1500
-derniere_verif: 2026-11-19
+derniere_verif: 2026-12-02
 ---
 
 ## Rôle
@@ -29,11 +29,12 @@ Position dans le temps long de Lyon ; alimente le slider d’époques, mécanism
 | borne_debut, borne_fin | entiers (années, négatif = avant J.-C.) | oui | `borne_debut ≤ borne_fin` |
 | ordre | entier | oui | ordre chronologique sur le slider |
 
-## Les 10 époques du MVP
-Bornes et libellés validés par l’historienne (DEC-111), source de vérité `content/epoques/*.yaml`. Les bornes de deux époques voisines se touchent (recouvrement admis).
+## Les 11 époques du MVP
+Bornes et libellés validés par l’historienne (DEC-111), sauf la Préhistoire, créée en prévision avec des bornes provisoires (DEC-112). Source de vérité : `content/epoques/*.yaml`. Les bornes de deux époques voisines se touchent (recouvrement admis).
 
 | ordre | slug | libellé | début | fin |
 |---|---|---|---|---|
+| 0 | prehistoire | Préhistoire | -5000 (provisoire) | -680 |
 | 1 | antiquite | Antiquité | -680 | 476 |
 | 2 | haut_moyen_age | Haut Moyen Âge | 476 | 987 |
 | 3 | moyen_age_classique | Moyen Âge classique | 987 | 1328 |
@@ -47,8 +48,11 @@ Bornes et libellés validés par l’historienne (DEC-111), source de vérité `
 
 Identifiants du corpus : `EPQ-` + slug en majuscules, `_` → `-` (`moyen_age_classique` donne `EPQ-MOYEN-AGE-CLASSIQUE`).
 
+## Périodes
+Les époques sont regroupées en périodes (DEC-112, découpage provisoire) : `content/periodes/*.yaml`, avec `slug`, `libelle`, `ordre` et `epoques` (slugs ordonnés). Leurs bornes se déduisent de leurs époques. Chaque époque a une seule période, et celles d’une période sont contiguës (vérifié par `tools/gen_contenu_embarque.dart`). Pas de table SQL avant le S2.
+
 ## Relations
-Référencée par les pins (MVP : un pin, une époque, DEC-02), les parcours (≥ 1, ENT-PARCOURS) et les modèles 3D (exactement 1, ENT-MODELE-3D). Quand un parcours est actif, le slider se place sur l’époque de l’étape courante (DEC-07).
+Référencée par les pins (MVP : un pin, une époque, DEC-02), les parcours (≥ 1, ENT-PARCOURS) et les modèles 3D (exactement 1, ENT-MODELE-3D). Quand un parcours est actif, la plage du slider se place sur l’époque de l’étape courante (DEC-07, DEC-112).
 
 ## Cycle de vie
 Aucun statut. Catalogue ouvert, additions seulement (INV-07).

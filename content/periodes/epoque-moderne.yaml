@@ -1,0 +1,8 @@
+# Découpage provisoire (DEC-112), en attendant celui de l'historienne.
+# Les bornes de la période se déduisent de ses époques.
+id: 18dedd91-bbe4-4e0e-af13-ddbe8abab0d4
+slug: epoque_moderne
+libelle: Époque moderne
+ordre: 4
+epoques:
+  - epoque_moderne
