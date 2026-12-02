@@ -14,13 +14,10 @@ void main() {
 
   group('polices embarquées (TOKENS.md R6, hors ligne)', () {
     for (final fichier in [
-      'PlayfairDisplay-Bold.ttf',
-      'PlayfairDisplay-ExtraBold.ttf',
-      'Lora-Regular.ttf',
-      'Lora-SemiBold.ttf',
-      'Lora-Italic.ttf',
-      'Inter-Regular.ttf',
-      'Inter-Medium.ttf',
+      'PlayfairDisplay-Variable.ttf',
+      'Lora-Variable.ttf',
+      'Lora-Italic-Variable.ttf',
+      'Inter-Variable.ttf',
     ]) {
       test(fichier, () async {
         final octets = await rootBundle.load('assets/fonts/$fichier');
