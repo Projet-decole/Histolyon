@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/icones/icone.dart';
 import '../../../core/router/route_names.dart';
 import '../domain/fiche_pin.dart';
 
@@ -192,7 +193,10 @@ class _SaviezVous extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.lightbulb_outline, color: TOK_COLOR_OR_ACCENT),
+              const IconeApp(
+                Icone.uiLeSaviezVous,
+                couleur: TOK_COLOR_OR_ACCENT,
+              ),
               const SizedBox(width: TOK_SPACE_SM),
               Text('Le saviez-vous', style: TOK_TYPO_UI_LG),
             ],

@@ -26,7 +26,7 @@ L’export compte 7 icônes d’interface que ni la conception ni ce document ne
 
 ## Règles
 R1. Style monoline contour seul (pas de remplissage), grille 24×24, trait de 1,5, bouts arrondis, couleur héritée (`currentColor`). Pas d’autre bibliothèque mélangée.
-R2. Tailles : 14 px (XS) pour l’icône à l’intérieur d’un pin sur la carte, 20 px (MD) dans les chips, 24 px (LG) pour l’interface. Seule la taille XS a un dessin dédié (trait de 2) pour les 11 icônes de catégorie.
+R2. Tailles : 14 px (XS) pour l’icône à l’intérieur d’un pin sur la carte, 20 px (MD) dans les chips, 24 px (LG) pour l’interface, 48 px pour l’illustration d’un état vide (le cœur des favoris vides du profil). Seule la taille XS a un dessin dédié (trait de 2) pour les 11 icônes de catégorie.
 R3. Couleur : dans un pin, `TOK-COLOR-BLANC-NARRATIF` ; dans un chip de catégorie, `TOK-COLOR-TEXTE-PRINCIPAL` ; icône d’interface par défaut `TOK-COLOR-TEXTE-PRINCIPAL`, `TOK-COLOR-TEXTE-TERTIAIRE` quand elle est inactive.
 R4. La catégorie d’un pin se lit par son icône, jamais par une couleur (voir TOKENS.md).
 R5. Un état de chargement est un squelette ; l’icône de chargement ne sert qu’à une micro-attente isolée.
