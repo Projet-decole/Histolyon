@@ -64,6 +64,13 @@ contenu_narratif:
     - type: le_saviez_vous
       texte: Un encart.
 ''');
+    ecrire('content/periodes/p.yaml', '''
+id: per1
+slug: periode_unique
+libelle: Période unique
+ordre: 1
+epoques: [a_epoque, b_epoque]
+''');
     // Le contenu de démonstration ne doit jamais être embarqué.
     ecrire('content/demo/pins/demo.yaml', 'id: d1\nslug: demo\n');
   });
@@ -88,6 +95,70 @@ contenu_narratif:
     expect((pin['contenu_narratif'] as Map)['post_narratif'], [
       {'type': 'le_saviez_vous', 'texte': 'Un encart.'},
     ]);
+  });
+
+  test(
+    'embarque les périodes avec la liste ordonnée de leurs époques',
+    () async {
+      expect(await executer([], racine: racine), 0);
+      final json = jsonDecode(sortie().readAsStringSync()) as Map;
+
+      final periodes = json['periodes'] as List;
+      expect(periodes, hasLength(1));
+      expect((periodes.single as Map)['slug'], 'periode_unique');
+      expect((periodes.single as Map)['epoques'], ['a_epoque', 'b_epoque']);
+    },
+  );
+
+  group('découpage en périodes incohérent (DEC-112)', () {
+    void periodes(String a, String b) {
+      File('${racine.path}/content/periodes/p.yaml').deleteSync();
+      ecrire('content/periodes/p1.yaml', a);
+      ecrire('content/periodes/p2.yaml', b);
+    }
+
+    test('une époque sans période fait échouer', () async {
+      ecrire('content/periodes/p.yaml', '''
+id: per1
+slug: periode_unique
+libelle: Période unique
+ordre: 1
+epoques: [a_epoque]
+''');
+      expect(await executer([], racine: racine), 1);
+      expect(sortie().existsSync(), isFalse);
+    });
+
+    test('une époque dans deux périodes fait échouer', () async {
+      periodes(
+        'id: p1\nslug: p1\nlibelle: Un\nordre: 1\nepoques: [a_epoque]\n',
+        'id: p2\nslug: p2\nlibelle: Deux\nordre: 2\n'
+            'epoques: [a_epoque, b_epoque]\n',
+      );
+      expect(await executer([], racine: racine), 1);
+    });
+
+    test('une époque inconnue fait échouer', () async {
+      ecrire('content/periodes/p.yaml', '''
+id: per1
+slug: periode_unique
+libelle: Période unique
+ordre: 1
+epoques: [a_epoque, b_epoque, inconnue]
+''');
+      expect(await executer([], racine: racine), 1);
+    });
+
+    test(
+      'des périodes qui ne suivent pas l’ordre des époques font échouer',
+      () async {
+        periodes(
+          'id: p1\nslug: p1\nlibelle: Un\nordre: 1\nepoques: [b_epoque]\n',
+          'id: p2\nslug: p2\nlibelle: Deux\nordre: 2\nepoques: [a_epoque]\n',
+        );
+        expect(await executer([], racine: racine), 1);
+      },
+    );
   });
 
   test('la génération est déterministe', () async {
