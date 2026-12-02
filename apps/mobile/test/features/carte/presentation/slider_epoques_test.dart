@@ -160,6 +160,7 @@ void main() {
   });
 
   testWidgets('chaque poignée s’annonce au lecteur d’écran', (tester) async {
+    final semantique = tester.ensureSemantics();
     await _monter(tester, plage: (depuis: 'a', jusqua: 'b'));
 
     expect(
@@ -167,5 +168,6 @@ void main() {
       findsOneWidget,
     );
     expect(find.bySemanticsLabel('Fin de la plage : Époque B'), findsOneWidget);
+    semantique.dispose();
   });
 }
