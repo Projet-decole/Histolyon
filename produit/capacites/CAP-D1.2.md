@@ -40,15 +40,15 @@ R1. Deux poignées, « depuis » et « jusqu’à », délimitent une plage d’
 R2. Sur la même époque, les deux poignées se superposent et n’en font plus qu’une.
 R3. À la relâche, la poignée déplacée se cale sur l’époque la plus proche (TOK-CHO-CALAGE-EPOQUE).
 R4. Chaque époque occupe la même largeur sur la frise, quelle que soit sa durée en années.
-R5. La plage courante est lisible pendant le geste : libellé de l’époque de début et de fin, ou de l’unique époque.
+R5. La plage est lisible pendant le geste : sous chaque poignée, la date et l’époque de son bord ; un seul bloc quand les poignées sont superposées ou trop proches.
 R6. Si la plage tient dans une période, son nom s’affiche en titre en haut à gauche du slider ; sinon le titre s’estompe (TOK-DUR-STANDARD) et la carte prend l’apparence de base (CAP-D1.3).
 R7. La carte montre les pins de toutes les époques de la plage. Ils se rechargent en fondu à la fin du geste, jamais pendant.
 R8. L’échantillonnage du geste est celui de TOK-TMP-THROTTLE-DRAG-SLIDER. Aucun repli à fréquence réduite n’est prévu au MVP.
 R9. Époques et périodes viennent du catalogue de `content/`, pas du code de l’écran (INV-07).
 R10. Au lancement, la plage couvre toute la frise : carte neutre, sans titre, tous les pins (DEC-112).
 R11. Un parcours actif place la plage sur l’époque de l’étape courante à chaque changement d’étape (TOK-CHO-PILOTAGE-AUTOMATIQUE-EPOQUE, DEC-07). Un geste sur le slider prime et arrête ce pilotage, sans interrompre le parcours.
-R12. Au repos, la frise visible cadre la plage avec une marge d’une époque de chaque côté, et se recadre en douceur à la relâche (TOK-DUR-LONG). Au-delà de 6 époques visibles, on lit les noms des périodes, sinon ceux des époques.
-R13. Pendant le geste, une poignée qui atteint le bord de la frise visible s’y arrête, et la frise s’élargit de ce côté tant que le doigt y reste (jusqu’à 4 époques par seconde, selon la profondeur), l’autre bord restant fixe.
+R12. Au repos, la frise visible cadre la plage avec une époque de marge de chaque côté ; recadrage en douceur à la relâche (TOK-DUR-LONG). Plus de 6 époques visibles : noms des périodes, sinon des époques.
+R13. Pendant le geste, une poignée au bord de la frise visible s’y arrête et la frise s’élargit de ce côté (jusqu’à 4 époques/s), l’autre bord fixe ; ramenée dans sa moitié centrale, elle la resserre jusqu’au cadrage de R12.
 R14. Au premier lancement, une indication « Glissez pour traverser les époques. » désigne le slider (FLX-A1) ; elle disparaît au premier geste.
 
 ## États et cas limites
