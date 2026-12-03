@@ -9,7 +9,16 @@ final List<RouteBase> immersionRoutes = [
   GoRoute(
     path: RouteNames.modele3dPath,
     name: RouteNames.modele3d,
-    builder: (context, state) =>
-        Modele3dEcran(slug: state.pathParameters['slug']!),
+    builder: (context, state) {
+      final q = state.uri.queryParameters;
+      return Modele3dEcran(
+        slug: state.pathParameters['slug']!,
+        // Sans paramètres : repli sur env/local.json (code de la 106).
+        modelUrl: q['chemin'] ?? const String.fromEnvironment('MODEL_3D_URL'),
+        titre: q['titre'],
+        attribution: q['attribution'],
+        echelle: q['echelle'],
+      );
+    },
   ),
 ];

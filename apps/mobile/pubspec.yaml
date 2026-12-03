@@ -86,6 +86,7 @@ flutter:
   # Instantané du contenu (DEC-04), généré par tools/gen_contenu_embarque.dart.
   assets:
     - assets/contenu/contenu.json
+    - assets/modeles/
     # Spike #129 (DEC-110), code jetable.
     - assets/spike/
 

@@ -3,7 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/models/failure.dart';
 import '../data/pins_repository.dart';
 
-export '../data/pins_repository.dart' show Pin, SourceContenu;
+export '../data/pins_repository.dart' show Pin, SourceContenu, Modele3dContenu;
 
 part 'fiche_pin.g.dart';
 
@@ -13,13 +13,14 @@ sealed class EtatFichePin {
 }
 
 final class FicheDisponible extends EtatFichePin {
-  const FicheDisponible(this.pin, {required this.leSaviezVous});
+  const FicheDisponible(this.pin, {required this.leSaviezVous, this.modele3d});
 
   final Pin pin;
 
   /// Faits des encarts « Le saviez-vous », sans l'ouverture « Le saviez-vous. »
   /// que le gabarit fait écrire en tête du texte (l'encart l'affiche déjà).
   final List<String> leSaviezVous;
+  final Modele3dContenu? modele3d;  
 }
 
 /// Le pin n'est pas (ou plus) publié : la fiche se ferme (R9).
@@ -48,6 +49,7 @@ Future<EtatFichePin> fichePin(Ref ref, String slug) async {
         for (final e in pin.postNarratif)
           if (e.type == 'le_saviez_vous') _sansOuverture(e.texte),
       ],
+      modele3d: _modeleAffichable(pin.modele3d),
     ),
     Err(failure: ValidationFailure()) => const FicheRetiree(),
     Err(:final failure) => throw failure,
@@ -61,4 +63,9 @@ String _sansOuverture(String texte) {
   return t.startsWith(_ouvertureSaviezVous)
       ? t.substring(_ouvertureSaviezVous.length).trimLeft()
       : t;
+}
+
+Modele3dContenu? _modeleAffichable(Modele3dContenu? m) {
+  if (m == null || m.sources.isEmpty || m.chemin.isEmpty) return null;
+  return m;
 }

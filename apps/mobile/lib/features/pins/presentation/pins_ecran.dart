@@ -137,6 +137,10 @@ class _Fiche extends StatelessWidget {
           _SaviezVous(fait),
           const SizedBox(height: TOK_SPACE_LG),
         ],
+        if (fiche.modele3d case final m?) ...[
+          _Voir3d(m),
+          const SizedBox(height: TOK_SPACE_LG),
+        ],
         const SizedBox(height: TOK_SPACE_MD),
         _Sources(pin.sources),
       ],
@@ -200,6 +204,36 @@ class _SaviezVous extends StatelessWidget {
           const SizedBox(height: TOK_SPACE_SM),
           Text(fait, style: TOK_TYPO_BODY_MD),
         ],
+      ),
+    );
+  }
+}
+
+/// CAP-D8.1
+class _Voir3d extends StatelessWidget {
+  const _Voir3d(this.modele);
+
+  final Modele3dContenu modele;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Voir en 3D : ouvre une reconstitution 3D', // R7
+      excludeSemantics: true,
+      child: OutlinedButton.icon(
+        icon: const Icon(Icons.view_in_ar),
+        label: const Text('Voir en 3D'),
+        onPressed: () => context.pushNamed(
+          RouteNames.modele3d,
+          pathParameters: {'slug': modele.slug},
+          queryParameters: {
+            'chemin': modele.chemin,
+            'titre': modele.titre,
+            if (modele.attribution case final a?) 'attribution': a,
+            if (modele.echelle case final e?) 'echelle': e,
+          },
+        ),
       ),
     );
   }

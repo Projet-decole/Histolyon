@@ -6,7 +6,7 @@ import '../../../core/log/app_logger.dart';
 import '../../../core/models/failure.dart';
 
 export '../../../core/contenu/chargeur_contenu.dart'
-    show PointContenu, SourceContenu, EncartContenu;
+    show PointContenu, SourceContenu, EncartContenu, Modele3dContenu;
 
 part 'pins_repository.g.dart';
 
@@ -26,6 +26,7 @@ final class Pin {
     required this.teaser,
     required this.narration,
     required this.postNarratif,
+    this.modele3d // Pas de required car il n'y a pas de modele sur tout les pins
   });
 
   final String id;
@@ -47,6 +48,7 @@ final class Pin {
   final String teaser;
   final String narration;
   final List<EncartContenu> postNarratif;
+  final Modele3dContenu? modele3d;
 }
 
 /// Lit les pins dans le contenu embarqué (DEC-04). Un pin sans catégorie ou
@@ -107,6 +109,7 @@ class PinsRepository {
       teaser: p.teaser,
       narration: p.narration,
       postNarratif: p.postNarratif,
+      modele3d: p.modele3d
     );
   }
 

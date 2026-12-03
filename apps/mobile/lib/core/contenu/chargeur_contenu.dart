@@ -110,6 +110,24 @@ final class EncartContenu {
   final String texte;
 }
 
+final class Modele3dContenu {
+  const Modele3dContenu({required this.slug, required this.titre,
+      required this.chemin, required this.sources, this.attribution, this.echelle});
+
+  factory Modele3dContenu.depuisJson(Map<String, dynamic> j) => Modele3dContenu(
+        slug: j['slug'] as String,
+        titre: j['titre'] as String,
+        chemin: j['chemin'] as String,
+        sources: List<String>.from(j['sources'] as List? ?? const []),
+        attribution: j['attribution'] as String?,
+        echelle: j['echelle']?.toString(),
+      );
+
+  final String slug, titre, chemin;
+  final List<String> sources;
+  final String? attribution, echelle;
+}
+
 final class PinContenu {
   const PinContenu({
     required this.id,
@@ -122,6 +140,7 @@ final class PinContenu {
     required this.teaser,
     required this.narration,
     required this.postNarratif,
+    this.modele3d
   });
 
   factory PinContenu.depuisJson(Map<String, dynamic> j) {
@@ -149,6 +168,7 @@ final class PinContenu {
             texte: e['texte'] as String,
           ),
       ],
+      modele3d: j['modele_3d'] == null ? null : Modele3dContenu.depuisJson(j['modele_3d'] as Map<String, dynamic>),
     );
   }
 
@@ -170,6 +190,7 @@ final class PinContenu {
   final String teaser;
   final String narration;
   final List<EncartContenu> postNarratif;
+  final Modele3dContenu? modele3d;
 }
 
 /// L'instantané complet : ce que l'app sait de Lyon au MVP.

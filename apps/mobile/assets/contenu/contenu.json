@@ -205,6 +205,16 @@
             "texte": "Le saviez-vous. Lyon compte plusieurs centaines de traboules, surtout concentrées dans le Vieux Lyon et sur la colline de la Croix-Rousse. Beaucoup sont encore aujourd'hui des passages privés, ouverts au public à certaines heures ou lors d'occasions particulières."
           }
         ]
+      },
+      "modele_3d": {
+        "slug": "fontaine-jacobins",
+        "titre": "Fontaine des Jacobins",
+        "chemin": "assets/modeles/fontaine-jacobins.glb",
+        "attribution": "Auteur · CC BY 4.0",
+        "sources": [
+          "slug-d-une-source"
+        ],
+        "echelle": "1"
       }
     }
   ]
