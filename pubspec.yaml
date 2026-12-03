@@ -33,6 +33,9 @@ melos:
     app:
       description: Lance l'app mobile dans le navigateur sur http://localhost:8080, branchée à la base locale (hot reload avec r dans le terminal).
       run: cd apps/mobile && flutter run -d web-server --web-hostname 0.0.0.0 --web-port 8080 --dart-define-from-file=../../env/local.json
+    apk:
+      description: Construit l'APK de démo installable sur téléphone (contenu embarqué régénéré, puis build release). Sortie dans apps/mobile/build/app/outputs/flutter-apk/app-release.apk. Procédure dans docs/guides/installer-l-apk-de-demo.md.
+      run: dart run tools/gen_contenu_embarque.dart && cd apps/mobile && flutter build apk --release --dart-define-from-file=../../env/local.json
     gen:
       description: Génération de code (build_runner) pour chaque package qui en dépend.
       run: dart run melos exec --depends-on=build_runner -- "dart run build_runner build --delete-conflicting-outputs"

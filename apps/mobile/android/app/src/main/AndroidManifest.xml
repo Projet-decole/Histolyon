@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Réseau. La démo lit son contenu et ses tuiles en
+         local (DEC-04) ; le réseau sert aux ressources distantes optionnelles
+         (Supabase au second semestre, visionneuse 3D). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="mobile"
+        android:label="HistoLyon"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
