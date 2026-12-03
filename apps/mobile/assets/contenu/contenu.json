@@ -209,10 +209,10 @@
       "modele_3d": {
         "slug": "fontaine-jacobins",
         "titre": "Fontaine des Jacobins",
-        "chemin": "assets/modeles/fontaine-jacobins.glb",
+        "chemin": "assets/modeles/fontaine-jacobin",
         "attribution": "Auteur · CC BY 4.0",
         "sources": [
-          "slug-d-une-source"
+          "wikipedia-cour-des-voraces"
         ],
         "echelle": "1"
       }

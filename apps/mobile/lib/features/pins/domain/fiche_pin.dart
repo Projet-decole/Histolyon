@@ -66,6 +66,7 @@ String _sansOuverture(String texte) {
 }
 
 Modele3dContenu? _modeleAffichable(Modele3dContenu? m) {
-  if (m == null || m.sources.isEmpty || m.chemin.isEmpty) return null;
+  if (m == null || m.sources.isEmpty) return null;
+  if (!m.chemin.toLowerCase().endsWith('.glb')) return null;
   return m;
 }

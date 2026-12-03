@@ -82,9 +82,10 @@ contenu_narratif:
         d'occasions particulières.
 
 modele_3d:
+#  slug: fontaine-jacobins
   slug: fontaine-jacobins
   titre: Fontaine des Jacobins
-  chemin: assets/modeles/fontaine-jacobins.glb
+  chemin: assets/modeles/fontaine-jacobin
   attribution: "Auteur · CC BY 4.0"
-  sources: [slug-d-une-source]   # ≥ 1, sinon pas de bouton (INV-04)
-  echelle: "1"                   # facultatif
+  sources: [wikipedia-cour-des-voraces]
+  echelle: "1"

@@ -109,10 +109,28 @@ class PinsRepository {
       teaser: p.teaser,
       narration: p.narration,
       postNarratif: p.postNarratif,
-      modele3d: p.modele3d
+      modele3d: _avecSourcesConnues(p.modele3d, contenu),
     );
   }
 
+  Modele3dContenu? _avecSourcesConnues(
+    Modele3dContenu? m,
+    ContenuEmbarque contenu,
+  ) {
+    if (m == null) return null;
+    return Modele3dContenu(
+      slug: m.slug,
+      titre: m.titre,
+      chemin: m.chemin,
+      sources: [
+        for (final s in m.sources)
+          if (contenu.sources.any((x) => x.slug == s)) s,
+      ],
+      attribution: m.attribution,
+      echelle: m.echelle,
+    );
+  }
+  
   Result<T> _echec<T>(Object e, StackTrace pile) {
     _log.erreur('lecture du contenu embarqué', e, pile);
     return Err(InconnueFailure('$e'));
