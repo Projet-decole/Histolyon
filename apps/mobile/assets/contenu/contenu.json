@@ -240,6 +240,14 @@
       "description": "Projet de la façade sud du palais du Commerce par son architecte. Établit l'architecte, la période du chantier et le parti de la façade."
     },
     {
+      "id": "5a1f0c72-8e3b-4d6a-b2c9-7e4f1a9d3b08",
+      "slug": "bml-silvestre-place-des-terreaux",
+      "type": "archive",
+      "reference": "Israël Silvestre (attribué), « Perspective de la Place des Terreaux représentant la face de la Maison de Ville de Lyon », gravure, XVIIe siècle",
+      "credit": "Bibliothèque municipale de Lyon, fonds patrimonial",
+      "description": "Vue de la place des Terreaux et de la façade de la Maison de Ville au XVIIe siècle. Établit l'aspect de la place et la présence de la Maison de Ville à l'époque moderne."
+    },
+    {
       "id": "36b51f59-ca53-4c49-85dc-8fb8869b2f41",
       "slug": "musee-gadagne-canuts",
       "type": "autre",
@@ -317,6 +325,32 @@
           {
             "type": "le_saviez_vous",
             "texte": "Le saviez-vous. Sur le projet de son architecte, le bâtiment s’appelle « palais du Commerce ». Les Lyonnais, eux, disent le palais de la Bourse."
+          }
+        ]
+      }
+    },
+    {
+      "id": "0d9b8a3e-6c2f-4f1e-9a57-3b8e1c4d2f60",
+      "slug": "place-des-terreaux",
+      "titre": "La place des Terreaux",
+      "categorie": "classique",
+      "epoques": [
+        "epoque_moderne"
+      ],
+      "sources": [
+        "bml-silvestre-place-des-terreaux"
+      ],
+      "localisation": {
+        "lat": 45.7674,
+        "lon": 4.8336
+      },
+      "contenu_narratif": {
+        "teaser": "Sous tes pieds, il y avait un fossé qui coupait la Presqu’île, et c’est son talus de terre qui a donné son nom à la place.",
+        "narration": "Tu es au milieu de la place des Terreaux, face à l’Hôtel de Ville. Le\nsol est plat, pavé, largement ouvert. Difficile d’imaginer qu’ici, il\ny a cinq siècles, la ville s’arrêtait au bord d’un fossé.\n\nAux XVe et XVIe siècles, un fossé coupait la Presqu’île d’un fleuve à\nl’autre, entre le Rhône et la Saône, et un talus de terre le bordait,\nsur la partie sud de la place actuelle. C’est de cette terre que la\nplace tient son nom : les « terreaux ».\n\nLe quartier n’est pourtant pas né d’hier. Une abbaye, Saint-Pierre, y\nest fondée bien plus tôt, et au XIVe siècle les abords deviennent un\nbourg fortifié, aux rues pavées. Puis le fossé est comblé, et\nl’espace gagné devient une place.\n\nAu XVIIe siècle, un graveur, attribué à Israël Silvestre, dessine la\nplace en perspective, avec en majesté la façade de la Maison de Ville,\nl’ancêtre de l’Hôtel de Ville que tu as devant toi. La place est\ndevenue le cœur politique de la ville, l’endroit où l’on regarde le\npouvoir en face. Au XVIIIe siècle, c’est l’une des grandes places\npubliques de Lyon.\n\nRegarde le sol encore une fois : ce que tu prenais pour une simple\nesplanade est un fossé qui a changé de vie.\n",
+        "post_narratif": [
+          {
+            "type": "le_saviez_vous",
+            "texte": "Le saviez-vous. Sur le côté sud de la place, le palais Saint-Pierre abrite depuis 1803 le musée des Beaux-Arts de Lyon, installé dans l’ancienne abbaye."
           }
         ]
       }

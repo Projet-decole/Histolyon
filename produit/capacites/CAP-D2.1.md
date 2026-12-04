@@ -12,7 +12,7 @@ liens:
   invariants: [INV-03, INV-08, INV-09]
   composants: [COMP-PIN, COMP-CLUSTER-DENSITE]
   decisions: [DEC-02, DEC-04, DEC-05, DEC-31]
-  questions: [QO-201]
+  questions: []
 anciens_ids: [D2.1]
 sources:
   - conception/03-fonctionnalites/02-pins-et-contenu.yaml:64
@@ -41,7 +41,7 @@ R5. Un pin communautaire en cours de vérification (INV-03) porte en plus le con
 R6. Le slider d’époques (CAP-D1.2) détermine les pins visibles : seuls les pins de l’époque sélectionnée s’affichent. La règle de la vue « XXIe siècle » (vue cumulée) appartient à CAP-D1.2.
 R7. Contexte de parcours actif : le pin du parcours est renforcé, l’étape courante est nettement mise en relief, un pin hors parcours est atténué mais reste visible et tapable. Sans parcours actif, tous les pins sont à l’état normal.
 R8. Seule l’étape courante peut être animée ; aucun autre pin n’a d’animation permanente.
-R9. Au-dessous d’un niveau de zoom, les pins proches se regroupent en cluster (COMP-CLUSTER-DENSITE). L’étape courante d’un parcours actif n’est jamais absorbée par un cluster.
+R9. Les pins dont les pastilles se chevaucheraient à l’écran se regroupent en cluster (COMP-CLUSTER-DENSITE, DEC-114) ; au zoom maximal, aucun regroupement. L’étape courante d’un parcours actif n’est jamais absorbée par un cluster.
 R10. Un tap sur un pin ouvre l’aperçu (CAP-D2.4). Un tap sur un cluster zoome sur la zone jusqu’à voir les pins individuels.
 R11. Un pin ne masque pas la lecture de la carte : taille et nombre restent lisibles.
 R12. Chaque pin a un nom accessible « catégorie, nom du lieu ».
@@ -50,7 +50,7 @@ R12. Chaque pin a un nom accessible « catégorie, nom du lieu ».
 - **Normal** : aucun parcours actif, rendu de base.
 - **Du parcours / étape courante / hors parcours** : voir R7.
 - **Époque vide** : aucun pin à l’époque sélectionnée ; le message est porté par ECR-CARTE-PRINCIPALE.
-- **Zone dense** : clusters actifs ; le seuil chiffré reste à fixer (QO-201).
+- **Zone dense** : clusters actifs, selon le chevauchement des pastilles (DEC-114).
 
 ## Critères de fin
 CF1. Les pins affichent l’icône de leur catégorie et la couleur éditoriale.
@@ -66,5 +66,3 @@ CF7. Le nom accessible de chaque pin contient catégorie et lieu.
 - Pin communautaire visible (couleur, contour) : couleurs citées, aucune donnée au MVP.
 - Pin « déjà visité » et « à proximité du tracé » : non repris (voir `_tri-D2`).
 
-## Questions ouvertes
-QO-201 — seuil de zoom du regroupement : bloque l’implémentation de R9.

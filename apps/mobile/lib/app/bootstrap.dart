@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../core/icones/icone.dart';
 import '../core/log/app_logger.dart';
 import 'router.dart';
 import 'theme.dart';
@@ -37,6 +38,8 @@ Future<void> _initialiser(String url, String cle) =>
 /// démarre l'app sous un seul `ProviderScope`. Rien d'autre n'assemble l'app.
 Future<void> demarrer() async {
   WidgetsFlutterBinding.ensureInitialized();
+  enregistrerLicencesPolices();
+  enregistrerLicenceIcones();
   await initialiserSupabaseSiConfigure(
     url: _supabaseUrl,
     cle: _supabaseAnonKey,

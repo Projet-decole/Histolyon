@@ -1401,7 +1401,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final HistoriqueVisite historiqueVisite = HistoriqueVisite(this);
   late final Index historiqueVisiteProfilHorodatage = Index(
     'historique_visite_profil_horodatage',
-    'CREATE INDEX historique_visite_profil_horodatage ON historique_visite (profil_id, horodatage)',
+    'CREATE INDEX IF NOT EXISTS historique_visite_profil_horodatage ON historique_visite (profil_id, horodatage)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>

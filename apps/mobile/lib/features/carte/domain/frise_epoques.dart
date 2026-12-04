@@ -5,7 +5,7 @@ import '../data/frise_repository.dart';
 
 export '../../../core/session/session_providers.dart' show PlageEpoques;
 export '../data/frise_repository.dart'
-    show EpoqueFrise, PeriodeFrise, FriseEpoques, IndicesPlage;
+    show EpoqueFrise, PeriodeFrise, FriseEpoques, IndicesPlage, FenetreFrise;
 
 part 'frise_epoques.g.dart';
 
