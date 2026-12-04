@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/icones/icone.dart';
-import '../../../core/modele_3d/scene_3d.dart';
+import '../../../core/modele_3d/modele_3d_extensible.dart';
 import '../../../core/navigation/bouton_retour.dart';
 import '../../../core/router/route_names.dart';
 import '../domain/fiche_pin.dart';
@@ -256,84 +256,22 @@ class _SaviezVous extends StatelessWidget {
   }
 }
 
-/// Point d'accès à la 3D (CAP-D8.1, DEC-117) : un carré où le modèle tourne
-/// lentement, sans se manipuler, et un bouton d'agrandissement en bas à
-/// droite qui ouvre la visionneuse plein écran, comme le toucher du carré.
-/// Le crédit du modèle est en légende, exigé par sa licence.
+/// Point d'accès à la 3D (CAP-D8.1, DEC-117) : le modèle dans un carré,
+/// qui s'agrandit en plein écran sans quitter la fiche.
 class _Vignette3d extends StatelessWidget {
   const _Vignette3d(this.modele);
 
   final Modele3dContenu modele;
 
-  void _ouvrir(BuildContext context) => context.pushNamed(
-    RouteNames.modele3d,
-    pathParameters: {'slug': modele.slug},
-    queryParameters: {
-      'chemin': modele.chemin,
-      'titre': modele.titre,
-      'attribution': ?modele.attribution,
-      'echelle': ?modele.echelle,
-      'source': ?modele.lienSource,
-    },
-  );
-
   @override
   Widget build(BuildContext context) {
-    final attribution = modele.attribution;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        GestureDetector(
-          key: const Key('vignette-3d'),
-          behavior: HitTestBehavior.opaque,
-          onTap: () => _ouvrir(context),
-          child: AspectRatio(
-            aspectRatio: 1,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(TOK_RADIUS_LG),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  const ColoredBox(color: TOK_COLOR_FOND_SECONDAIRE),
-                  ExcludeSemantics(
-                    child: Scene3d(
-                      modele: Uri.parse(modele.chemin),
-                      description: modele.titre,
-                      manipulable: false,
-                      fond: TOK_COLOR_FOND_SECONDAIRE,
-                      echelle: modele.echelle,
-                    ),
-                  ),
-                  Positioned(
-                    right: TOK_SPACE_XS,
-                    bottom: TOK_SPACE_XS,
-                    child: Semantics(
-                      button: true,
-                      label: 'Voir en 3D : ouvre une reconstitution 3D', // R7
-                      excludeSemantics: true,
-                      child: IconButton(
-                        tooltip: 'Voir en 3D',
-                        onPressed: () => _ouvrir(context),
-                        icon: const PastilleIcone(
-                          Icone.uiAgrandir,
-                          fond: TOK_COLOR_FOND_PRINCIPAL,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        if (attribution != null && attribution.isNotEmpty) ...[
-          const SizedBox(height: TOK_SPACE_SM),
-          Text(
-            attribution,
-            style: TOK_TYPO_UI_SM.copyWith(color: TOK_COLOR_TEXTE_SECONDAIRE),
-          ),
-        ],
-      ],
+    final lien = modele.lienSource;
+    return Modele3dExtensible(
+      modele: Uri.parse(modele.chemin),
+      titre: modele.titre,
+      attribution: modele.attribution,
+      sourceRef: lien == null ? null : Uri.tryParse(lien),
+      echelle: modele.echelle,
     );
   }
 }

@@ -43,7 +43,7 @@ R3. Le point d’accès se trouve dans la consultation approfondie du pin (CAP-D
 R4. Il s’affiche de la même façon quand le pin est ouvert depuis une étape de parcours ; ouvrir la 3D ne fait pas avancer le parcours.
 R5. L’activation est un geste volontaire ; ni le défilement ni l’arrivée sur le pin ni un parcours en cours ne l’ouvrent.
 R6. L’activation ouvre ECR-PIN-CONSULTATION-3D (FLX-B4), jamais une vue AR.
-R7. Forme : une vignette carrée où le modèle tourne lentement, sans se manipuler, crédit en légende ; un bouton d’agrandissement en bas à droite ouvre la visionneuse, comme le toucher de la vignette (DEC-117). Libellé du bouton : « Voir en 3D » ; le lecteur d’écran l’annonce comme ouvrant une reconstitution 3D.
+R7. Forme : un carré où le modèle tourne seul et se fait tourner d’un glissé horizontal, crédit en légende ; un bouton d’agrandissement en bas à droite l’étend en plein écran sur place, sans rechargement (DEC-117). Libellé du bouton : « Voir en 3D » ; le lecteur d’écran l’annonce comme ouvrant une reconstitution 3D.
 R8. Tout contenu transmis par la 3D a un équivalent texte dans le récit du pin : la 3D enrichit, elle ne porte jamais seule une information.
 R9. La détection lit seulement la présence du modèle dans l’instantané (DEC-04) ; elle ne charge pas le fichier et ne ralentit pas les pins sans 3D. Seule la vignette d’un pin qui a un modèle le charge.
 
