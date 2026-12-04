@@ -9,6 +9,13 @@ import 'attribution_carte.dart';
 String _hex(Color c) =>
     '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
+/// Nom affiché : le nom français s'il existe, sinon le nom local.
+const _nom = [
+  'coalesce',
+  ['get', 'name:fr'],
+  ['get', 'name'],
+];
+
 /// Natures d'occupation du sol dessinées en végétation (schéma Protomaps).
 const _vegetation = [
   'park',
@@ -82,10 +89,14 @@ List<Map<String, Object>> _voies(
 /// style pour toutes les époques (DEC-06), parchemin, eau et végétation
 /// adoucies, rues claires. Toutes les couleurs viennent des tokens ; l'eau et
 /// la végétation sont le bleu et le vert fonctionnels posés en transparence
-/// sur le parchemin, faute de token de carte dédié. Sans libellés : les noms
-/// de rues demandent des glyphes embarqués (à venir).
+/// sur le parchemin, faute de token de carte dédié. Noms de rues et de
+/// quartiers en Noto Sans (glyphes embarqués, `assets/glyphes/`, licence
+/// OFL), lisibles sur un halo parchemin (CARTE.md R10).
 String styleCarte(String cheminTuiles) => jsonEncode({
   'version': 8,
+  // Glyphes lus dans l'APK, hors ligne. DETTE-IOS: le schéma asset:// est
+  // celui de MapLibre Android ; sur iOS, les ressources sont ailleurs.
+  'glyphs': 'asset://flutter_assets/assets/glyphes/{fontstack}/{range}.pbf',
   'sources': {
     'protomaps': {
       'type': 'vector',
@@ -180,6 +191,78 @@ String styleCarte(String cheminTuiles) => jsonEncode({
         'line-width': 1,
         'line-dasharray': [2, 2],
         'line-opacity': 0.5,
+      },
+    },
+    // Noms de rues, le long des voies, de près.
+    {
+      'id': 'noms-rues',
+      'type': 'symbol',
+      'source': 'protomaps',
+      'source-layer': 'roads',
+      'minzoom': 14,
+      'filter': [
+        'match',
+        ['get', 'kind'],
+        ['major_road', 'minor_road', 'medium_road'],
+        true,
+        false,
+      ],
+      'layout': {
+        'symbol-placement': 'line',
+        'text-field': _nom,
+        'text-font': ['noto-sans-regular'],
+        'text-size': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          14,
+          10,
+          18,
+          14,
+        ],
+        'text-max-angle': 30,
+      },
+      'paint': {
+        'text-color': _hex(TOK_COLOR_TEXTE_TERTIAIRE),
+        'text-halo-color': _hex(TOK_COLOR_FOND_PRINCIPAL),
+        'text-halo-width': 1.5,
+      },
+    },
+    // Noms de quartiers, en capitales espacées comme sur la maquette.
+    {
+      'id': 'noms-quartiers',
+      'type': 'symbol',
+      'source': 'protomaps',
+      'source-layer': 'places',
+      'minzoom': 12,
+      'filter': [
+        'match',
+        ['get', 'kind'],
+        ['neighbourhood', 'macrohood', 'locality'],
+        true,
+        false,
+      ],
+      'layout': {
+        'text-field': _nom,
+        'text-font': ['noto-sans-medium'],
+        'text-size': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          12,
+          11,
+          16,
+          15,
+        ],
+        'text-transform': 'uppercase',
+        'text-letter-spacing': 0.12,
+        'text-max-width': 8,
+      },
+      'paint': {
+        'text-color': _hex(TOK_COLOR_TEXTE_SECONDAIRE),
+        'text-halo-color': _hex(TOK_COLOR_FOND_PRINCIPAL),
+        'text-halo-width': 2,
+        'text-opacity': 0.8,
       },
     },
   ],
