@@ -1,7 +1,13 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/route_names.dart';
 import 'pins_ecran.dart';
+
+/// TOK-DUR-LONG et TOK-CRV-EASE-OUT (MOUVEMENT.md) : ouverture de la
+/// consultation approfondie.
+const _dureeLongue = Duration(milliseconds: 400);
+const _courbeApparition = Cubic(0, 0, 0.2, 1);
 
 /// Routes exportées par la feature `pins`. Seul `app/router.dart` les
 /// assemble (AD-5). Ajouter ici les sous-routes de la feature.
@@ -9,6 +15,17 @@ final List<RouteBase> pinsRoutes = [
   GoRoute(
     path: RouteNames.pinPath,
     name: RouteNames.pin,
-    builder: (context, state) => PinEcran(slug: state.pathParameters['slug']!),
+    // La fiche apparaît en fondu : elle prend le relais de l'aperçu déplié,
+    // qui a déjà son fond de parchemin (CAP-D2.4 vers CAP-D2.5).
+    pageBuilder: (context, state) => CustomTransitionPage(
+      key: state.pageKey,
+      transitionDuration: _dureeLongue,
+      reverseTransitionDuration: _dureeLongue,
+      child: PinEcran(slug: state.pathParameters['slug']!),
+      transitionsBuilder: (context, animation, _, enfant) => FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: _courbeApparition),
+        child: enfant,
+      ),
+    ),
   ),
 ];

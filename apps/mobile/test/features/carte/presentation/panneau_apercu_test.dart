@@ -77,6 +77,10 @@ void main() {
 
     expect(suivi.deplies, ['cour-des-voraces']);
     expect(suivi.fermetures, 0);
+
+    // Sous la consultation, le panneau reprend sa hauteur d'aperçu.
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('La Cour des Voraces').hitTestable(), findsOneWidget);
   });
 
   testWidgets('un petit geste revient à l’aperçu, sans rien ouvrir', (

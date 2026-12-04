@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/router/route_names.dart';
 import '../../../core/session/session_providers.dart';
 import '../domain/frise_epoques.dart';
 import '../domain/pins_visibles.dart';
-import 'apercu_pin.dart';
+import 'panneau_apercu.dart';
 import 'attribution_carte.dart';
 import 'fond_carte.dart';
 import 'slider_epoques.dart';
@@ -35,35 +37,35 @@ class CarteEcran extends ConsumerWidget {
             const Positioned.fill(child: FondCarte()),
             Align(
               alignment: Alignment.bottomCenter,
-              child: pin != null
-                  ? Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // CF4 : visible en permanence, aperçu ouvert compris.
-                        const AttributionCarte(),
-                        ApercuPin(pin: pin, onFermer: fermer),
-                      ],
-                    )
-                  : SafeArea(
-                      top: false,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          switch (frise) {
-                            AsyncData(:final value) => SliderEpoques(
-                              frise: value,
-                            ),
-                            AsyncError() => const Text(
-                              'Les époques sont indisponibles.',
-                            ),
-                            _ => const SizedBox.shrink(),
-                          },
-                          // CF4 : visible en permanence, même sans tuiles ni
-                          // époques.
-                          const AttributionCarte(),
-                        ],
+              child: SafeArea(
+                top: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    switch (frise) {
+                      AsyncData(:final value) => SliderEpoques(frise: value),
+                      AsyncError() => const Text(
+                        'Les époques sont indisponibles.',
                       ),
-                    ),
+                      _ => const SizedBox.shrink(),
+                    },
+                    // CF4 : visible en permanence, même sans tuiles ni
+                    // époques.
+                    const AttributionCarte(),
+                  ],
+                ),
+              ),
+            ),
+            // L'aperçu monte par-dessus le slider (CAP-D2.4).
+            Positioned.fill(
+              child: PanneauApercu(
+                pin: pin,
+                onFermer: fermer,
+                onDeplier: (p) => context.pushNamed(
+                  RouteNames.pin,
+                  pathParameters: {'slug': p.slug},
+                ),
+              ),
             ),
           ],
         ),
