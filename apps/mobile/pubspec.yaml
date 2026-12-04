@@ -85,6 +85,10 @@ flutter:
 
   # Instantané du contenu (DEC-04), généré par tools/gen_contenu_embarque.dart.
   assets:
+    # Glyphes Noto Sans des noms de la carte (licence OFL, OFL.txt).
+    - assets/glyphes/
+    - assets/glyphes/noto-sans-regular/
+    - assets/glyphes/noto-sans-medium/
     - assets/contenu/contenu.json
     # Tuiles de Lyon (DEC-110), hors git : voir tuiles_repository.dart.
     - assets/carte/
