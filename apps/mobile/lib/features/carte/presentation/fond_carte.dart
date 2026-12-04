@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/tuiles_carte.dart';
 import 'carte_maplibre.dart';
-import 'style_carte_provisoire.dart';
+import 'style_carte.dart';
 
 /// Construit la carte à partir de son style. Remplaçable dans un test de
 /// widget, où la vue native de MapLibre ne s'instancie pas.
@@ -22,7 +22,7 @@ class FondCarte extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
       switch (ref.watch(cheminTuilesProvider)) {
-        AsyncData(:final value) => constructeur(styleProvisoire(value)),
+        AsyncData(:final value) => constructeur(styleCarte(value)),
         // Sans tuiles (fichier absent du build) : la carte n'existe pas,
         // mais l'écran reste utilisable (slider, onglets).
         AsyncError() => Center(

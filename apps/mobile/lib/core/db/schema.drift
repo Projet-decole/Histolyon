@@ -41,4 +41,6 @@ CREATE TABLE historique_visite (
   score_quiz INTEGER
 );
 
-CREATE INDEX historique_visite_profil_horodatage ON historique_visite (profil_id, horodatage);
+-- IF NOT EXISTS : une création interrompue au premier lancement doit pouvoir
+-- se rejouer (les tables le font déjà) ; sinon la base reste inutilisable.
+CREATE INDEX IF NOT EXISTS historique_visite_profil_horodatage ON historique_visite (profil_id, horodatage);

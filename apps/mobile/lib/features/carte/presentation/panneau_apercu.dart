@@ -1,0 +1,463 @@
+import 'dart:ui' show lerpDouble;
+
+import 'package:design_tokens/design_tokens.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
+import 'package:flutter/rendering.dart';
+
+import '../../../core/icones/icone.dart';
+import '../../../core/navigation/bouton_retour.dart';
+
+import '../domain/pins_visibles.dart';
+import 'apercu_pin.dart';
+import 'attribution_carte.dart';
+import 'mouvement.dart';
+
+/// Vitesse (points par seconde) au-delà de laquelle un lancer décide seul.
+const _vitesseLancer = 600.0;
+
+/// Position du panneau : -1 caché sous l'écran, 0 aperçu, 1 déplié.
+const _cache = -1.0;
+const _apercu = 0.0;
+const _deplie = 1.0;
+
+/// Le panneau de l'aperçu (CAP-D2.4), posé en bas de la carte comme une
+/// feuille iOS à deux hauteurs (`sheets.md`) : il monte au ressort doux
+/// (TOK-CRV-SPRING-DOUX) quand un pin devient courant, suit le doigt
+/// (TOK-DUR-CONTINU), se cale sur la hauteur la plus proche en tenant compte
+/// de la vitesse, se ferme tiré vers le bas, et tiré jusqu'en haut passe à la
+/// vue développée ([onDeplier]).
+///
+/// Le dépliement est une transition partagée (« smart animate ») : le titre
+/// et les chips glissent de leur place dans l'aperçu vers leur place exacte
+/// dans la fiche, le titre passe de TOK-TYPO-DISPLAY-MD à DISPLAY-LG, la
+/// flèche de retour apparaît, la feuille perd ses coins et prend le
+/// parchemin. Déplié, le panneau est l'en-tête de la fiche : la fiche se pose
+/// dessus et seul le récit apparaît. Au retour, le mouvement se rejoue à
+/// l'envers.
+class PanneauApercu extends StatefulWidget {
+  const PanneauApercu({
+    super.key,
+    required this.pin,
+    required this.onFermer,
+    required this.onDeplier,
+  });
+
+  /// Pin courant, ou `null` : le panneau descend puis disparaît.
+  final PinCarte? pin;
+
+  /// Le geste demande la fermeture : la carte oublie le pin courant.
+  final VoidCallback onFermer;
+
+  /// Le panneau est déplié : ouvrir la consultation de ce pin. Le futur se
+  /// termine au retour, et le panneau redescend alors à l'aperçu.
+  final Future<void> Function(PinCarte pin) onDeplier;
+
+  @override
+  State<PanneauApercu> createState() => _PanneauApercuState();
+}
+
+class _PanneauApercuState extends State<PanneauApercu>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _position = AnimationController.unbounded(
+    vsync: this,
+    value: _cache,
+  );
+
+  /// Pin affiché : reste le dernier pendant la descente de fermeture.
+  PinCarte? _affiche;
+
+  /// Hauteur naturelle de l'aperçu (poignée comprise), mesurée.
+  double _hauteurApercu = 0;
+
+  /// Hauteur disponible au-dessus de la barre de navigation.
+  double _hauteurMax = 0;
+
+  /// Repères du titre et des chips dans l'aperçu, et leur place mesurée
+  /// (depuis le haut de la feuille), pour le dépliement partagé.
+  final _cleContenu = GlobalKey();
+  final _cleChips = GlobalKey();
+  final _cleTitre = GlobalKey();
+  double _yChips = 0;
+  double _yTitre = 0;
+
+  void _mesurerEnTete() {
+    final contenu = _cleContenu.currentContext?.findRenderObject();
+    double? y(GlobalKey cle) {
+      final rendu = cle.currentContext?.findRenderObject();
+      if (rendu is! RenderBox || contenu is! RenderBox) return null;
+      return rendu.localToGlobal(Offset.zero, ancestor: contenu).dy;
+    }
+
+    _yChips = y(_cleChips) ?? _yChips;
+    _yTitre = y(_cleTitre) ?? _yTitre;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.pin != null) _ouvrir(widget.pin!);
+  }
+
+  @override
+  void didUpdateWidget(PanneauApercu ancien) {
+    super.didUpdateWidget(ancien);
+    final pin = widget.pin;
+    if (pin == null && _affiche != null) {
+      _descendre();
+    } else if (pin != null && pin.slug != _affiche?.slug) {
+      if (_affiche == null || _position.value <= _cache + 0.01) {
+        _ouvrir(pin);
+      } else {
+        // R6 : l'aperçu reste ouvert, son contenu change en fondu.
+        setState(() => _affiche = pin);
+        if (_position.value != _apercu) _caler(_apercu);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _position.dispose();
+    super.dispose();
+  }
+
+  void _ouvrir(PinCarte pin) {
+    _affiche = pin;
+    _position.value = _cache;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _caler(_apercu);
+    });
+  }
+
+  Future<void> _descendre() async {
+    await _position.animateTo(
+      _cache,
+      duration: dureeAdaptee(context, dureeStandard),
+      curve: courbeDisparition,
+    );
+    if (mounted && widget.pin == null) setState(() => _affiche = null);
+  }
+
+  /// Amène le panneau à [cible], au ressort doux, en partant de la vitesse
+  /// du geste ([vitesse], en positions par seconde).
+  Future<void> _caler(double cible, {double vitesse = 0}) async {
+    if (cible == _deplie) {
+      // Vers la fiche : une montée courte et réglée, pas un ressort, dont la
+      // fin s'étire avant de s'immobiliser et retardait le récit (#204).
+      await _position.animateTo(
+        _deplie,
+        duration: dureeAdaptee(context, dureeStandard),
+        curve: courbeApparition,
+      );
+    } else if (mouvementReduit(context)) {
+      await _position.animateTo(
+        cible,
+        duration: dureeCourte,
+        curve: courbeApparition,
+      );
+    } else {
+      await _position.animateWith(
+        SpringSimulation(ressortDoux, _position.value, cible, vitesse),
+      );
+    }
+    if (!mounted) return;
+    // Le ressort s'arrête à une tolérance près : on pose la valeur exacte.
+    _position.value = cible;
+    final pin = _affiche;
+    if (cible == _cache) {
+      widget.onFermer();
+    } else if (cible == _deplie && pin != null) {
+      // Déplié, le panneau reste l'en-tête de la fiche jusqu'au retour, puis
+      // le mouvement se rejoue à l'envers.
+      await widget.onDeplier(pin);
+      if (mounted && widget.pin != null) _caler(_apercu);
+    }
+  }
+
+  void _deplier() {
+    _mesurerEnTete();
+    _caler(_deplie);
+  }
+
+  /// Points de geste pour une unité de position, vers le haut ou le bas.
+  double get _courseHaut =>
+      (_hauteurMax - _hauteurApercu).clamp(1, double.infinity);
+  double get _courseBas => _hauteurApercu.clamp(1, double.infinity);
+
+  void _glisser(DragUpdateDetails maj) {
+    if (_position.value.abs() < 0.01) _mesurerEnTete();
+    _position.stop();
+    final v = _position.value;
+    final course = (v > _apercu || maj.delta.dy < 0) ? _courseHaut : _courseBas;
+    _position.value = (v - maj.delta.dy / course).clamp(_cache, _deplie);
+  }
+
+  void _relacher(DragEndDetails fin) {
+    final vy = fin.primaryVelocity ?? 0; // positif vers le bas
+    final v = _position.value;
+    final vitesse = -vy / (vy < 0 ? _courseHaut : _courseBas);
+    final double cible;
+    if (vy > _vitesseLancer) {
+      cible = v > _apercu ? _apercu : _cache;
+    } else if (vy < -_vitesseLancer) {
+      cible = _deplie;
+    } else if (v > 0.5) {
+      cible = _deplie;
+    } else if (v < -0.4) {
+      cible = _cache;
+    } else {
+      cible = _apercu;
+    }
+    _caler(cible, vitesse: vitesse);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pin = _affiche;
+    if (pin == null) return const SizedBox.shrink();
+    return LayoutBuilder(
+      builder: (context, contraintes) {
+        _hauteurMax = contraintes.maxHeight;
+        return AnimatedBuilder(
+          animation: _position,
+          builder: (context, _) {
+            final v = _position.value;
+            final ouvert = v.clamp(0.0, 1.0);
+            final hauteur = v >= 0
+                ? lerpDouble(_hauteurApercu, _hauteurMax, ouvert)!
+                : _hauteurApercu;
+            // Caché : sous le bord de l'écran, attribution comprise.
+            final descente = v < 0
+                ? -v * (_hauteurApercu + TOK_SPACE_XXL)
+                : 0.0;
+            return Align(
+              alignment: Alignment.bottomCenter,
+              child: Transform.translate(
+                offset: Offset(0, descente),
+                child: GestureDetector(
+                  onVerticalDragUpdate: _glisser,
+                  onVerticalDragEnd: _relacher,
+                  child: Semantics(
+                    onDismiss: widget.onFermer,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // CF4 de CAP-D1.1 : attribution visible au-dessus
+                        // de l'aperçu ; elle s'efface quand il se déplie.
+                        ClipRect(
+                          child: Align(
+                            alignment: Alignment.bottomCenter,
+                            heightFactor: 1 - ouvert,
+                            child: Opacity(
+                              opacity: (1 - ouvert * 3).clamp(0, 1),
+                              child: const AttributionCarte(),
+                            ),
+                          ),
+                        ),
+                        _Feuille(
+                          hauteur: hauteur,
+                          ouvert: ouvert,
+                          enTete: ouvert > 0
+                              ? _EnTetePartage(
+                                  pin: pin,
+                                  ouvert: ouvert,
+                                  yChips: _yChips,
+                                  yTitre: _yTitre,
+                                )
+                              : null,
+                          child: _Mesure(
+                            onTaille: (t) {
+                              if ((t.height - _hauteurApercu).abs() > 0.5) {
+                                setState(() => _hauteurApercu = t.height);
+                              }
+                            },
+                            child: TweenAnimationBuilder<double>(
+                              // R6 : le contenu d'un nouveau pin entre en
+                              // fondu, sans refermer l'aperçu.
+                              key: ValueKey(pin.slug),
+                              tween: Tween(begin: 0, end: 1),
+                              duration: dureeAdaptee(context, dureeCourte),
+                              curve: courbeApparition,
+                              builder: (context, opacite, enfant) =>
+                                  Opacity(opacity: opacite, child: enfant),
+                              child: ApercuPin(
+                                key: _cleContenu,
+                                pin: pin,
+                                depliement: ouvert,
+                                cleChips: _cleChips,
+                                cleTitre: _cleTitre,
+                                onPoignee: _deplier,
+                                onVoirRecit: _deplier,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+/// La feuille : blanc narratif aux coins arrondis en aperçu, parchemin
+/// plein cadre une fois dépliée (le fond de la consultation).
+class _Feuille extends StatelessWidget {
+  const _Feuille({
+    required this.hauteur,
+    required this.ouvert,
+    required this.child,
+    this.enTete,
+  });
+
+  final double hauteur;
+  final double ouvert;
+  final Widget child;
+
+  /// En-tête partagé, dessiné par-dessus pendant le dépliement.
+  final Widget? enTete;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: hauteur,
+    width: double.infinity,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: Color.lerp(
+          TOK_COLOR_BLANC_NARRATIF,
+          TOK_COLOR_FOND_PRINCIPAL,
+          ouvert,
+        ),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(lerpDouble(TOK_RADIUS_LG, 0, ouvert)!),
+        ),
+        boxShadow: const [TOK_SHADOW_MD],
+      ),
+      child: ClipRect(
+        child: Stack(
+          children: [
+            OverflowBox(
+              alignment: Alignment.topCenter,
+              minHeight: 0,
+              maxHeight: double.infinity,
+              child: child,
+            ),
+            ?enTete,
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Le titre, les chips et la flèche de retour pendant le dépliement : ils
+/// partent de leur place dans l'aperçu ([yTitre], [yChips]) et arrivent à
+/// leur place exacte dans la fiche (sous la barre d'application, titre puis
+/// chips, comme `PinEcran`).
+class _EnTetePartage extends StatelessWidget {
+  const _EnTetePartage({
+    required this.pin,
+    required this.ouvert,
+    required this.yChips,
+    required this.yTitre,
+  });
+
+  final PinCarte pin;
+  final double ouvert;
+  final double yChips;
+  final double yTitre;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, contraintes) {
+      final haut = MediaQuery.paddingOf(context).top;
+      final largeur = contraintes.maxWidth - 2 * TOK_SPACE_LG;
+      // Dans la fiche : AppBar, puis la marge haute de sa liste.
+      final titreFiche = haut + kToolbarHeight + TOK_SPACE_SM;
+      final hauteurTitreFiche = (TextPainter(
+        text: TextSpan(text: pin.titre, style: TOK_TYPO_DISPLAY_LG),
+        textDirection: TextDirection.ltr,
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout(maxWidth: largeur)).height;
+      final chipsFiche = titreFiche + hauteurTitreFiche + TOK_SPACE_MD;
+      final t = ouvert;
+      return Stack(
+        children: [
+          Positioned(
+            top: lerpDouble(yTitre, titreFiche, t),
+            left: TOK_SPACE_LG,
+            right: TOK_SPACE_LG,
+            child: Text(
+              pin.titre,
+              style: TextStyle.lerp(
+                TOK_TYPO_DISPLAY_MD,
+                TOK_TYPO_DISPLAY_LG,
+                t,
+              ),
+            ),
+          ),
+          Positioned(
+            top: lerpDouble(yChips, chipsFiche, t),
+            left: TOK_SPACE_LG,
+            right: TOK_SPACE_LG,
+            child: ChipsPin(pin: pin),
+          ),
+          // La flèche de retour de la fiche apparaît sur le dernier quart du
+          // geste, quand la feuille a presque atteint le haut : plus tôt,
+          // elle chevaucherait le titre qui monte.
+          Positioned(
+            top: haut,
+            left: 0,
+            width: kToolbarHeight,
+            height: kToolbarHeight,
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: ((t - 0.75) * 4).clamp(0, 1),
+                child: const Center(child: PastilleIcone(Icone.uiRetour)),
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+/// Mesure la hauteur naturelle de son enfant et la remonte après la mise en
+/// page.
+class _Mesure extends SingleChildRenderObjectWidget {
+  const _Mesure({required this.onTaille, required super.child});
+
+  final ValueChanged<Size> onTaille;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenduMesure(onTaille);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenduMesure rendu) =>
+      rendu.onTaille = onTaille;
+}
+
+class _RenduMesure extends RenderProxyBox {
+  _RenduMesure(this.onTaille);
+
+  ValueChanged<Size> onTaille;
+  Size? _derniere;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    if (size != _derniere) {
+      _derniere = size;
+      final taille = size;
+      WidgetsBinding.instance.addPostFrameCallback((_) => onTaille(taille));
+    }
+  }
+}

@@ -2,6 +2,8 @@
 // suppression d'un Profil nettoie ses données, les valeurs fermées sont
 // contrôlées.
 
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -92,4 +94,24 @@ void main() {
         );
     expect(await db.select(db.historiqueVisite).get(), hasLength(1));
   });
+
+  test(
+    'une création interrompue au premier lancement se reprend sans erreur',
+    () async {
+      // Tables et index déjà là, mais version 0 : la base croit qu'elle est
+      // neuve et relance sa création (vu dans le navigateur le 02/12/2026).
+      final dossier = Directory.systemTemp.createTempSync('histolyon_db_');
+      addTearDown(() => dossier.deleteSync(recursive: true));
+      final fichier = File('${dossier.path}/histolyon.sqlite');
+
+      final premiere = AppDatabase.pour(NativeDatabase(fichier));
+      await premiere.select(premiere.favori).get();
+      await premiere.customStatement('PRAGMA user_version = 0');
+      await premiere.close();
+
+      final reprise = AppDatabase.pour(NativeDatabase(fichier));
+      addTearDown(reprise.close);
+      expect(await reprise.select(reprise.favori).get(), isEmpty);
+    },
+  );
 }
