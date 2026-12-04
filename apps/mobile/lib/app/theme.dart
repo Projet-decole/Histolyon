@@ -88,6 +88,8 @@ ThemeData construireTheme() {
       backgroundColor: TOK_COLOR_FOND_SECONDAIRE,
       surfaceTintColor: Colors.transparent,
       indicatorColor: Colors.transparent,
+      // Ni pastille ni halo au survol ou au toucher (revue `apple-design`).
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
       elevation: 0,
       height: TOK_SPACE_XXXL + TOK_SPACE_LG,
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
