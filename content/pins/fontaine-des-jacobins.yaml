@@ -1,0 +1,69 @@
+# Pin n°3 du parcours (#140), d'après la fiche de Camille Honstettre
+# (SharePoint, 04/12/2026), mise au format du dépôt. Brouillon à relire
+# par l'historienne avant publication. C'est la fontaine du pin 3D du MVP
+# (#146) : la vue 3D s'y rattachera.
+#
+# À vérifier à la relecture :
+# - récit plus court que les 200 mots du guide, faute de matière dans la
+#   fiche : à enrichir (rien n'a été ajouté qui n'y figure pas) ;
+# - époque : la fiche disait « Époque moderne », mais la fontaine est
+#   inaugurée en 1885 : XIXe siècle ;
+# - le texte de la fiche était entre guillemets : s'il est copié d'une
+#   source, la nommer (le récit ici est reformulé) ;
+# - la fiche ne cite aucune source pour la fontaine : la notice des
+#   monuments historiques est proposée, sa référence exacte (notice
+#   Mérimée) reste à compléter ;
+# - les noms des quatre artistes représentés, que la fiche ne donne pas ;
+# - les coordonnées (centre de la place des Jacobins).
+id: 6b4a9c21-5d8e-4f3a-a1b7-2c9e8d0f5a34
+slug: fontaine-des-jacobins
+titre: La fontaine des Jacobins
+categorie: architecture
+
+epoques:
+  - xixe_siecle
+
+sources:
+  - merimee-fontaine-des-jacobins
+
+localisation:
+  lat: 45.7603
+  lon: 4.8335
+
+contenu_narratif:
+  teaser: >-
+    Quatre sirènes, quatre griffons et quatre artistes lyonnais : la
+    fontaine des Jacobins est un monument à la gloire de ceux qui ont
+    fait la ville.
+
+  narration: |
+    Approche-toi du bassin. L’eau tombe de vasque en vasque, sur quatre
+    étages, jusqu’à toi. Tout est en marbre blanc, et plus tu lèves les
+    yeux, plus le monument devient précis.
+
+    La place des Jacobins a connu plusieurs vies avant celle-ci. En
+    décembre 1876, la municipalité ouvre un concours pour la décorer.
+    C’est Gaspard André qui le remporte et dirige les travaux, le même
+    architecte qui a travaillé au théâtre des Célestins, tout proche.
+
+    Il imagine une fontaine en pyramide : des bassins et des vasques
+    circulaires et tréflées, qui s’empilent jusqu’à un petit temple. Tout
+    en haut, le trépied d’Apollon, le dieu des arts, veillé par quatre
+    griffons tournés vers les quatre points cardinaux. Plus bas, quatre
+    sirènes, dessinées par le sculpteur Eugène Delaplanche, entourées de
+    motifs marins.
+
+    Fais le tour du temple. Sous chacune de ses quatre voûtes se tient un
+    artiste lyonnais, debout, dans le costume de son époque et avec les
+    outils de son métier. Une frise les présente : « la Ville de Lyon aux
+    artistes qui l’ont illustrée ».
+
+    La fontaine est inaugurée le 14 juillet 1885. Depuis, la place a
+    changé autour d’elle, mais les quatre artistes, eux, n’ont pas quitté
+    leur poste.
+
+  post_narratif:
+    - type: le_saviez_vous
+      texte: >-
+        Le saviez-vous. La fontaine est inscrite au titre des monuments
+        historiques depuis 1992.

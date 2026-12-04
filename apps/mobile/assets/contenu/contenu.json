@@ -232,6 +232,14 @@
   ],
   "sources": [
     {
+      "id": "9d3e5f7a-2b4c-4e6d-8f1a-3c5e7a9b1d24",
+      "slug": "merimee-fontaine-des-jacobins",
+      "type": "page_web",
+      "reference": "Fontaine de la place des Jacobins, notice de la base Mérimée (monuments historiques), ministère de la Culture",
+      "credit": "Ministère de la Culture, base Mérimée",
+      "description": "Notice de protection de la fontaine au titre des monuments historiques. Doit établir la date de protection (1992 selon la fiche) et, si elle les donne, l'architecte, le sculpteur et la date d'inauguration."
+    },
+    {
       "id": "36b51f59-ca53-4c49-85dc-8fb8869b2f41",
       "slug": "musee-gadagne-canuts",
       "type": "autre",
@@ -283,6 +291,32 @@
           {
             "type": "le_saviez_vous",
             "texte": "Le saviez-vous. Lyon compte plusieurs centaines de traboules, surtout concentrées dans le Vieux Lyon et sur la colline de la Croix-Rousse. Beaucoup sont encore aujourd'hui des passages privés, ouverts au public à certaines heures ou lors d'occasions particulières."
+          }
+        ]
+      }
+    },
+    {
+      "id": "6b4a9c21-5d8e-4f3a-a1b7-2c9e8d0f5a34",
+      "slug": "fontaine-des-jacobins",
+      "titre": "La fontaine des Jacobins",
+      "categorie": "architecture",
+      "epoques": [
+        "xixe_siecle"
+      ],
+      "sources": [
+        "merimee-fontaine-des-jacobins"
+      ],
+      "localisation": {
+        "lat": 45.7603,
+        "lon": 4.8335
+      },
+      "contenu_narratif": {
+        "teaser": "Quatre sirènes, quatre griffons et quatre artistes lyonnais : la fontaine des Jacobins est un monument à la gloire de ceux qui ont fait la ville.",
+        "narration": "Approche-toi du bassin. L’eau tombe de vasque en vasque, sur quatre\nétages, jusqu’à toi. Tout est en marbre blanc, et plus tu lèves les\nyeux, plus le monument devient précis.\n\nLa place des Jacobins a connu plusieurs vies avant celle-ci. En\ndécembre 1876, la municipalité ouvre un concours pour la décorer.\nC’est Gaspard André qui le remporte et dirige les travaux, le même\narchitecte qui a travaillé au théâtre des Célestins, tout proche.\n\nIl imagine une fontaine en pyramide : des bassins et des vasques\ncirculaires et tréflées, qui s’empilent jusqu’à un petit temple. Tout\nen haut, le trépied d’Apollon, le dieu des arts, veillé par quatre\ngriffons tournés vers les quatre points cardinaux. Plus bas, quatre\nsirènes, dessinées par le sculpteur Eugène Delaplanche, entourées de\nmotifs marins.\n\nFais le tour du temple. Sous chacune de ses quatre voûtes se tient un\nartiste lyonnais, debout, dans le costume de son époque et avec les\noutils de son métier. Une frise les présente : « la Ville de Lyon aux\nartistes qui l’ont illustrée ».\n\nLa fontaine est inaugurée le 14 juillet 1885. Depuis, la place a\nchangé autour d’elle, mais les quatre artistes, eux, n’ont pas quitté\nleur poste.\n",
+        "post_narratif": [
+          {
+            "type": "le_saviez_vous",
+            "texte": "Le saviez-vous. La fontaine est inscrite au titre des monuments historiques depuis 1992."
           }
         ]
       }
