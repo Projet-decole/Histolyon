@@ -20,7 +20,7 @@ final class FicheDisponible extends EtatFichePin {
   /// Faits des encarts « Le saviez-vous », sans l'ouverture « Le saviez-vous. »
   /// que le gabarit fait écrire en tête du texte (l'encart l'affiche déjà).
   final List<String> leSaviezVous;
-  final Modele3dContenu? modele3d;  
+  final Modele3dContenu? modele3d;
 }
 
 /// Le pin n'est pas (ou plus) publié : la fiche se ferme (R9).

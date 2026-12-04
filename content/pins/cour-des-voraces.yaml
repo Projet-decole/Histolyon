@@ -80,12 +80,3 @@ contenu_narratif:
         Croix-Rousse. Beaucoup sont encore aujourd'hui des passages
         privés, ouverts au public à certaines heures ou lors
         d'occasions particulières.
-
-modele_3d:
-#  slug: fontaine-jacobins
-  slug: fontaine-jacobins
-  titre: Fontaine des Jacobins
-  chemin: assets/modeles/fontaine-jacobin
-  attribution: "Auteur · CC BY 4.0"
-  sources: [wikipedia-cour-des-voraces]
-  echelle: "1"

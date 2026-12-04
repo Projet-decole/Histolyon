@@ -275,9 +275,10 @@
       "id": "9d3e5f7a-2b4c-4e6d-8f1a-3c5e7a9b1d24",
       "slug": "merimee-fontaine-des-jacobins",
       "type": "page_web",
-      "reference": "Fontaine de la place des Jacobins, notice de la base Mérimée (monuments historiques), ministère de la Culture",
+      "reference": "Fontaine de la place des Jacobins, notice PA00118152 de la base Mérimée (monuments historiques), ministère de la Culture",
       "credit": "Ministère de la Culture, base Mérimée",
-      "description": "Notice de protection de la fontaine au titre des monuments historiques. Doit établir la date de protection (1992 selon la fiche) et, si elle les donne, l'architecte, le sculpteur et la date d'inauguration."
+      "lien": "https://pop.culture.gouv.fr/notice/merimee/PA00118152",
+      "description": "Notice de protection de la fontaine au titre des monuments historiques : construction en 1878 et 1885, inscription en 1992, propriété de la ville."
     },
     {
       "id": "36b51f59-ca53-4c49-85dc-8fb8869b2f41",
@@ -286,6 +287,15 @@
       "reference": "Musée Gadagne (musée d'histoire de Lyon) — parcours canuts et Croix-Rousse",
       "credit": "Musées Gadagne, Lyon",
       "description": "Institution de référence pour l'histoire lyonnaise, dont les collections permanentes documentent le travail de la soie et les révoltes canutes. Cité comme point d'ancrage institutionnel, à compléter par une référence de catalogue précise si besoin."
+    },
+    {
+      "id": "2b7d4f91-6c3a-4e8b-9f2d-5a1c7e3b9d06",
+      "slug": "sketchfab-fontaine-des-jacobins",
+      "type": "page_web",
+      "reference": "« Jacobins Fountain in Lyon, France », modèle 3D de HoangHiepVu, Sketchfab",
+      "credit": "HoangHiepVu, licence Creative Commons Attribution 4.0 (CC BY 4.0)",
+      "lien": "https://sketchfab.com/3d-models/jacobins-fountain-in-lyon-france-2f5ffec814bb4fcf9c1f6a36e3cf35b5",
+      "description": "Modèle 3D photogrammétrique de la fontaine de la place des Jacobins, affiché dans la vue 3D du pin. Adaptation : texture réduite de 8192 à 2048 px, géométrie inchangée."
     },
     {
       "id": "0548569b-45ae-45a5-8fef-93549ea74b20",
@@ -333,16 +343,6 @@
             "texte": "Le saviez-vous. Lyon compte plusieurs centaines de traboules, surtout concentrées dans le Vieux Lyon et sur la colline de la Croix-Rousse. Beaucoup sont encore aujourd'hui des passages privés, ouverts au public à certaines heures ou lors d'occasions particulières."
           }
         ]
-      },
-      "modele_3d": {
-        "slug": "fontaine-jacobins",
-        "titre": "Fontaine des Jacobins",
-        "chemin": "assets/modeles/fontaine-jacobin",
-        "attribution": "Auteur · CC BY 4.0",
-        "sources": [
-          "wikipedia-cour-des-voraces"
-        ],
-        "echelle": "1"
       }
     },
     {
@@ -368,6 +368,15 @@
             "type": "le_saviez_vous",
             "texte": "Le saviez-vous. La fontaine est inscrite au titre des monuments historiques depuis 1992."
           }
+        ]
+      },
+      "modele_3d": {
+        "slug": "fontaine-des-jacobins",
+        "titre": "La fontaine des Jacobins",
+        "chemin": "assets/modeles/fontaine-jacobins-2k.glb",
+        "attribution": "« Jacobins Fountain in Lyon, France » par HoangHiepVu, CC BY 4.0, texture réduite",
+        "sources": [
+          "sketchfab-fontaine-des-jacobins"
         ]
       }
     },

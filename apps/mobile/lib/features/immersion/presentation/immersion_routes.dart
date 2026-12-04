@@ -16,6 +16,7 @@ final List<RouteBase> immersionRoutes = [
         // Sans paramètres : repli sur env/local.json (code de la 106).
         modelUrl: q['chemin'] ?? const String.fromEnvironment('MODEL_3D_URL'),
         titre: q['titre'],
+        sourceUrl: q['source'],
         attribution: q['attribution'],
         echelle: q['echelle'],
       );

@@ -27,7 +27,7 @@ final class Pin {
     required this.teaser,
     required this.narration,
     required this.postNarratif,
-    this.modele3d // Pas de required car il n'y a pas de modele sur tout les pins
+    this.modele3d, // Pas de required car il n'y a pas de modele sur tout les pins
   });
 
   final String id;
@@ -123,19 +123,21 @@ class PinsRepository {
     ContenuEmbarque contenu,
   ) {
     if (m == null) return null;
+    final connues = [
+      for (final s in m.sources)
+        ?contenu.sources.where((x) => x.slug == s).firstOrNull,
+    ];
     return Modele3dContenu(
       slug: m.slug,
       titre: m.titre,
       chemin: m.chemin,
-      sources: [
-        for (final s in m.sources)
-          if (contenu.sources.any((x) => x.slug == s)) s,
-      ],
+      sources: [for (final s in connues) s.slug],
       attribution: m.attribution,
       echelle: m.echelle,
+      lienSource: connues.map((s) => s.lien).nonNulls.firstOrNull,
     );
   }
-  
+
   Result<T> _echec<T>(Object e, StackTrace pile) {
     _log.erreur('lecture du contenu embarqué', e, pile);
     return Err(InconnueFailure('$e'));
