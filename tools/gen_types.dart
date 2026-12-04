@@ -33,6 +33,7 @@ const _tablesContenu = [
   'pin',
   'parcours',
   'epoque',
+  'periode',
   'categorie',
   'source_documentaire',
 ];

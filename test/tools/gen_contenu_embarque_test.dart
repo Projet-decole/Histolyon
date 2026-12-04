@@ -26,6 +26,7 @@ libelle: Seconde
 borne_debut: 1000
 borne_fin: 1500
 ordre: 2
+periode: periode_unique
 ''');
     ecrire('content/epoques/a.yaml', '''
 id: e1
@@ -34,6 +35,7 @@ libelle: Première
 borne_debut: 0
 borne_fin: 1000
 ordre: 1
+periode: periode_unique
 ''');
     ecrire('content/categories/anecdote.yaml', '''
 id: c1
@@ -64,6 +66,12 @@ contenu_narratif:
     - type: le_saviez_vous
       texte: Un encart.
 ''');
+    ecrire('content/periodes/p.yaml', '''
+id: per1
+slug: periode_unique
+libelle: Période unique
+ordre: 1
+''');
     // Le contenu de démonstration ne doit jamais être embarqué.
     ecrire('content/demo/pins/demo.yaml', 'id: d1\nslug: demo\n');
   });
@@ -88,6 +96,56 @@ contenu_narratif:
     expect((pin['contenu_narratif'] as Map)['post_narratif'], [
       {'type': 'le_saviez_vous', 'texte': 'Un encart.'},
     ]);
+  });
+
+  test(
+    'embarque les périodes avec la liste ordonnée de leurs époques',
+    () async {
+      expect(await executer([], racine: racine), 0);
+      final json = jsonDecode(sortie().readAsStringSync()) as Map;
+
+      final periodes = json['periodes'] as List;
+      expect(periodes, hasLength(1));
+      expect((periodes.single as Map)['slug'], 'periode_unique');
+      expect((periodes.single as Map)['epoques'], ['a_epoque', 'b_epoque']);
+    },
+  );
+
+  group('découpage en périodes incohérent (DEC-112)', () {
+    void epoque(String slug, int ordre, String? periode) => ecrire(
+      'content/epoques/$slug.yaml',
+      'id: $slug\nslug: $slug\nlibelle: $slug\nborne_debut: 0\n'
+          'borne_fin: 1\nordre: $ordre\n'
+          '${periode == null ? '' : 'periode: $periode\n'}',
+    );
+    void periode(String slug, int ordre) => ecrire(
+      'content/periodes/$slug.yaml',
+      'id: $slug\nslug: $slug\nlibelle: $slug\nordre: $ordre\n',
+    );
+
+    test('une époque sans période fait échouer', () async {
+      epoque('c_epoque', 3, null);
+      expect(await executer([], racine: racine), 1);
+      expect(sortie().existsSync(), isFalse);
+    });
+
+    test('une période inconnue fait échouer', () async {
+      epoque('c_epoque', 3, 'inconnue');
+      expect(await executer([], racine: racine), 1);
+    });
+
+    test('les époques d’une période doivent être contiguës', () async {
+      periode('p2', 2);
+      epoque('c_epoque', 3, 'p2');
+      epoque('d_epoque', 4, 'periode_unique');
+      expect(await executer([], racine: racine), 1);
+    });
+
+    test('les périodes suivent l’ordre des époques', () async {
+      periode('p0', 0);
+      epoque('c_epoque', 3, 'p0');
+      expect(await executer([], racine: racine), 1);
+    });
   });
 
   test('la génération est déterministe', () async {

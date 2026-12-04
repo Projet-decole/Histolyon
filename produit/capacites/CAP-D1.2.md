@@ -11,8 +11,8 @@ liens:
   entites: [ENT-EPOQUE, ENT-PIN]
   invariants: [INV-07]
   composants: []
-  decisions: [DEC-02, DEC-07, DEC-08, DEC-21, DEC-111]
-  questions: [QO-102, QO-105]
+  decisions: [DEC-02, DEC-07, DEC-21, DEC-111, DEC-112]
+  questions: [QO-102]
 anciens_ids: [D1.2]
 sources:
   - conception/03-fonctionnalites/01-carte-exploration-temporelle.yaml:153
@@ -20,46 +20,53 @@ sources:
   - conception/11-reponse-parametrique/03-chorégraphies.yaml:369
   - conception/04-donnees/00-index.yaml:213
   - content/epoques/antiquite.yaml:1
+  - content/periodes/antiquite.yaml:1
 budget_tokens: 2500
-derniere_verif: 2026-11-19
+derniere_verif: 2026-12-02
 ---
 
 ## Intention
-Naviguer dans le temps d’un geste continu, sans liste d’options. C’est le geste signature : il transforme la carte moderne en livre vivant. Le contenu reste simple : des époques fixes.
+Naviguer dans le temps d’un geste continu, sans liste d’options. C’est le geste signature : il transforme la carte moderne en livre vivant. On choisit une plage de temps, « de tant à tant », et le niveau de détail suit la sélection (DEC-112).
 
 ## Persona (litmus)
-Kenji comprend le mécanisme sans tutoriel ni texte ; Mme Martin défile entre trois époques en classe sans rupture visible.
+Kenji comprend le mécanisme sans tutoriel ni texte ; Mme Martin défile entre trois époques en classe sans rupture visible, ou montre tout le Moyen Âge d’un coup.
 
 ## Version MVP / reporté
-- MVP : slider continu sur les 10 époques de `content/epoques/*.yaml`, validées par l’historienne (DEC-111) ; un pin appartient à une seule époque (DEC-02).
+- MVP : une plage d’époques choisie avec deux poignées, sur les 11 époques de `content/epoques/*.yaml` regroupées en 6 périodes (`content/periodes/*.yaml`, DEC-112) ; un pin appartient à une seule époque (DEC-02).
+- Ticket suivant : le zoom de la frise (R12, R13). Sans lui, la frise entière reste visible.
 - Reporté (S2) : alternative non gestuelle pour les déficiences motrices (QO-102) ; pins multi-époques (CAP-D2.3).
 
 ## Règles
-R1. Le slider est continu : la position du doigt pilote l’apparence de la carte pendant le geste (CAP-D1.3 ; mapping TOK-MAP-SLIDER-VERS-AXES-CARTE).
-R2. L’année ou la période courante est lisible pendant le geste.
-R3. À la relâche, l’époque se cale sur l’époque la plus proche (TOK-CHO-CALAGE-EPOQUE).
-R4. Les pins se rechargent à la fin du geste, jamais pendant. Le rechargement apparaît comme un fondu et non comme une rupture.
-R5. L’échantillonnage du geste est celui de TOK-TMP-THROTTLE-DRAG-SLIDER . Aucun repli à fréquence réduite n’est prévu au MVP.
-R6. Les époques viennent du catalogue (ordre et bornes de `content/epoques/*.yaml`), pas d’une liste dans le code de l’écran. Le catalogue est ouvert (INV-07) ; le MVP en compte 10.
-R7. Sur « XXIe siècle », dernière époque du slider (ex-« Aujourd’hui », DEC-111), la carte montre tous les pins de toutes les époques (vue cumulée).
-R8. Sur les autres époques, la carte montre les pins de cette seule époque (DEC-02).
-R9. Quand un parcours est actif, il positionne le slider sur l’époque de l’étape courante (TOK-CHO-PILOTAGE-AUTOMATIQUE-EPOQUE), à chaque changement d’étape (DEC-07).
-R10. Si la personne touche le slider pendant ce pilotage, son geste prime et le pilotage en cours s’arrête (DEC-07). Le parcours n’est pas interrompu.
-R11. Au premier lancement, une indication « Glissez pour traverser les époques. » désigne le slider (FLX-A1) ; elle disparaît au premier geste.
+R1. Deux poignées, « depuis » et « jusqu’à », délimitent une plage d’époques contiguës ; « depuis » ne dépasse jamais « jusqu’à ».
+R2. Sur la même époque, les deux poignées se superposent et n’en font plus qu’une.
+R3. À la relâche, la poignée déplacée se cale sur l’époque la plus proche (TOK-CHO-CALAGE-EPOQUE).
+R4. Chaque époque occupe la même largeur sur la frise, quelle que soit sa durée en années.
+R5. La plage courante est lisible pendant le geste : libellé de l’époque de début et de fin, ou de l’unique époque.
+R6. Si la plage tient dans une période, son nom s’affiche en titre en haut à gauche du slider ; sinon le titre s’estompe (TOK-DUR-STANDARD) et la carte prend l’apparence de base (CAP-D1.3).
+R7. La carte montre les pins de toutes les époques de la plage. Ils se rechargent en fondu à la fin du geste, jamais pendant.
+R8. L’échantillonnage du geste est celui de TOK-TMP-THROTTLE-DRAG-SLIDER. Aucun repli à fréquence réduite n’est prévu au MVP.
+R9. Époques et périodes viennent du catalogue de `content/`, pas du code de l’écran (INV-07).
+R10. Au lancement, la plage couvre toute la frise : carte neutre, sans titre, tous les pins (DEC-112).
+R11. Un parcours actif place la plage sur l’époque de l’étape courante à chaque changement d’étape (TOK-CHO-PILOTAGE-AUTOMATIQUE-EPOQUE, DEC-07). Un geste sur le slider prime et arrête ce pilotage, sans interrompre le parcours.
+R12. (Zoom, ticket suivant) La frise visible cadre la plage avec une marge d’une époque de chaque côté ; vue large : noms des périodes, vue resserrée : noms des époques.
+R13. (Zoom, ticket suivant) Le zoom suit le doigt : une poignée au bord de la frise visible s’y arrête et l’échelle s’ajuste, l’autre poignée restant visible.
+R14. Au premier lancement, une indication « Glissez pour traverser les époques. » désigne le slider (FLX-A1) ; elle disparaît au premier geste.
 
 ## États et cas limites
-- **Repos** : une époque est calée, ses pins sont affichés.
-- **Glissement** : l’apparence évolue, aucun pin ne se recharge.
-- **Pilotage par parcours** : le slider se déplace seul ; sans retour haptique.
-- **Époque sans pin** : message d’invitation (ECR-CARTE-PRINCIPALE).
+- **Repos** : une plage est calée, ses pins sont affichés.
+- **Glissement** : une poignée suit le doigt, la plage affichée évolue, aucun pin ne se recharge.
+- **Poignées superposées** : une seule poignée visible ; un glissement vers la droite déplace « jusqu’à », vers la gauche « depuis ».
+- **Pilotage par parcours** : la plage se déplace seule ; sans retour haptique.
+- **Plage sans pin** (la Préhistoire, pour l’instant) : message d’invitation (ECR-CARTE-PRINCIPALE).
 
 ## Critères de fin
-CF1. Un glissement continu traverse les 10 époques ; la période courante est lisible.
-CF2. À la relâche, l’époque est calée et ses pins (et seulement les siens) sont affichés.
-CF3. Sur « XXIe siècle », tous les pins de toutes les époques sont visibles.
+CF1. Deux poignées délimitent une plage ; amenées sur la même époque, elles n’en font plus qu’une.
+CF2. À la relâche, la poignée se cale sur une époque ; les pins des époques de la plage (et seulement les leurs) sont affichés.
+CF3. Au lancement, la plage couvre toute la frise et tous les pins sont visibles.
 CF4. Aucun pin ne se recharge pendant le geste.
-CF5. Un parcours actif place le slider sur l’époque de l’étape ; un geste manuel ensuite l’emporte sans casser le parcours.
-CF6. L’ordre et les libellés du slider viennent du catalogue d’époques.
+CF5. Le titre de période apparaît quand la plage tient dans une période, et s’estompe sinon.
+CF6. Un parcours actif place la plage sur l’époque de l’étape ; un geste manuel ensuite l’emporte sans casser le parcours.
+CF7. L’ordre et les libellés des époques et des périodes viennent du catalogue.
 
 ## Hors MVP
 - Alternative accessible au geste continu : QO-102.
@@ -68,4 +75,3 @@ CF6. L’ordre et les libellés du slider viennent du catalogue d’époques.
 
 ## Questions ouvertes
 QO-102 — alternative non gestuelle au slider continu (déficience motrice) : forme à définir.
-QO-105 — époque sélectionnée par défaut au lancement.
