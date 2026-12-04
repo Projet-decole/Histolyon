@@ -1,0 +1,67 @@
+# Pin n°7 du parcours (#150), d'après la fiche de Camille Honstettre
+# (SharePoint, 04/12/2026), mise au format du dépôt. Brouillon à relire
+# par l'historienne avant publication.
+#
+# À vérifier à la relecture :
+# - récit plus court que les 200 mots du guide, faute de matière dans la
+#   fiche : à enrichir (rien n'a été ajouté qui n'y figure pas) ;
+# - la cote 4FI/5221 est citée dans la fiche pour deux cartes postales
+#   différentes (Fourvière illuminée, et une vue des Célestins pour
+#   Saint-Jean) : laquelle est juste ?
+# - la nature de la crue de septembre 1852 (la fiche dit « une crue »,
+#   sans nommer la rivière) ;
+# - le titre : la fiche disait « Basilique Notre-Dame de Fourvière », mais
+#   le récit porte sur la statue et la naissance du 8 décembre, avant la
+#   basilique actuelle ;
+# - époque : la fiche disait « Époque contemporaine », qui n'existe pas
+#   dans la frise (DEC-111) ; 1852 relève du XIXe siècle ;
+# - les coordonnées (parvis de la basilique).
+id: 1a3c5e7b-9d2f-4e6a-8c1b-3e5a7c9d1f48
+slug: fourviere-8-decembre
+titre: Fourvière, le 8 décembre
+categorie: patrimoine_vivant_traditions
+
+epoques:
+  - xixe_siecle
+
+sources:
+  - aml-carte-postale-fourviere-illuminee
+
+localisation:
+  lat: 45.7622
+  lon: 4.8226
+
+contenu_narratif:
+  teaser: >-
+    Une statue dorée attendue en septembre, une crue, une fête repoussée
+    en décembre : la Fête des Lumières est née d’un contretemps.
+
+  narration: |
+    Sur la colline de Fourvière, lève les yeux : une statue dorée de la
+    Vierge brille au-dessus de toi et regarde la ville. Son arrivée ici
+    devait être une grande fête.
+
+    L’inauguration est prévue pour le 8 septembre 1852. Mais une crue
+    survient, et il faut tout repousser. La nouvelle date est fixée au 8
+    décembre 1852.
+
+    Ce soir-là, les Lyonnais posent des lumignons, de petites bougies,
+    sur le rebord de leurs fenêtres. La ville entière s’illumine pour
+    saluer la statue. Une tradition vient de naître : chaque année, le 8
+    décembre, Lyon allume ses fenêtres.
+
+    Les cartes postales du début du XXe siècle en gardent la trace. Sur
+    l’une d’elles, conservée aux Archives municipales, la colline de
+    Fourvière brille dans la nuit, pendant les illuminations du 8
+    décembre. Aujourd’hui, la Fête des Lumières attire du monde bien
+    au-delà de Lyon.
+
+    Si tu passes un 8 décembre, lève les yeux vers les fenêtres autour de
+    toi : il y a de grandes chances qu’un lumignon y brûle encore.
+
+  post_narratif:
+    - type: le_saviez_vous
+      texte: >-
+        Le saviez-vous. Un lumignon, c’est une petite bougie posée dans
+        un verre, souvent coloré, pour qu’elle tienne au vent sur le
+        rebord de la fenêtre.

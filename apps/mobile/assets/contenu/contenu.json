@@ -232,6 +232,14 @@
   ],
   "sources": [
     {
+      "id": "6f8a1c3e-5b7d-4f9a-b2c4-8e0a2c4e6a71",
+      "slug": "aml-carte-postale-fourviere-illuminee",
+      "type": "archive",
+      "reference": "« Fourvière illuminée lors de la Fête des Lumières », carte postale, 1910, cote 4FI/5221 (à vérifier)",
+      "credit": "Archives municipales de Lyon",
+      "description": "Vue de la colline de Fourvière pendant les illuminations du 8 décembre. Établit la tradition des illuminations au début du XXe siècle."
+    },
+    {
       "id": "36b51f59-ca53-4c49-85dc-8fb8869b2f41",
       "slug": "musee-gadagne-canuts",
       "type": "autre",
@@ -283,6 +291,32 @@
           {
             "type": "le_saviez_vous",
             "texte": "Le saviez-vous. Lyon compte plusieurs centaines de traboules, surtout concentrées dans le Vieux Lyon et sur la colline de la Croix-Rousse. Beaucoup sont encore aujourd'hui des passages privés, ouverts au public à certaines heures ou lors d'occasions particulières."
+          }
+        ]
+      }
+    },
+    {
+      "id": "1a3c5e7b-9d2f-4e6a-8c1b-3e5a7c9d1f48",
+      "slug": "fourviere-8-decembre",
+      "titre": "Fourvière, le 8 décembre",
+      "categorie": "patrimoine_vivant_traditions",
+      "epoques": [
+        "xixe_siecle"
+      ],
+      "sources": [
+        "aml-carte-postale-fourviere-illuminee"
+      ],
+      "localisation": {
+        "lat": 45.7622,
+        "lon": 4.8226
+      },
+      "contenu_narratif": {
+        "teaser": "Une statue dorée attendue en septembre, une crue, une fête repoussée en décembre : la Fête des Lumières est née d’un contretemps.",
+        "narration": "Sur la colline de Fourvière, lève les yeux : une statue dorée de la\nVierge brille au-dessus de toi et regarde la ville. Son arrivée ici\ndevait être une grande fête.\n\nL’inauguration est prévue pour le 8 septembre 1852. Mais une crue\nsurvient, et il faut tout repousser. La nouvelle date est fixée au 8\ndécembre 1852.\n\nCe soir-là, les Lyonnais posent des lumignons, de petites bougies,\nsur le rebord de leurs fenêtres. La ville entière s’illumine pour\nsaluer la statue. Une tradition vient de naître : chaque année, le 8\ndécembre, Lyon allume ses fenêtres.\n\nLes cartes postales du début du XXe siècle en gardent la trace. Sur\nl’une d’elles, conservée aux Archives municipales, la colline de\nFourvière brille dans la nuit, pendant les illuminations du 8\ndécembre. Aujourd’hui, la Fête des Lumières attire du monde bien\nau-delà de Lyon.\n\nSi tu passes un 8 décembre, lève les yeux vers les fenêtres autour de\ntoi : il y a de grandes chances qu’un lumignon y brûle encore.\n",
+        "post_narratif": [
+          {
+            "type": "le_saviez_vous",
+            "texte": "Le saviez-vous. Un lumignon, c’est une petite bougie posée dans un verre, souvent coloré, pour qu’elle tienne au vent sur le rebord de la fenêtre."
           }
         ]
       }
