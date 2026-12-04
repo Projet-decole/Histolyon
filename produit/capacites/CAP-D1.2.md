@@ -48,8 +48,9 @@ R9. Époques et périodes viennent du catalogue de `content/`, pas du code de l�
 R10. Au lancement, la plage couvre toute la frise : carte neutre, sans titre, tous les pins (DEC-112).
 R11. Un parcours actif place la plage sur l’époque de l’étape courante à chaque changement d’étape (TOK-CHO-PILOTAGE-AUTOMATIQUE-EPOQUE, DEC-07). Un geste sur le slider prime et arrête ce pilotage, sans interrompre le parcours.
 R12. Au repos, la frise visible cadre la plage avec une époque de marge de chaque côté ; recadrage en douceur à la relâche (TOK-DUR-LONG). Plus de 6 époques visibles : noms des périodes, sinon des époques.
-R13. Pendant le geste, une poignée au bord de la frise visible s’y arrête et la frise s’élargit de ce côté (jusqu’à 4 époques/s), l’autre bord fixe ; ramenée dans sa moitié centrale, elle la resserre jusqu’au cadrage de R12.
+R13. Une poignée tenue à moins de 48 dp du bout du rail élargit la frise de ce côté (jusqu’à 6 époques/s) ; dans la moitié centrale, elle la resserre (R12, DEC-118).
 R14. Au premier lancement, une indication « Glissez pour traverser les époques. » désigne le slider (FLX-A1) ; elle disparaît au premier geste.
+R15. Un lancer porte la poignée sur sa lancée, puis la frise se recadre (DEC-118).
 
 ## États et cas limites
 - **Repos** : une plage est calée, ses pins sont affichés.
