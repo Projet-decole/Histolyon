@@ -25,9 +25,6 @@ Bloque : l’état d’arrivée de ECR-PARCOURS-FIN-CELEBRATION. La source hési
 ## QO-806 — Décélération ou ressort pour l’aperçu d’un pin et le calage du slider ?
 Ne bloque pas : la valeur par défaut (décélération) est appliquée. La conception propose de réserver le ressort aux transitions matérielles et se demande si un dépassement distrait en projection. Unité : MOUVEMENT.md. Source : `conception/11-reponse-parametrique/01-durees-et-courbes.yaml:213`.
 
-## QO-807 — Faut-il reconstruire le premier plan de l’icône Android ?
-Bloque : la production de l’icône adaptative si la chaîne de construction exige deux couches. Le premier plan a été retiré de la maquette. Unité : MARQUE.md. Source : `conception/15-maquette.md:157`.
-
 ## QO-808 — Quelle est la borne de fin du XXIe siècle ?
 Ne bloque pas : la valeur 2027 (année du rendu, choisie par l’historienne, DEC-111) est provisoire, le schéma impose une fin. Le début (2000) est validé. Unité : CARTE.md (EPQ-XXIE-SIECLE). Source : `content/epoques/xxie-siecle.yaml:1`.
 
