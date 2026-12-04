@@ -48,6 +48,13 @@ const _champMedias = 'medias';
 /// pas contre le `type: string` du schéma DB.
 const _champLocalisation = 'localisation';
 
+/// `modele_3d` : la vue 3D d'un pin (CAP-D8.1, #146). En base, c'est la
+/// table `modele_3d`, liée au pin ; dans le contenu embarqué du MVP, un
+/// objet porté par le pin. Validé structurellement : slug, titre, chemin
+/// d'un `.glb`, sources (slugs) et attribution, obligatoire parce que la
+/// licence d'un modèle tiers impose de créditer son auteur.
+const _champModele3d = 'modele_3d';
+
 /// `content/<dossier>` -> `content/schema/<table>.schema.json`. Un dossier
 /// de contenu peut ne pas exister encore (ex. `parcours`, Epic 5 pas
 /// terminé) — ignoré silencieusement plutôt qu'une erreur.
@@ -206,6 +213,33 @@ List<Violation> _validerContreSchema(
             "'$_champMedias' doit être une liste de {role, media_slug}.",
           ),
         );
+      }
+      continue;
+    }
+
+    if (nomChamp == _champModele3d) {
+      final m = document[cle];
+      String? texte(String k) =>
+          m is YamlMap && m[k] is String && (m[k] as String).trim().isNotEmpty
+          ? m[k] as String
+          : null;
+      final problemes = <String>[
+        if (m is! YamlMap) 'doit être un objet',
+        if (m is YamlMap) ...[
+          if (texte('slug') == null) 'slug manquant',
+          if (texte('titre') == null) 'titre manquant',
+          if (!(texte('chemin')?.toLowerCase().endsWith('.glb') ?? false))
+            "chemin d'un fichier .glb attendu",
+          if (texte('attribution') == null)
+            "attribution manquante (la licence impose de créditer l'auteur)",
+          if (m['sources'] is! YamlList ||
+              (m['sources'] as YamlList).isEmpty ||
+              !(m['sources'] as YamlList).every((s) => s is String))
+            'sources : liste de slugs attendue',
+        ],
+      ];
+      for (final p in problemes) {
+        violations.add(Violation(chemin, "'$_champModele3d' : $p."));
       }
       continue;
     }
