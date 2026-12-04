@@ -31,6 +31,7 @@ PinCarte _pin(String slug, String epoque) => PinCarte(
   slug: slug,
   titre: slug,
   categorie: 'Architecture',
+  categorieSlug: 'architecture',
   epoques: [epoque],
   lat: 45.76,
   lon: 4.83,

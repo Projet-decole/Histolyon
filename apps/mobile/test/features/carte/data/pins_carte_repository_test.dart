@@ -72,6 +72,7 @@ void main() {
       expect(pin.slug, 'voraces');
       expect(pin.titre, 'Titre voraces');
       expect(pin.categorie, 'Architecture');
+      expect(pin.categorieSlug, 'architecture');
       expect(pin.epoques, ['xixe_siecle']);
       expect(pin.lat, 45.77);
       expect(pin.lon, 4.83);

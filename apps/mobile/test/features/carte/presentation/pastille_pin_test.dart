@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:mobile/core/icones/icone.dart';
 import 'package:mobile/core/router/route_names.dart';
 import 'package:mobile/features/carte/domain/pins_visibles.dart';
 import 'package:mobile/features/carte/presentation/pastille_pin.dart';
@@ -11,6 +12,7 @@ const _pin = PinCarte(
   slug: 'cour-des-voraces',
   titre: 'La Cour des Voraces',
   categorie: 'Architecture',
+  categorieSlug: 'architecture',
   epoques: ['xixe_siecle'],
   lat: 45.7706,
   lon: 4.8298,
@@ -52,21 +54,23 @@ void main() {
     );
   });
 
-  testWidgets('CF1 : la pastille porte la couleur éditoriale (R4)', (
+  testWidgets('CF1 : la goutte porte la couleur éditoriale (R4)', (
     tester,
   ) async {
     await _monter(tester);
 
-    final decor = tester
-        .widgetList<DecoratedBox>(
-          find.descendant(
-            of: find.byType(PastillePin),
-            matching: find.byType(DecoratedBox),
-          ),
-        )
-        .map((d) => d.decoration)
-        .whereType<BoxDecoration>();
-    expect(decor.map((d) => d.color), contains(TOK_COLOR_PIN_EDITORIAL));
+    final goutte = tester.widget<GouttePin>(find.byType(GouttePin));
+    expect(goutte.couleur, TOK_COLOR_PIN_EDITORIAL);
+  });
+
+  testWidgets("CF1 : la goutte porte l'icône de sa catégorie (R3)", (
+    tester,
+  ) async {
+    await _monter(tester);
+
+    final icone = tester.widget<IconeApp>(find.byType(IconeApp));
+    expect(icone.icone, Icone.catArchitecture);
+    expect(icone.taille, TailleIcone.xs);
   });
 
   testWidgets('toucher le pin ouvre sa fiche', (tester) async {
