@@ -93,19 +93,21 @@ ThemeData construireTheme() {
       elevation: 0,
       height: TOK_SPACE_XXXL + TOK_SPACE_LG,
       labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+      // Contrastes (DEC-113) : section inactive en brun doux (7,1:1),
+      // libellé actif en brique (5,6:1), icône active en terracotta (3,6:1).
       iconTheme: WidgetStateProperty.resolveWith(
         (etats) => IconThemeData(
           size: TOK_SPACE_XL,
           color: etats.contains(WidgetState.selected)
               ? TOK_COLOR_PRIMARY
-              : TOK_COLOR_TEXTE_TERTIAIRE,
+              : TOK_COLOR_TEXTE_SECONDAIRE,
         ),
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
         (etats) => TOK_TYPO_UI_XS.copyWith(
           color: etats.contains(WidgetState.selected)
-              ? TOK_COLOR_PRIMARY
-              : TOK_COLOR_TEXTE_TERTIAIRE,
+              ? TOK_COLOR_PRIMARY_FONCE
+              : TOK_COLOR_TEXTE_SECONDAIRE,
         ),
       ),
     ),
@@ -137,7 +139,7 @@ ThemeData construireTheme() {
         shape: const WidgetStatePropertyAll(formeBouton),
         textStyle: WidgetStatePropertyAll(TOK_TYPO_UI_LG),
         foregroundColor: WidgetStateProperty.resolveWith(
-          (etats) => _couleurContour(etats),
+          (etats) => _couleurTexte(etats),
         ),
         side: WidgetStateProperty.resolveWith(
           (etats) => BorderSide(
@@ -155,7 +157,7 @@ ThemeData construireTheme() {
         shape: const WidgetStatePropertyAll(formeBouton),
         textStyle: WidgetStatePropertyAll(TOK_TYPO_UI_LG),
         foregroundColor: WidgetStateProperty.resolveWith(
-          (etats) => _couleurContour(etats),
+          (etats) => _couleurTexte(etats),
         ),
         overlayColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
@@ -257,6 +259,13 @@ ThemeData construireTheme() {
     ),
   );
 }
+
+/// Texte d'un bouton à contour ou texte : brique, 6,4:1 sur parchemin
+/// (la terracotta n'y fait que 4,1:1, DEC-113).
+Color _couleurTexte(Set<WidgetState> etats) =>
+    etats.contains(WidgetState.disabled)
+    ? TOK_COLOR_TEXTE_SECONDAIRE
+    : TOK_COLOR_PRIMARY_FONCE;
 
 Color _couleurContour(Set<WidgetState> etats) =>
     etats.contains(WidgetState.disabled)

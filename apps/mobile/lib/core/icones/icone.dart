@@ -45,6 +45,23 @@ enum Icone {
 
   final String fichier;
 
+  /// L'icône d'une catégorie de pin d'après son slug (`content/categories`),
+  /// ou `null` pour une catégorie inconnue.
+  static Icone? pourCategorie(String slug) => switch (slug) {
+    'classique' => catClassique,
+    'anecdote' => catAnecdote,
+    'musee_institution' => catMuseeInstitution,
+    'personne' => catPersonne,
+    'evenement' => catEvenement,
+    'lieu_disparu' => catLieuDisparu,
+    'vie_quotidienne' => catVieQuotidienne,
+    'architecture' => catArchitecture,
+    'nature_geographie' => catNatureGeographie,
+    'patrimoine_vivant_traditions' => catPatrimoineVivant,
+    'gastronomie' => catGastronomie,
+    _ => null,
+  };
+
   /// Une icône de catégorie de pin (elle a un dessin dédié en 14 px).
   bool get estCategorie => fichier.startsWith('cat-');
 

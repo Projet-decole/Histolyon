@@ -4,7 +4,7 @@ type: document
 titre: "Tokens visuels : règles d’usage"
 statut: mvp
 liens:
-  decisions: [DEC-12, DEC-81]
+  decisions: [DEC-12, DEC-81, DEC-113]
   questions: [QO-801]
 anciens_ids: []
 sources:
@@ -15,7 +15,7 @@ sources:
   - conception/15-maquette.md:49
   - packages/design_tokens/lib/src/colors.dart:1
   - packages/design_tokens/lib/src/typography.dart:1
-derniere_verif: 2026-10-24
+derniere_verif: 2026-12-02
 ---
 
 # Tokens visuels : règles d’usage
@@ -61,7 +61,7 @@ Titres, récit et texte d’interface sur fond clair. Sert aussi de base aux omb
 Libellés, métadonnées, dates, sous-titres, citations.
 
 ## TOK-COLOR-TEXTE-TERTIAIRE — Sable
-Placeholders, états inactifs (section de navigation non active). Contraste faible : jamais pour une information critique, basculer vers `TOK-COLOR-TEXTE-SECONDAIRE`.
+Placeholders, états désactivés. Plus pour la navigation inactive, en brun doux (DEC-113). Contraste faible (3,2:1 sur parchemin) : jamais pour une information critique, basculer vers `TOK-COLOR-TEXTE-SECONDAIRE`.
 
 ## TOK-COLOR-OR-ACCENT — Or lyonnais
 Filets et accents décoratifs seulement. Texte interdit (contraste insuffisant). Ne signale pas le caractère « éditorial ».

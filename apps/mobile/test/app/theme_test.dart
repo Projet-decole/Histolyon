@@ -58,14 +58,25 @@ void main() {
     }
   });
 
-  test('la nav bar suit la coquille : parchemin foncé, sans pastille', () {
+  test('la nav bar : parchemin foncé, contrastes suffisants (DEC-113)', () {
     final nav = theme.navigationBarTheme;
     expect(nav.backgroundColor, TOK_COLOR_FOND_SECONDAIRE);
     expect(nav.indicatorColor, Colors.transparent);
-    final actif = nav.iconTheme?.resolve({WidgetState.selected});
-    final inactif = nav.iconTheme?.resolve({});
-    expect(actif?.color, TOK_COLOR_PRIMARY);
-    expect(inactif?.color, TOK_COLOR_TEXTE_TERTIAIRE);
+    final actif = {WidgetState.selected};
+    expect(nav.iconTheme?.resolve(actif)?.color, TOK_COLOR_PRIMARY);
+    expect(nav.iconTheme?.resolve({})?.color, TOK_COLOR_TEXTE_SECONDAIRE);
+    expect(nav.labelTextStyle?.resolve(actif)?.color, TOK_COLOR_PRIMARY_FONCE);
+    expect(nav.labelTextStyle?.resolve({})?.color, TOK_COLOR_TEXTE_SECONDAIRE);
+  });
+
+  test('bouton à contour : texte brique, contour terracotta (DEC-113)', () {
+    final style = theme.outlinedButtonTheme.style!;
+    expect(style.foregroundColor?.resolve({}), TOK_COLOR_PRIMARY_FONCE);
+    expect(style.side?.resolve({})?.color, TOK_COLOR_PRIMARY);
+    expect(
+      theme.textButtonTheme.style!.foregroundColor?.resolve({}),
+      TOK_COLOR_PRIMARY_FONCE,
+    );
   });
 
   test('le bouton principal est terracotta, plus foncé quand on appuie', () {
