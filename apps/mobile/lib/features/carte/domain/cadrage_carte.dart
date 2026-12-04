@@ -35,6 +35,10 @@ final Geographic centreEmprise = _versGeo(
 /// Zoom d'ouverture, celui du spike (DEC-110). Provisoire (QO-803).
 const zoomInitial = 13.0;
 
+/// Zoom maximal de la carte : l'échelle de la rue. Les pins n'y sont plus
+/// regroupés (DEC-114).
+const zoomMax = 18.0;
+
 /// MapLibre dessine le monde en tuiles de 512 points logiques.
 const _tailleTuile = 512.0;
 

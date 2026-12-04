@@ -53,7 +53,7 @@ R13. Parcours actif : segments déjà vus atténués, segments à venir pleins, 
 R14. Le tracé ne réagit pas à une déviation (sobriété) ; sans géolocalisation, il n’y a de toute façon pas de déviation à signaler.
 
 ## Regroupement des pins (R1 à R4 du regroupement)
-Trois niveaux de zoom qualitatifs : **large** (Lyon en vue d’ensemble, regroupement systématique), **intermédiaire** (échelle de quartier, regroupement dans les zones denses), **proche** (échelle de la rue, aucun regroupement). Les seuils chiffrés ne sont pas fixés (QO-201).
+Trois niveaux de zoom qualitatifs : **large** (Lyon en vue d’ensemble, regroupement systématique), **intermédiaire** (échelle de quartier, regroupement dans les zones denses), **proche** (échelle de la rue, aucun regroupement). Pas de seuil chiffré : deux pins se regroupent quand leurs pastilles se chevaucheraient à l’écran (DEC-114).
 Un regroupement reprend la couleur éditoriale s’il contient au moins un pin éditorial, porte le nombre de pins regroupés et n’hérite ni de la catégorie, ni de l’état « déjà visité », ni de l’étape courante.
 R1. L’étape courante d’un parcours actif n’est jamais regroupée : elle reste un pin individuel, quel que soit le zoom.
 R2. Un tap sur un regroupement zoome sur sa zone jusqu’à voir les pins ou des regroupements plus petits.

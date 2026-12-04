@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:maplibre/maplibre.dart';
 
 import '../domain/cadrage_carte.dart';
+import 'couche_pins.dart';
 
 /// TOK-DUR-STANDARD (MOUVEMENT.md) : retour de la carte dans l'emprise.
 const _dureeStandard = Duration(milliseconds: 250);
@@ -46,6 +47,7 @@ class _CarteMapLibreState extends State<CarteMapLibre> {
           initCenter: contraindre(bellecour, bornesDuCentre(ecran, depart)),
           initZoom: depart,
           minZoom: zoomCouvrant(ecran),
+          maxZoom: zoomMax,
           maxBounds: bornesDuCentre(ecran, _zoomDesBornes ?? depart),
           gestures: const MapGestures(
             rotate: false,
@@ -55,6 +57,8 @@ class _CarteMapLibreState extends State<CarteMapLibre> {
           ),
         ),
         onMapCreated: (controleur) => _controleur = controleur,
+        // Les pins de la plage d'époques (CAP-D2.1).
+        children: const [CouchePins()],
         onEvent: (evenement) => switch (evenement) {
           MapEventMoveCamera(:final camera) => _camera = camera,
           MapEventCameraIdle() => _recadrer(ecran),
