@@ -1,0 +1,175 @@
+import 'dart:convert';
+
+import 'package:design_tokens/design_tokens.dart';
+import 'package:flutter/painting.dart';
+
+import 'attribution_carte.dart';
+
+/// Couleur d'un token au format du style MapLibre (`#rrggbb`).
+String _hex(Color c) =>
+    '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+
+/// Natures d'occupation du sol dessinées en végétation (schéma Protomaps).
+const _vegetation = [
+  'park',
+  'garden',
+  'grass',
+  'forest',
+  'wood',
+  'meadow',
+  'cemetery',
+  'golf_course',
+  'nature_reserve',
+  'recreation_ground',
+  'playground',
+];
+
+/// Largeur d'une voie selon le zoom : fine en vue d'ensemble, pleine dans la
+/// rue.
+List<Object> _largeur(double a12, double a18) => [
+  'interpolate',
+  ['exponential', 1.6],
+  ['zoom'],
+  12,
+  a12,
+  18,
+  a18,
+];
+
+/// Une famille de voies, avec un liseré dessous pour se détacher du sol.
+List<Map<String, Object>> _voies(
+  String id,
+  List<String> natures,
+  double a12,
+  double a18,
+) {
+  final filtre = [
+    'match',
+    ['get', 'kind'],
+    natures,
+    true,
+    false,
+  ];
+  return [
+    {
+      'id': '$id-lisere',
+      'type': 'line',
+      'source': 'protomaps',
+      'source-layer': 'roads',
+      'filter': filtre,
+      'layout': {'line-cap': 'round', 'line-join': 'round'},
+      'paint': {
+        'line-color': _hex(TOK_COLOR_FOND_TERTIAIRE),
+        'line-width': _largeur(a12 + 1, a18 + 3),
+      },
+    },
+    {
+      'id': id,
+      'type': 'line',
+      'source': 'protomaps',
+      'source-layer': 'roads',
+      'filter': filtre,
+      'layout': {'line-cap': 'round', 'line-join': 'round'},
+      'paint': {
+        'line-color': _hex(TOK_COLOR_BLANC_NARRATIF),
+        'line-width': _largeur(a12, a18),
+      },
+    },
+  ];
+}
+
+/// Le fond de carte aux couleurs de la charte (CAP-D1.3, #132) : un seul
+/// style pour toutes les époques (DEC-06), parchemin, eau et végétation
+/// adoucies, rues claires. Toutes les couleurs viennent des tokens ; l'eau et
+/// la végétation sont le bleu et le vert fonctionnels posés en transparence
+/// sur le parchemin, faute de token de carte dédié. Sans libellés : les noms
+/// de rues demandent des glyphes embarqués (à venir).
+String styleCarte(String cheminTuiles) => jsonEncode({
+  'version': 8,
+  'sources': {
+    'protomaps': {
+      'type': 'vector',
+      'url': 'pmtiles://file://$cheminTuiles',
+      'attribution': texteAttribution,
+    },
+  },
+  'layers': [
+    {
+      'id': 'fond',
+      'type': 'background',
+      'paint': {'background-color': _hex(TOK_COLOR_FOND_PRINCIPAL)},
+    },
+    {
+      'id': 'vegetation',
+      'type': 'fill',
+      'source': 'protomaps',
+      'source-layer': 'landuse',
+      'filter': [
+        'match',
+        ['get', 'kind'],
+        _vegetation,
+        true,
+        false,
+      ],
+      'paint': {
+        'fill-color': _hex(TOK_COLOR_FONCTIONNEL_SUCCES),
+        'fill-opacity': 0.16,
+      },
+    },
+    {
+      'id': 'eau',
+      'type': 'fill',
+      'source': 'protomaps',
+      'source-layer': 'water',
+      'paint': {
+        'fill-color': _hex(TOK_COLOR_FONCTIONNEL_INFO),
+        'fill-opacity': 0.32,
+      },
+    },
+    {
+      'id': 'batiments',
+      'type': 'fill',
+      'source': 'protomaps',
+      'source-layer': 'buildings',
+      'minzoom': 14,
+      'paint': {
+        'fill-color': _hex(TOK_COLOR_FOND_SECONDAIRE),
+        'fill-outline-color': _hex(TOK_COLOR_FOND_TERTIAIRE),
+        'fill-opacity': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          14,
+          0,
+          15,
+          1,
+        ],
+      },
+    },
+    ..._voies('voies-mineures', ['minor_road', 'other'], 0.4, 9),
+    ..._voies(
+      'voies-majeures',
+      ['major_road', 'highway', 'medium_road'],
+      1.2,
+      16,
+    ),
+    {
+      'id': 'chemins',
+      'type': 'line',
+      'source': 'protomaps',
+      'source-layer': 'roads',
+      'minzoom': 15,
+      'filter': [
+        '==',
+        ['get', 'kind'],
+        'path',
+      ],
+      'paint': {
+        'line-color': _hex(TOK_COLOR_TEXTE_TERTIAIRE),
+        'line-width': 1,
+        'line-dasharray': [2, 2],
+        'line-opacity': 0.5,
+      },
+    },
+  ],
+});
