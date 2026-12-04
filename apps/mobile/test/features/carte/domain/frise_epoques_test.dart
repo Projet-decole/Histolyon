@@ -56,4 +56,44 @@ void main() {
     expect(frise.caler(-0.3), 0);
     expect(frise.caler(9), 2);
   });
+
+  group('fenêtre visible de la frise (R12, R13)', () {
+    final longue = FriseEpoques(
+      epoques: [
+        for (var i = 0; i < 8; i++)
+          EpoqueFrise(
+            slug: 'e$i',
+            libelle: 'E$i',
+            borneDebut: i,
+            borneFin: i + 1,
+          ),
+      ],
+      periodes: const [],
+    );
+
+    test('cadre la plage avec une époque de marge de chaque côté', () {
+      expect(longue.cadrer(3, 4), (debut: 2.0, fin: 5.0));
+    });
+
+    test('la marge s’arrête aux bouts de la frise', () {
+      expect(longue.cadrer(0, 0), (debut: 0.0, fin: 1.0));
+      expect(longue.cadrer(0, 7), (debut: 0.0, fin: 7.0));
+    });
+
+    test('vue large au-delà de 6 époques visibles', () {
+      expect(longue.vueLarge((debut: 0, fin: 5)), isFalse);
+      expect(longue.vueLarge((debut: 0, fin: 6)), isTrue);
+    });
+
+    test('élargir déplace un seul bord, sans dépasser la frise', () {
+      expect(
+        longue.elargir((debut: 2, fin: 4), versLaFin: true, epoques: 1.5),
+        (debut: 2.0, fin: 5.5),
+      );
+      expect(longue.elargir((debut: 2, fin: 4), versLaFin: false, epoques: 9), (
+        debut: 0.0,
+        fin: 4.0,
+      ));
+    });
+  });
 }

@@ -55,7 +55,7 @@ void main() {
       expect(find.text('La Cour des Voraces'), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
 
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.byTooltip('Retour'));
       await tester.pumpAndSettle();
 
       expect(find.byType(NavigationBar), findsOneWidget);

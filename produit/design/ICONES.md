@@ -4,7 +4,7 @@ type: document
 titre: "Icônes : table identifiant, nom Lucide, écrans"
 statut: mvp
 liens:
-  decisions: [DEC-11, DEC-80]
+  decisions: [DEC-11, DEC-80, DEC-113]
   questions: [QO-809]
 anciens_ids: [ICON-CAT-CLASSIQUE, ICON-CAT-ANECDOTE, ICON-CAT-MUSEE-INSTITUTION, ICON-CAT-PERSONNE, ICON-CAT-EVENEMENT, ICON-CAT-LIEU-DISPARU, ICON-CAT-VIE-QUOTIDIENNE, ICON-CAT-ARCHITECTURE, ICON-CAT-NATURE-GEOGRAPHIE, ICON-CAT-PATRIMOINE-VIVANT, ICON-CAT-GASTRONOMIE, ICON-UI-RETOUR, ICON-UI-FERMETURE, ICON-UI-LIEU, ICON-UI-CALENDRIER, ICON-UI-SUCCES, ICON-UI-ERREUR, ICON-UI-INFO, ICON-UI-CHARGEMENT, ICON-UI-OFFLINE, ICON-UI-SECTION-CARTE, ICON-UI-SECTION-PARCOURS, ICON-UI-SECTION-PROFIL, ICON-UI-LIEN-EXTERNE, ICON-UI-DUREE, ICON-UI-DISTANCE, ICON-UI-ETAPES, ICON-UI-CHECK]
 sources:
@@ -13,7 +13,7 @@ sources:
   - conception/13-icones/01-charte-graphique.yaml:76
   - conception/13-icones/assets/MANIFEST.yaml:1
   - conception/15-maquette.md:121
-derniere_verif: 2026-10-24
+derniere_verif: 2026-12-02
 ---
 
 # Icônes
@@ -26,8 +26,8 @@ L’export compte 7 icônes d’interface que ni la conception ni ce document ne
 
 ## Règles
 R1. Style monoline contour seul (pas de remplissage), grille 24×24, trait de 1,5, bouts arrondis, couleur héritée (`currentColor`). Pas d’autre bibliothèque mélangée.
-R2. Tailles : 14 px (XS) pour l’icône à l’intérieur d’un pin sur la carte, 20 px (MD) dans les chips, 24 px (LG) pour l’interface. Seule la taille XS a un dessin dédié (trait de 2) pour les 11 icônes de catégorie.
-R3. Couleur : dans un pin, `TOK-COLOR-BLANC-NARRATIF` ; dans un chip de catégorie, `TOK-COLOR-TEXTE-PRINCIPAL` ; icône d’interface par défaut `TOK-COLOR-TEXTE-PRINCIPAL`, `TOK-COLOR-TEXTE-TERTIAIRE` quand elle est inactive.
+R2. Tailles : 14 px (XS) pour l’icône à l’intérieur d’un pin sur la carte, 20 px (MD) dans les chips, 24 px (LG) pour l’interface, 48 px pour l’illustration d’un état vide (le cœur des favoris vides du profil). Seule la taille XS a un dessin dédié (trait de 2) pour les 11 icônes de catégorie.
+R3. Couleur : dans un pin, `TOK-COLOR-BLANC-NARRATIF` ; dans un chip de catégorie, `TOK-COLOR-TEXTE-PRINCIPAL` ; icône d’interface par défaut `TOK-COLOR-TEXTE-PRINCIPAL`, `TOK-COLOR-TEXTE-SECONDAIRE` quand elle est inactive (le sable passe sous 3:1 sur le parchemin foncé, DEC-113).
 R4. La catégorie d’un pin se lit par son icône, jamais par une couleur (voir TOKENS.md).
 R5. Un état de chargement est un squelette ; l’icône de chargement ne sert qu’à une micro-attente isolée.
 
@@ -100,10 +100,10 @@ Lucide `loader-circle`, couleur `TOK-COLOR-PRIMARY`. Micro-attente isolée, et v
 Lucide `wifi-off`, couleur `TOK-COLOR-FONCTIONNEL-INFO` (un état documenté, pas une erreur). Bandeau d’information hors ligne (ECR-TRANSVERSES-BANDEAU-OFFLINE ; le déclencheur reste ouvert, voir QO-404).
 
 ## ICN-UI-SECTION-CARTE — Section Carte
-Lucide `map`. Navigation à trois sections (SRF-S1) ; gris sable quand la section n’est pas active.
+Lucide `map`. Navigation à trois sections (SRF-S1) ; brun doux quand la section n’est pas active (DEC-113).
 
 ## ICN-UI-SECTION-PARCOURS — Section Parcours
-Lucide `route`. Navigation (SRF-S2) ; gris sable quand inactive.
+Lucide `route`. Navigation (SRF-S2) ; brun doux quand inactive (DEC-113).
 
 ## ICN-UI-SECTION-PROFIL — Section Profil
 Lucide `circle-user-round`. Navigation (SRF-S3) ; voir QO-809.
@@ -120,5 +120,14 @@ Lucide `route`, couleur `TOK-COLOR-TEXTE-SECONDAIRE`. Distance d’un parcours (
 ## ICN-UI-ETAPES — Étapes
 Lucide `milestone`, couleur `TOK-COLOR-TEXTE-SECONDAIRE`. Nombre d’étapes d’un parcours.
 
+## ICN-UI-FAVORI — Favori
+Lucide `heart`. Ajouter ou retirer un lieu ou un parcours des favoris, et état vide des favoris sur le profil (favoris locaux, #101). Couleur `TOK-COLOR-TEXTE-PRINCIPAL`, `TOK-COLOR-PRIMARY` quand l'élément est en favori.
+
+## ICN-UI-SUPPRIMER — Supprimer
+Lucide `trash-2`. Retirer un favori de la liste du profil. Couleur `TOK-COLOR-TEXTE-SECONDAIRE`.
+
+## ICN-UI-LE-SAVIEZ-VOUS — Le saviez-vous
+Lucide `info`, comme sur la maquette de la consultation. Signe de l'encart « Le saviez-vous » dans la consultation d'un pin (CAP-D2.6). Couleur `TOK-COLOR-TEXTE-SECONDAIRE` (l'or passe sous 3:1, DEC-113).
+
 ## Hors MVP
-Tous les autres identifiants de l’inventaire, avec leur nom Lucide, restent à documenter ici quand leur fonction passe en MVP : lecture audio (`play`, `pause`), favori (`heart`), partage (`share`), signalement (`flag`), recherche (`search`), filtre (`sliders-horizontal`), couche cartographique (`layers`), création (`plus`), visibilité d’un mot de passe (`eye`, `eye-off`), caméra (`camera`), notification (`bell`), anonymat (`user-x`), provenance éditoriale (`badge-check`) et communautaire (`users`), vérification en cours (`clock`), mode surprise (`dice-5`), mode présentation (`monitor-play`), langue (`languages`), et les 10 icônes du back-office (`circle-check`, `circle-x`, `shield-check`, `book-open-check`, `circle-arrow-up`, `archive`, `archive-restore`, `layout-dashboard`, `list`, `eye`). Les 11 versions 14 px des catégories sont reportées dans la source (à produire à la validation visuelle).
+Tous les autres identifiants de l’inventaire, avec leur nom Lucide, restent à documenter ici quand leur fonction passe en MVP : lecture audio (`play`, `pause`), partage (`share`), signalement (`flag`), recherche (`search`), filtre (`sliders-horizontal`), couche cartographique (`layers`), création (`plus`), visibilité d’un mot de passe (`eye`, `eye-off`), caméra (`camera`), notification (`bell`), anonymat (`user-x`), provenance éditoriale (`badge-check`) et communautaire (`users`), vérification en cours (`clock`), mode surprise (`dice-5`), mode présentation (`monitor-play`), langue (`languages`), et les 10 icônes du back-office (`circle-check`, `circle-x`, `shield-check`, `book-open-check`, `circle-arrow-up`, `archive`, `archive-restore`, `layout-dashboard`, `list`, `eye`). Les 11 versions 14 px des catégories sont reportées dans la source (à produire à la validation visuelle).
