@@ -37,6 +37,7 @@ Future<void> _initialiser(String url, String cle) =>
 /// démarre l'app sous un seul `ProviderScope`. Rien d'autre n'assemble l'app.
 Future<void> demarrer() async {
   WidgetsFlutterBinding.ensureInitialized();
+  enregistrerLicencesPolices();
   await initialiserSupabaseSiConfigure(
     url: _supabaseUrl,
     cle: _supabaseAnonKey,
