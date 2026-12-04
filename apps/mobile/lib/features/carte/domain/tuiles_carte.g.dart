@@ -8,20 +8,30 @@ part of 'tuiles_carte.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Chemin local du fichier de tuiles de Lyon (CAP-D1.1, R6). Un échec est
+/// levé en `Failure` (état d'erreur du fond de carte) ; pas de nouvel essai
+/// automatique : relire le même fichier embarqué donnerait le même échec.
 
 @ProviderFor(cheminTuiles)
 final cheminTuilesProvider = CheminTuilesProvider._();
 
+/// Chemin local du fichier de tuiles de Lyon (CAP-D1.1, R6). Un échec est
+/// levé en `Failure` (état d'erreur du fond de carte) ; pas de nouvel essai
+/// automatique : relire le même fichier embarqué donnerait le même échec.
+
 final class CheminTuilesProvider
     extends $FunctionalProvider<AsyncValue<String>, String, FutureOr<String>>
     with $FutureModifier<String>, $FutureProvider<String> {
+  /// Chemin local du fichier de tuiles de Lyon (CAP-D1.1, R6). Un échec est
+  /// levé en `Failure` (état d'erreur du fond de carte) ; pas de nouvel essai
+  /// automatique : relire le même fichier embarqué donnerait le même échec.
   CheminTuilesProvider._()
     : super(
         from: null,
         argument: null,
-        retry: null,
+        retry: _sansNouvelEssai,
         name: r'cheminTuilesProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -40,4 +50,4 @@ final class CheminTuilesProvider
   }
 }
 
-String _$cheminTuilesHash() => r'659fccaf475e5f84081946379358e7ea5785d6ae';
+String _$cheminTuilesHash() => r'f7349acd033d6b79f8521b3bdd08eff9a371a311';
