@@ -20,8 +20,22 @@ const _dureeLongue = Duration(milliseconds: 400);
 const _dureeCourte = Duration(milliseconds: 150);
 
 /// Vitesse d'élargissement de la frise quand une poignée est tenue au bord,
-/// en époques par seconde, au plus profond du bord (CAP-D1.2 R13).
-const _vitesseElargissement = 4.0;
+/// en époques par seconde, au plus profond du bord (CAP-D1.2 R13, DEC-118).
+const _vitesseElargissement = 6.0;
+
+/// Vitesse du doigt à la relâche (points par seconde) au-delà de laquelle la
+/// poignée part sur sa lancée (R15) : le seuil du panneau de l'aperçu.
+const _vitesseLancer = 600.0;
+
+/// Distance parcourue sur sa lancée par seconde de vitesse au lâcher : la
+/// décélération normale du défilement iOS (0,998 par milliseconde), soit
+/// `0,998 / (1 - 0,998) / 1000` (« Designing Fluid Interfaces », WWDC 2018).
+const _elanParVitesse = 0.998 / (1 - 0.998) / 1000;
+
+/// Lancée vers l'intérieur de la plage, vers l'autre poignée, la poignée n'a
+/// que très peu d'élan : la décélération rapide d'iOS (0,99 par
+/// milliseconde), dix fois moins de distance (DEC-118).
+const _elanInterieurParVitesse = 0.99 / (1 - 0.99) / 1000;
 
 /// Poignée de la maquette (ECR-CARTE-PRINCIPALE--nominal_charge) : 24 pt à
 /// l'œil, cerclage blanc de 3 pt ; zone de prise de 48 dp (cible tactile
@@ -47,10 +61,13 @@ const _largeurGraduation = TOK_SPACE_XS / 3;
 /// relâche, elle se cale sur l'époque la plus proche et la plage partagée est
 /// mise à jour (les pins ne se rechargent qu'à ce moment, R7).
 ///
-/// Zoom (R12, R13) : seule une partie de la frise est visible, cadrée au
-/// repos sur la plage avec une époque de marge. Une poignée tenue au bord de
-/// cette partie s'y arrête et la frise s'élargit de ce côté, l'autre bord
-/// restant fixe ; à la relâche, la frise se recadre en douceur.
+/// Zoom (R12, R13, DEC-118) : seule une partie de la frise est visible,
+/// cadrée au repos sur la plage avec une époque de marge. Une poignée tenue
+/// dans la bande de bord de cette partie (avant le bout du rail, pour que le
+/// doigt ait de la place) élargit la frise de ce côté, l'autre bord restant
+/// fixe, d'autant plus vite qu'elle s'enfonce ; à la relâche, la frise se
+/// recadre en douceur. Lancée (R15), la poignée part sur sa lancée, comme
+/// une liste iOS, et la frise se recadre sur la nouvelle plage.
 class SliderEpoques extends ConsumerStatefulWidget {
   const SliderEpoques({super.key, required this.frise});
 
@@ -152,10 +169,16 @@ class _SliderEpoquesState extends ConsumerState<SliderEpoques>
     );
   }
 
-  /// Cale les poignées, publie la plage, puis recadre la frise dessus.
-  void _caler() {
+  /// Cale les poignées, publie la plage, puis recadre la frise dessus. Une
+  /// poignée [lancee] part vers sa [destination] projetée au lieu de se caler
+  /// sous le doigt (R15).
+  void _caler({int? lancee, double? destination}) {
     _depart = [..._positions];
-    _arrivee = [for (final p in _positions) _frise.caler(p).toDouble()];
+    _arrivee = [
+      for (var k = 0; k < 2; k++)
+        _frise.caler(k == lancee ? destination! : _positions[k]).toDouble(),
+    ];
+    _calage.duration = lancee == null ? _dureeStandard : _dureeLongue;
     final bas = math.min(_arrivee[0], _arrivee[1]).toInt();
     final haut = math.max(_arrivee[0], _arrivee[1]).toInt();
     ref
@@ -188,11 +211,11 @@ class _SliderEpoquesState extends ConsumerState<SliderEpoques>
   /// moitié centrale), ou rien (`null`).
   ({bool elargir, bool versLaFin})? _ajustement(FenetreFrise fenetre) {
     final geo = _Geometrie(_largeur, fenetre);
-    final brute = geo.positionBrute(_doigt);
-    if (brute > fenetre.fin && fenetre.fin < _frise.dernier) {
+    final bande = geo.bandeBord;
+    if (_doigt > geo.x(fenetre.fin) - bande && fenetre.fin < _frise.dernier) {
       return (elargir: true, versLaFin: true);
     }
-    if (brute < fenetre.debut && fenetre.debut > 0) {
+    if (_doigt < geo.x(fenetre.debut) + bande && fenetre.debut > 0) {
       return (elargir: true, versLaFin: false);
     }
     final relatif =
@@ -227,14 +250,13 @@ class _SliderEpoquesState extends ConsumerState<SliderEpoques>
     final geo = _Geometrie(_largeur, fenetre);
     final FenetreFrise suivante;
     if (ajustement.elargir) {
-      // Plus le doigt s'enfonce dans le bord, plus la frise s'élargit vite.
-      final bord = ajustement.versLaFin
-          ? geo.x(fenetre.fin)
-          : geo.x(fenetre.debut);
-      final profondeur = ((_doigt - bord).abs() / (_zonePrise / 2)).clamp(
-        0.25,
-        1.0,
-      );
+      // Plus le doigt s'enfonce dans la bande de bord, plus la frise
+      // s'élargit vite ; au bout du rail et au-delà, à pleine vitesse.
+      final bande = geo.bandeBord;
+      final enfoncement = ajustement.versLaFin
+          ? _doigt - (geo.x(fenetre.fin) - bande)
+          : geo.x(fenetre.debut) + bande - _doigt;
+      final profondeur = (enfoncement / bande).clamp(0.15, 1.0);
       suivante = _frise.elargir(
         fenetre,
         versLaFin: ajustement.versLaFin,
@@ -309,8 +331,11 @@ class _SliderEpoquesState extends ConsumerState<SliderEpoques>
   Widget _rail(int depuis, int jusqua) {
     final fenetre = _fenetre!;
     final geo = _Geometrie(_largeur, fenetre);
-    final bas = math.min(_positions[0], _positions[1]);
-    final haut = math.max(_positions[0], _positions[1]);
+    // Une poignée lancée peut viser au-delà de la frise visible pendant
+    // qu'elle se recadre : elle reste dessinée sur le rail.
+    double vu(double p) => p.clamp(fenetre.debut, fenetre.fin).toDouble();
+    final bas = vu(math.min(_positions[0], _positions[1]));
+    final haut = vu(math.max(_positions[0], _positions[1]));
     // La poignée la plus à gauche annonce le début, l'autre la fin.
     final debut = _positions[0] <= _positions[1] ? 0 : 1;
 
@@ -341,10 +366,36 @@ class _SliderEpoquesState extends ConsumerState<SliderEpoques>
               _suivreDoigt();
             });
           },
-          onHorizontalDragEnd: (_) {
+          onHorizontalDragEnd: (fin) {
             _elargissement.stop();
+            final tenue = _tenue;
+            final vitesse = fin.primaryVelocity ?? 0;
             setState(() => _tenue = null);
-            _caler();
+            if (tenue != null && vitesse.abs() > _vitesseLancer) {
+              // Sur sa lancée (R15) : la destination se projette depuis le
+              // doigt, dans la frise visible au lâcher, sans s'y limiter.
+              // Vers l'autre poignée, très peu d'élan, et elle s'y arrête.
+              final autre = _positions[1 - tenue];
+              final interieur = (autre - _positions[tenue]) * vitesse > 0;
+              final elan = interieur
+                  ? _elanInterieurParVitesse
+                  : _elanParVitesse;
+              var destination = _Geometrie(
+                _largeur,
+                _fenetre!,
+              ).positionBrute(_doigt + vitesse * elan);
+              if (interieur) {
+                destination = vitesse > 0
+                    ? math.min(destination, autre)
+                    : math.max(destination, autre);
+              }
+              _caler(
+                lancee: tenue,
+                destination: destination.clamp(0, _frise.dernier).toDouble(),
+              );
+            } else {
+              _caler();
+            }
           },
           onTapUp: (d) {
             final p = geo.position(d.localPosition.dx);
@@ -368,7 +419,7 @@ class _SliderEpoquesState extends ConsumerState<SliderEpoques>
                 ),
                 for (var k = 0; k < 2; k++)
                   Positioned(
-                    left: geo.x(_positions[k]) - _zonePrise / 2,
+                    left: geo.x(vu(_positions[k])) - _zonePrise / 2,
                     top: 0,
                     width: _zonePrise,
                     height: _zonePrise,
@@ -425,6 +476,11 @@ class _Geometrie {
 
   /// Largeur d'une époque à l'écran.
   double get pas => _etendue == 0 ? 0 : _longueur / _etendue;
+
+  /// Bande de bord où une poignée tenue élargit la frise (R13, DEC-118) :
+  /// une zone de prise, ramenée sous l'écart d'une époque quand la frise est
+  /// serrée, pour qu'une poignée au repos, à une époque du bord, n'y soit pas.
+  double get bandeBord => math.max(math.min(_zonePrise, pas * 0.75), 1);
 
   double x(double position) => _debut + (position - fenetre.debut) * pas;
 
