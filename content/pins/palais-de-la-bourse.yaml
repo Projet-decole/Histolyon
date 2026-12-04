@@ -1,0 +1,63 @@
+# Pin n°2 du parcours (#139), d'après la fiche de Camille Honstettre
+# (SharePoint, 04/12/2026), mise au format du dépôt. Brouillon à relire
+# par l'historienne avant publication.
+#
+# À vérifier à la relecture :
+# - récit plus court que les 200 mots du guide, faute de matière dans la
+#   fiche : à enrichir (rien n'a été ajouté qui n'y figure pas) ;
+# - la fiche dit « les travaux commencent le 15 mars 1856 et durent 5 ans »
+#   mais donne une inauguration le 25 août 1860 : le récit ne garde que les
+#   deux dates ;
+# - le texte de la fiche était entre guillemets : s'il est copié d'une
+#   source, la nommer (le récit ici est reformulé) ;
+# - époque : la fiche disait « Époque contemporaine », qui n'existe pas
+#   dans la frise (DEC-111) ; 1856-1860 relève du XIXe siècle ;
+# - la cote du dessin de Dardel aux Archives municipales ;
+# - les coordonnées (place de la Bourse).
+id: 3f6e2b19-7a4c-4c8d-9e15-6d2a8b0c4e71
+slug: palais-de-la-bourse
+titre: Le palais de la Bourse
+categorie: architecture
+
+epoques:
+  - xixe_siecle
+
+sources:
+  - aml-dardel-palais-du-commerce
+
+localisation:
+  lat: 45.7633
+  lon: 4.8367
+
+contenu_narratif:
+  teaser: >-
+    Cent soixante-douze fenêtres, une façade d’apparat et un empereur à
+    l’inauguration : ici, Lyon a voulu montrer ce que pesait son commerce.
+
+  narration: |
+    Recule de quelques pas, place de la Bourse, et lève les yeux. La
+    façade est longue, chargée, presque théâtrale. Ce n’est pas un palais
+    de roi : c’est un palais pour le commerce.
+
+    Au milieu du XIXe siècle, Lyon veut un palais pour son commerce.
+    Napoléon III nomme René Dardel architecte en chef du chantier, et les
+    travaux commencent le 15 mars 1856.
+
+    Aux Archives municipales, on garde encore son projet pour la façade
+    sud. Le bâtiment qui en sort mesure près de 58 mètres de large sur 64
+    de long, et il est percé de 172 fenêtres.
+
+    Le 25 août 1860, Napoléon III et l’impératrice Eugénie viennent
+    eux-mêmes l’inaugurer. Le palais, propriété de la ville, accueille au
+    fil du temps plusieurs fonctions, mais il garde le nom de ce qu’il
+    montrait d’abord : la puissance marchande de Lyon.
+
+    La prochaine fois que tu passes devant, compte les fenêtres d’une
+    seule façade : tu verras vite que le chiffre n’a rien d’exagéré.
+
+  post_narratif:
+    - type: le_saviez_vous
+      texte: >-
+        Le saviez-vous. Sur le projet de son architecte, le bâtiment
+        s’appelle « palais du Commerce ». Les Lyonnais, eux, disent le
+        palais de la Bourse.
