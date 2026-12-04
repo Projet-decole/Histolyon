@@ -1,0 +1,64 @@
+# Pin n°1 du parcours (#138), d'après la fiche de Camille Honstettre
+# (« Parcours fiches détail HistoLyon », SharePoint, 04/12/2026), mise au
+# format du dépôt. Brouillon à relire par l'historienne avant publication.
+#
+# À vérifier à la relecture :
+# - l'abbaye Saint-Pierre « fondée au VIIe siècle » et le bourg fortifié et
+#   pavé « au XIVe siècle » viennent de la fiche, sans source citée ;
+# - le comblement du fossé, déduit par le récit de la fiche (elle parle du
+#   fossé puis de la place) ;
+# - le sens de « terreaux » (fiche : du latin terralia, talus qui bordait
+#   le fossé entre le Rhône et la Saône aux XVe et XVIe siècles) ;
+# - la cote de la gravure d'Israël Silvestre à la Bibliothèque municipale ;
+# - les coordonnées (centre de la place, à la dizaine de mètres près).
+id: 0d9b8a3e-6c2f-4f1e-9a57-3b8e1c4d2f60
+slug: place-des-terreaux
+titre: La place des Terreaux
+categorie: classique
+
+epoques:
+  - epoque_moderne
+
+sources:
+  - bml-silvestre-place-des-terreaux
+
+localisation:
+  lat: 45.7674
+  lon: 4.8336
+
+contenu_narratif:
+  teaser: >-
+    Sous tes pieds, il y avait un fossé qui coupait la Presqu’île, et
+    c’est son talus de terre qui a donné son nom à la place.
+
+  narration: |
+    Tu es au milieu de la place des Terreaux, face à l’Hôtel de Ville. Le
+    sol est plat, pavé, largement ouvert. Difficile d’imaginer qu’ici, il
+    y a cinq siècles, la ville s’arrêtait au bord d’un fossé.
+
+    Aux XVe et XVIe siècles, un fossé coupait la Presqu’île d’un fleuve à
+    l’autre, entre le Rhône et la Saône, et un talus de terre le bordait,
+    sur la partie sud de la place actuelle. C’est de cette terre que la
+    place tient son nom : les « terreaux ».
+
+    Le quartier n’est pourtant pas né d’hier. Une abbaye, Saint-Pierre, y
+    est fondée bien plus tôt, et au XIVe siècle les abords deviennent un
+    bourg fortifié, aux rues pavées. Puis le fossé est comblé, et
+    l’espace gagné devient une place.
+
+    Au XVIIe siècle, un graveur, attribué à Israël Silvestre, dessine la
+    place en perspective, avec en majesté la façade de la Maison de Ville,
+    l’ancêtre de l’Hôtel de Ville que tu as devant toi. La place est
+    devenue le cœur politique de la ville, l’endroit où l’on regarde le
+    pouvoir en face. Au XVIIIe siècle, c’est l’une des grandes places
+    publiques de Lyon.
+
+    Regarde le sol encore une fois : ce que tu prenais pour une simple
+    esplanade est un fossé qui a changé de vie.
+
+  post_narratif:
+    - type: le_saviez_vous
+      texte: >-
+        Le saviez-vous. Sur le côté sud de la place, le palais
+        Saint-Pierre abrite depuis 1803 le musée des Beaux-Arts de Lyon,
+        installé dans l’ancienne abbaye.
