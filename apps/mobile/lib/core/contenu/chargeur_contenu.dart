@@ -2,6 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+import '../log/app_logger.dart';
+
+const _log = AppLogger('contenu');
+
 /// Chemin de l'instantané embarqué, généré par
 /// `dart run tools/gen_contenu_embarque.dart` (DEC-04). Ne pas l'éditer.
 const cheminContenuEmbarque = 'assets/contenu/contenu.json';
@@ -137,6 +141,45 @@ final class EncartContenu {
   final String texte;
 }
 
+final class Modele3dContenu {
+  const Modele3dContenu({
+    required this.slug,
+    required this.titre,
+    required this.chemin,
+    required this.sources,
+    this.attribution,
+    this.echelle,
+    this.lienSource,
+  });
+
+  factory Modele3dContenu.depuisJson(Map<String, dynamic> j) => Modele3dContenu(
+    slug: j['slug'] as String,
+    titre: j['titre'] as String,
+    chemin: j['chemin'] as String,
+    sources: List<String>.from(j['sources'] as List? ?? const []),
+    attribution: j['attribution'] as String?,
+    echelle: j['echelle']?.toString(),
+  );
+
+  static Modele3dContenu? depuisJsonOuNull(Object? j) {
+    if (j == null) return null;
+    try {
+      return Modele3dContenu.depuisJson(j as Map<String, dynamic>);
+    } catch (e, pile) {
+      _log.erreur('modèle 3D illisible, ignoré', e, pile);
+      return null;
+    }
+  }
+
+  final String slug, titre, chemin;
+  final List<String> sources;
+  final String? attribution, echelle;
+
+  /// Lien de la première source connue du modèle (page de l'auteur), résolu
+  /// par le repository ; absent du fichier de contenu.
+  final String? lienSource;
+}
+
 final class PinContenu {
   const PinContenu({
     required this.id,
@@ -149,6 +192,7 @@ final class PinContenu {
     required this.teaser,
     required this.narration,
     required this.postNarratif,
+    this.modele3d,
   });
 
   factory PinContenu.depuisJson(Map<String, dynamic> j) {
@@ -176,6 +220,7 @@ final class PinContenu {
             texte: e['texte'] as String,
           ),
       ],
+      modele3d: Modele3dContenu.depuisJsonOuNull(j['modele_3d']),
     );
   }
 
@@ -197,6 +242,7 @@ final class PinContenu {
   final String teaser;
   final String narration;
   final List<EncartContenu> postNarratif;
+  final Modele3dContenu? modele3d;
 }
 
 /// L'instantané complet : ce que l'app sait de Lyon au MVP.

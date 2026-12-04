@@ -11,8 +11,8 @@
 # - le texte de la fiche était entre guillemets : s'il est copié d'une
 #   source, la nommer (le récit ici est reformulé) ;
 # - la fiche ne cite aucune source pour la fontaine : la notice des
-#   monuments historiques est proposée, sa référence exacte (notice
-#   Mérimée) reste à compléter ;
+#   monuments historiques (Mérimée PA00118152) confirme la construction en
+#   1878-1885 et l'inscription en 1992 ;
 # - les noms des quatre artistes représentés, que la fiche ne donne pas ;
 # - les coordonnées (centre de la place des Jacobins).
 id: 6b4a9c21-5d8e-4f3a-a1b7-2c9e8d0f5a34
@@ -67,3 +67,14 @@ contenu_narratif:
       texte: >-
         Le saviez-vous. La fontaine est inscrite au titre des monuments
         historiques depuis 1992.
+
+# Vue 3D du MVP (CAP-D8.1, #146). Modèle de HoangHiepVu sous licence CC BY 4.0,
+# texture réduite de 8192 à 2048 px pour le téléphone (adaptation permise par
+# la licence, indiquée dans le crédit). Le fichier n'est pas versionné : voir
+# content/medias.yaml.
+modele_3d:
+  slug: fontaine-des-jacobins
+  titre: La fontaine des Jacobins
+  chemin: assets/modeles/fontaine-jacobins-2k.glb
+  attribution: "« Jacobins Fountain in Lyon, France » par HoangHiepVu, CC BY 4.0, texture réduite"
+  sources: [sketchfab-fontaine-des-jacobins]

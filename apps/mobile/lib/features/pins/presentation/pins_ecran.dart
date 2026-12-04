@@ -145,21 +145,30 @@ class _FicheState extends State<_Fiche> {
           style: TOK_TYPO_BODY_LG,
           onTermine: () => setState(() => _recitEcrit = true),
         ),
-        // Encarts et sources viennent une fois le récit écrit.
-        AnimatedOpacity(
-          opacity: _recitEcrit ? 1 : 0,
-          duration: const Duration(milliseconds: 250), // TOK-DUR-STANDARD
-          curve: const Cubic(0, 0, 0.2, 1), // TOK-CRV-EASE-OUT
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final fait in fiche.leSaviezVous) ...[
-                _SaviezVous(fait),
-                const SizedBox(height: TOK_SPACE_LG),
+        // Encarts, « Voir en 3D » et sources viennent une fois le récit
+        // écrit ; invisibles, ils ne réagissent pas au toucher.
+        IgnorePointer(
+          ignoring: !_recitEcrit,
+          child: AnimatedOpacity(
+            opacity: _recitEcrit ? 1 : 0,
+            duration: const Duration(milliseconds: 250), // TOK-DUR-STANDARD
+            curve: const Cubic(0, 0, 0.2, 1), // TOK-CRV-EASE-OUT
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final fait in fiche.leSaviezVous) ...[
+                  _SaviezVous(fait),
+                  const SizedBox(height: TOK_SPACE_LG),
+                ],
+                // CAP-D8.1 : seulement si le pin a un modèle avec sa source.
+                if (fiche.modele3d case final m?) ...[
+                  _Voir3d(m),
+                  const SizedBox(height: TOK_SPACE_LG),
+                ],
+                const SizedBox(height: TOK_SPACE_MD),
+                _Sources(pin.sources),
               ],
-              const SizedBox(height: TOK_SPACE_MD),
-              _Sources(pin.sources),
-            ],
+            ),
           ),
         ),
       ],
@@ -242,6 +251,37 @@ class _SaviezVous extends StatelessWidget {
           const SizedBox(height: TOK_SPACE_SM),
           Text(fait, style: TOK_TYPO_BODY_MD),
         ],
+      ),
+    );
+  }
+}
+
+/// CAP-D8.1
+class _Voir3d extends StatelessWidget {
+  const _Voir3d(this.modele);
+
+  final Modele3dContenu modele;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Voir en 3D : ouvre une reconstitution 3D', // R7
+      excludeSemantics: true,
+      child: OutlinedButton.icon(
+        icon: const Icon(Icons.view_in_ar),
+        label: const Text('Voir en 3D'),
+        onPressed: () => context.pushNamed(
+          RouteNames.modele3d,
+          pathParameters: {'slug': modele.slug},
+          queryParameters: {
+            'chemin': modele.chemin,
+            'titre': modele.titre,
+            'attribution': ?modele.attribution,
+            'echelle': ?modele.echelle,
+            'source': ?modele.lienSource,
+          },
+        ),
       ),
     );
   }

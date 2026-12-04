@@ -196,6 +196,63 @@ contenu_narratif:
       );
     });
 
+    String pinAvecModele(String modele) =>
+        '''
+id: 969de5f0-ae71-4869-ac48-fbff8134d677
+slug: demo
+titre: Demo
+categorie: anecdote
+contenu_narratif:
+  teaser: t
+modele_3d:
+$modele
+''';
+
+    test('modele_3d complet (#146) valide (0)', () {
+      File('${tempDir.path}/content/pins/modele.yaml').writeAsStringSync(
+        pinAvecModele('''
+  slug: fontaine
+  titre: La fontaine
+  chemin: assets/modeles/fontaine.glb
+  attribution: "Auteur, CC BY 4.0"
+  sources: [une-source]'''),
+      );
+      expect(
+        evaluerValidationContent(contentExiste: true, schemaExiste: true),
+        0,
+      );
+    });
+
+    test('modele_3d sans attribution -> refus (1) : la licence CC BY '
+        "l'exige", () {
+      File('${tempDir.path}/content/pins/modele.yaml').writeAsStringSync(
+        pinAvecModele('''
+  slug: fontaine
+  titre: La fontaine
+  chemin: assets/modeles/fontaine.glb
+  sources: [une-source]'''),
+      );
+      expect(
+        evaluerValidationContent(contentExiste: true, schemaExiste: true),
+        1,
+      );
+    });
+
+    test("modele_3d dont le chemin n'est pas un .glb -> refus (1)", () {
+      File('${tempDir.path}/content/pins/modele.yaml').writeAsStringSync(
+        pinAvecModele('''
+  slug: fontaine
+  titre: La fontaine
+  chemin: assets/modeles/fontaine
+  attribution: "Auteur, CC BY 4.0"
+  sources: [une-source]'''),
+      );
+      expect(
+        evaluerValidationContent(contentExiste: true, schemaExiste: true),
+        1,
+      );
+    });
+
     test('localisation mal formée -> refus (1)', () {
       File('${tempDir.path}/content/pins/mauvaise-localisation.yaml')
           .writeAsStringSync('''

@@ -92,7 +92,7 @@ final class FichePinProvider
   }
 }
 
-String _$fichePinHash() => r'd54bf265ade13f2de1ee4f0eae766a897c395482';
+String _$fichePinHash() => r'9a1a2b011f56b85d07b63cd85fc18ce0becc3e29';
 
 /// Fiche d'un pin. Un pin introuvable devient [FicheRetiree] ; tout autre
 /// échec est levé en `Failure` (état d'erreur de l'écran, « Réessayer »).
