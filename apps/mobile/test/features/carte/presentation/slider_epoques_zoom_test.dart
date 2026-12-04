@@ -21,13 +21,13 @@ final _frise = FriseEpoques(
 );
 
 /// Monte le slider resserré sur e5–e6 : la frise visible va de e4 à e7.
-Future<ProviderContainer> _monter(WidgetTester tester) async {
+Future<ProviderContainer> _monter(
+  WidgetTester tester, {
+  PlageEpoques plage = (depuis: 'e5', jusqua: 'e6'),
+}) async {
   final container = ProviderContainer();
   addTearDown(container.dispose);
-  container.read(plageEpoquesSelectionProvider.notifier).definir((
-    depuis: 'e5',
-    jusqua: 'e6',
-  ));
+  container.read(plageEpoquesSelectionProvider.notifier).definir(plage);
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
@@ -136,6 +136,36 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(_fin(container), 6);
+    });
+
+    testWidgets('lancée vers l’intérieur de la plage, elle a très peu d’élan', (
+      tester,
+    ) async {
+      // Plage e3–e8 : la frise visible va de e2 à e9.
+      final container = await _monter(
+        tester,
+        plage: (depuis: 'e3', jusqua: 'e8'),
+      );
+
+      await tester.flingFrom(_poignee(tester, 1), const Offset(-60, 0), 2000);
+      await tester.pumpAndSettle();
+
+      // Avec l'élan d'un lancer vers l'extérieur, elle traverserait toute
+      // la plage ; ici elle recule d'une ou deux époques.
+      expect(_debut(container), 3);
+      expect(_fin(container), inInclusiveRange(5, 7));
+    });
+
+    testWidgets('lancée vers l’intérieur, elle ne dépasse pas l’autre', (
+      tester,
+    ) async {
+      final container = await _monter(tester);
+
+      await tester.flingFrom(_poignee(tester, 1), const Offset(-60, 0), 4000);
+      await tester.pumpAndSettle();
+
+      expect(_debut(container), 5);
+      expect(_fin(container), 5);
     });
   });
 }
