@@ -31,7 +31,7 @@ Future<({List<String> ouverts, List<int> fermetures})> _monter(
         builder: (_, _) => Scaffold(
           body: Align(
             alignment: Alignment.bottomCenter,
-            child: ApercuPin(pin: _pin, onFermer: () => fermetures.add(1)),
+            child: ApercuPin(pin: _pin, onPoignee: () => fermetures.add(1)),
           ),
         ),
       ),
@@ -73,21 +73,12 @@ void main() {
     expect(suivi.ouverts, ['cour-des-voraces']);
   });
 
-  testWidgets("R5 : la poignée ferme l'aperçu, avec un nom accessible", (
+  testWidgets("la poignée a un nom accessible et réagit au toucher", (
     tester,
   ) async {
     final suivi = await _monter(tester);
 
-    await tester.tap(find.bySemanticsLabel("Fermer l'aperçu"));
-    await tester.pump();
-
-    expect(suivi.fermetures, [1]);
-  });
-
-  testWidgets("R5 : glisser l'aperçu vers le bas le ferme", (tester) async {
-    final suivi = await _monter(tester);
-
-    await tester.drag(find.byType(ApercuPin), const Offset(0, 200));
+    await tester.tap(find.bySemanticsLabel('Déplier le récit'));
     await tester.pump();
 
     expect(suivi.fermetures, [1]);
