@@ -154,6 +154,8 @@ class _PanneauApercuState extends State<PanneauApercu>
       );
     }
     if (!mounted) return;
+    // Le ressort s'arrête à une tolérance près : on pose la valeur exacte.
+    _position.value = cible;
     final pin = _affiche;
     if (cible == _cache) {
       widget.onFermer();
@@ -176,7 +178,7 @@ class _PanneauApercuState extends State<PanneauApercu>
   double get _courseBas => _hauteurApercu.clamp(1, double.infinity);
 
   void _glisser(DragUpdateDetails maj) {
-    if (_position.value == _apercu) _mesurerEnTete();
+    if (_position.value.abs() < 0.01) _mesurerEnTete();
     _position.stop();
     final v = _position.value;
     final course = (v > _apercu || maj.delta.dy < 0) ? _courseHaut : _courseBas;

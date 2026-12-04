@@ -135,4 +135,32 @@ void main() {
     expect(suivi.fermetures, 0);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    "à mi-dépliement, le titre reste au-dessus des chips, sans les croiser",
+    (tester) async {
+      final suivi = _Suivi();
+      await tester.pumpWidget(_ecran(_pin, suivi));
+      await tester.pumpAndSettle();
+
+      final geste = await tester.startGesture(
+        tester.getCenter(find.text('La Cour des Voraces')),
+      );
+      for (var i = 0; i < 10; i++) {
+        await geste.moveBy(const Offset(0, -20));
+        await tester.pump();
+      }
+
+      // Pendant le geste, le titre et les chips visibles sont ceux de
+      // l'en-tête partagé, dessiné par-dessus l'aperçu (les derniers).
+      final titre = find.text('La Cour des Voraces').last;
+      final chips = find.text('Architecture').last;
+      expect(
+        tester.getRect(titre).bottom,
+        lessThanOrEqualTo(tester.getRect(chips).top),
+      );
+      await geste.up();
+      await tester.pumpAndSettle();
+    },
+  );
 }
