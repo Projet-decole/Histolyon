@@ -53,6 +53,7 @@ dependencies:
   path_provider: ^2.1.5
   uuid: ^4.6.0
   maplibre: 0.3.7+1
+  flutter_svg: ^2.5.1
 
 dev_dependencies:
   flutter_test:
@@ -93,6 +94,30 @@ flutter:
     - assets/carte/
     # Spike #129 (DEC-110), code jetable.
     - assets/spike/
+    # Licences OFL des polices, affichées par LicenseRegistry (#134).
+    - assets/fonts/OFL-PlayfairDisplay.txt
+    - assets/fonts/OFL-Lora.txt
+    - assets/fonts/OFL-Inter.txt
+    # Icônes de la charte (ICONES.md, #135) : Lucide 1.21.0 (licence ISC) et
+    # deux icônes maison ; xs/ porte le dessin 14 px des catégories.
+    - assets/icones/
+    - assets/icones/xs/
+
+  # Polices de la charte, embarquées pour le hors ligne (TOKENS.md R6, #134).
+  # Fichiers variables du dépôt google/fonts, tels quels (licence OFL, noms
+  # réservés respectés) : Flutter applique la graisse demandée sur l'axe wght.
+  fonts:
+    - family: Playfair Display
+      fonts:
+        - asset: assets/fonts/PlayfairDisplay-Variable.ttf
+    - family: Lora
+      fonts:
+        - asset: assets/fonts/Lora-Variable.ttf
+        - asset: assets/fonts/Lora-Italic-Variable.ttf
+          style: italic
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Variable.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

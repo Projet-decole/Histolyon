@@ -14,6 +14,8 @@ Les fichiers de tokens ne précisent ni fond du bouton secondaire, ni couleur du
 Faut-il une variante avec libellé pour l’accessibilité ? Unité : COMP-BUTTON-BACK. Source : `conception/10-composants/01-atomes.yaml:187`.
 
 ## QO-503 — Seuil d’abréviation des compteurs
+Tranchée par DEC-114 (04/12/2026) : nombre exact jusqu’à 99, puis « 99+ ».
+
 Seuil au-delà duquel un nombre est abrégé (par exemple « 5+ »). Unités : COMP-BADGE-NOMBRE, COMP-CLUSTER-DENSITE. Source : `conception/10-composants/01-atomes.yaml:426`.
 
 ## QO-504 — Usage du tag générique
