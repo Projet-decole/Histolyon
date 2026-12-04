@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mobile/core/models/failure.dart';
+import 'package:mobile/features/carte/data/tuiles_repository.dart';
 import 'package:mobile/features/carte/domain/tuiles_carte.dart';
 import 'package:mobile/features/carte/presentation/fond_carte.dart';
 
@@ -24,11 +25,11 @@ void main() {
 
   Future<void> monter(
     WidgetTester tester,
-    Future<String> Function() chemin,
+    Future<SourcesCarte> Function() sources,
   ) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [cheminTuilesProvider.overrideWith((ref) => chemin())],
+        overrides: [sourcesCarteProvider.overrideWith((ref) => sources())],
         child: MaterialApp(home: FondCarte(constructeur: fauxConstructeur)),
       ),
     );
@@ -38,7 +39,13 @@ void main() {
   testWidgets('tuiles prêtes : la carte lit le fichier de tuiles local', (
     tester,
   ) async {
-    await monter(tester, () async => '/donnees/lyon.pmtiles');
+    await monter(
+      tester,
+      () async => (
+        tuiles: 'pmtiles://file:///donnees/lyon.pmtiles',
+        glyphes: 'asset://glyphes/{fontstack}/{range}.pbf',
+      ),
+    );
 
     expect(find.text('carte factice'), findsOneWidget);
     expect(stylesRecus, isNotEmpty);
@@ -65,7 +72,7 @@ void main() {
   testWidgets('pendant la copie des tuiles : ni carte, ni message', (
     tester,
   ) async {
-    await monter(tester, () => Completer<String>().future);
+    await monter(tester, () => Completer<SourcesCarte>().future);
 
     expect(find.text('carte factice'), findsNothing);
     expect(find.text('Le fond de carte est indisponible.'), findsNothing);

@@ -31,11 +31,11 @@ void main() {
   File copie() => File('${dossier.path}/lyon.pmtiles');
 
   test("premier lancement : le fichier embarqué est copié dans le stockage de l'app", () async {
-    final resultat = await repository([1, 2, 3]).cheminTuiles();
+    final resultat = await repository([1, 2, 3]).sourcesCarte();
 
-    expect(resultat, isA<Ok<String>>());
-    final chemin = (resultat as Ok<String>).value;
-    expect(chemin, copie().path);
+    expect(resultat, isA<Ok<SourcesCarte>>());
+    final sources = (resultat as Ok<SourcesCarte>).value;
+    expect(sources.tuiles, 'pmtiles://file://${copie().path}');
     expect(copie().readAsBytesSync(), [1, 2, 3]);
   });
 
@@ -44,9 +44,9 @@ void main() {
     () async {
       copie().writeAsBytesSync([9, 9, 9]);
 
-      final resultat = await repository([1, 2, 3]).cheminTuiles();
+      final resultat = await repository([1, 2, 3]).sourcesCarte();
 
-      expect(resultat, isA<Ok<String>>());
+      expect(resultat, isA<Ok<SourcesCarte>>());
       expect(copie().readAsBytesSync(), [9, 9, 9]);
     },
   );
@@ -54,7 +54,7 @@ void main() {
   test('une copie de taille différente (interrompue, ou tuiles mises à jour) est remplacée', () async {
     copie().writeAsBytesSync([1, 2]);
 
-    await repository([1, 2, 3, 4]).cheminTuiles();
+    await repository([1, 2, 3, 4]).sourcesCarte();
 
     expect(copie().readAsBytesSync(), [1, 2, 3, 4]);
   });
@@ -67,9 +67,9 @@ void main() {
         dossierApp: () async => dossier,
       );
 
-      final resultat = await sansFichier.cheminTuiles();
+      final resultat = await sansFichier.sourcesCarte();
 
-      expect(resultat, isA<Err<String>>());
+      expect(resultat, isA<Err<SourcesCarte>>());
       expect(copie().existsSync(), isFalse);
     },
   );
@@ -82,12 +82,60 @@ void main() {
         dossierApp: () async => throw const FileSystemException('refusé'),
       );
 
-      expect(await sansDossier.cheminTuiles(), isA<Err<String>>());
+      expect(await sansDossier.sourcesCarte(), isA<Err<SourcesCarte>>());
     },
   );
 
   test('le fichier embarqué est lu une seule fois par lancement', () async {
-    await repository([1, 2, 3]).cheminTuiles();
+    await repository([1, 2, 3]).sourcesCarte();
     expect(lectures, 1);
+  });
+
+  test("sur Android, les glyphes sont lus dans l'APK (DEC-110)", () async {
+    final resultat = await repository([1]).sourcesCarte();
+
+    expect(
+      (resultat as Ok<SourcesCarte>).value.glyphes,
+      'asset://flutter_assets/assets/glyphes/{fontstack}/{range}.pbf',
+    );
+  });
+
+  group('sur le web (DEC-119)', () {
+    TuilesRepository web(String adressePage) => TuilesRepository(
+      chargerAsset: (_) async {
+        lectures++;
+        return _octets([1]);
+      },
+      dossierApp: () async => throw const FileSystemException('pas de disque'),
+      web: true,
+      adressePage: () => Uri.parse(adressePage),
+    );
+
+    test('tuiles et glyphes sont lus par URL, sans copie', () async {
+      final resultat = await web('https://projet-decole.github.io/Histolyon/')
+          .sourcesCarte();
+
+      final sources = (resultat as Ok<SourcesCarte>).value;
+      expect(
+        sources.tuiles,
+        'pmtiles://https://projet-decole.github.io/Histolyon/assets/assets/carte/lyon.pmtiles',
+      );
+      expect(
+        sources.glyphes,
+        'https://projet-decole.github.io/Histolyon/assets/assets/glyphes/{fontstack}/{range}.pbf',
+      );
+      expect(lectures, 0);
+    });
+
+    test("l'URL ne dépend pas de l'écran ouvert dans la page", () async {
+      final resultat = await web(
+        'https://projet-decole.github.io/Histolyon/#/pin/place-des-terreaux',
+      ).sourcesCarte();
+
+      expect(
+        (resultat as Ok<SourcesCarte>).value.tuiles,
+        'pmtiles://https://projet-decole.github.io/Histolyon/assets/assets/carte/lyon.pmtiles',
+      );
+    });
   });
 }

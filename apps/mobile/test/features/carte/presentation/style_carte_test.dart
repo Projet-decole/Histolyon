@@ -26,8 +26,11 @@ Iterable<String> _chaines(Object? v) sync* {
 }
 
 void main() {
-  final style =
-      jsonDecode(styleCarte('/donnees/lyon.pmtiles')) as Map<String, dynamic>;
+  const sources = (
+    tuiles: 'pmtiles://file:///donnees/lyon.pmtiles',
+    glyphes: 'asset://glyphes/{fontstack}/{range}.pbf',
+  );
+  final style = jsonDecode(styleCarte(sources)) as Map<String, dynamic>;
 
   test('#132 : le style ne contient que des couleurs des tokens', () {
     final tokens = {
@@ -51,14 +54,18 @@ void main() {
     expect(couleurs.difference(tokens), isEmpty);
   });
 
-  test('le style lit le fichier de tuiles local, avec son attribution', () {
-    final source = (style['sources'] as Map)['protomaps'] as Map;
-    expect(source['url'], 'pmtiles://file:///donnees/lyon.pmtiles');
-    expect(source['attribution'], contains('OpenStreetMap'));
-  });
+  test(
+    'le style lit les tuiles et les glyphes fournis, avec son attribution',
+    () {
+      final source = (style['sources'] as Map)['protomaps'] as Map;
+      expect(source['url'], 'pmtiles://file:///donnees/lyon.pmtiles');
+      expect(source['attribution'], contains('OpenStreetMap'));
+      expect(style['glyphs'], 'asset://glyphes/{fontstack}/{range}.pbf');
+    },
+  );
 
   test("un seul style, sans paramètre d'époque (DEC-06)", () {
-    expect(styleCarte('/a'), styleCarte('/a'));
+    expect(styleCarte(sources), styleCarte(sources));
     expect(jsonEncode(style), isNot(contains('epoque')));
   });
 
@@ -70,15 +77,6 @@ void main() {
     final sources = {for (final c in textes) c['source-layer']};
 
     expect(sources, containsAll(['roads', 'places']));
-  });
-
-  test('les glyphes viennent des ressources de l’app, hors ligne', () {
-    expect(
-      style['glyphs'],
-      startsWith('asset://flutter_assets/assets/glyphes/'),
-    );
-    expect(style['glyphs'], contains('{fontstack}'));
-    expect(style['glyphs'], contains('{range}'));
   });
 
   test('chaque police citée existe dans les ressources, en trois plages', () {

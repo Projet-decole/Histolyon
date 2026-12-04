@@ -92,15 +92,16 @@ List<Map<String, Object>> _voies(
 /// sur le parchemin, faute de token de carte dédié. Noms de rues et de
 /// quartiers en Noto Sans (glyphes embarqués, `assets/glyphes/`, licence
 /// OFL), lisibles sur un halo parchemin (CARTE.md R10).
-String styleCarte(String cheminTuiles) => jsonEncode({
+///
+/// Les adresses des tuiles et des glyphes viennent de la plateforme (fichier
+/// local sur Android, URL sur le web, DEC-119).
+String styleCarte(({String tuiles, String glyphes}) sources) => jsonEncode({
   'version': 8,
-  // Glyphes lus dans l'APK, hors ligne. DETTE-IOS: le schéma asset:// est
-  // celui de MapLibre Android ; sur iOS, les ressources sont ailleurs.
-  'glyphs': 'asset://flutter_assets/assets/glyphes/{fontstack}/{range}.pbf',
+  'glyphs': sources.glyphes,
   'sources': {
     'protomaps': {
       'type': 'vector',
-      'url': 'pmtiles://file://$cheminTuiles',
+      'url': sources.tuiles,
       'attribution': texteAttribution,
     },
   },
