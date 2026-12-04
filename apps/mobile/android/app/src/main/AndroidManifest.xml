@@ -1,6 +1,18 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- L'app n'utilise pas la position (DEC-06) : les bibliothèques
+         (MapLibre) déclarent la localisation, on la retire à la fusion
+         des manifestes (#206, étude juridique : minimisation, RGPD art. 5
+         et 25). La permission Internet reste : la visionneuse 3D sert son
+         modèle par un serveur local, et Supabase arrive au S2. -->
+    <uses-permission
+        android:name="android.permission.ACCESS_FINE_LOCATION"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_COARSE_LOCATION"
+        tools:node="remove" />
     <application
-        android:label="mobile"
+        android:label="HistoLyon"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
