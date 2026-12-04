@@ -21,6 +21,7 @@ class RepositoryFactice implements PinsRepository {
 
 Pin pinFactice({
   List<EncartContenu> postNarratif = const [],
+  Modele3dContenu? modele3d,
   List<SourceContenu> sources = const [
     SourceContenu(
       id: 's1',
@@ -44,4 +45,5 @@ Pin pinFactice({
   narration:
       'Tu pousses la porte.\n\nAu XIXe siècle, le quartier vivait de la soie.',
   postNarratif: postNarratif,
+  modele3d: modele3d,
 );

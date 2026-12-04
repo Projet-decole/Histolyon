@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:mobile/core/icones/icone.dart';
+import 'package:mobile/core/modele_3d/scene_3d.dart';
 import 'package:mobile/core/models/failure.dart';
 import 'package:mobile/core/router/route_names.dart';
 import 'package:mobile/features/pins/data/pins_repository.dart';
@@ -12,11 +13,15 @@ import 'package:mobile/features/pins/presentation/pins_ecran.dart';
 import '../pins_factices.dart';
 
 /// Monte la fiche au-dessus d'une carte factice, comme dans l'app (pushNamed).
+/// Dernière adresse ouverte par la route de la visionneuse.
+Uri? _visionneuseOuverte;
+
 Future<GoRouter> _monter(
   WidgetTester tester,
   RepositoryFactice repo, {
   bool lienDirect = false,
 }) async {
+  _visionneuseOuverte = null;
   final routeur = GoRouter(
     initialLocation: lienDirect ? '/pin/pin-a' : RouteNames.cartePath,
     routes: [
@@ -30,11 +35,24 @@ Future<GoRouter> _monter(
         name: RouteNames.pin,
         builder: (_, state) => PinEcran(slug: state.pathParameters['slug']!),
       ),
+      GoRoute(
+        path: RouteNames.modele3dPath,
+        name: RouteNames.modele3d,
+        builder: (_, state) {
+          _visionneuseOuverte = state.uri;
+          return const Scaffold(body: Text('visionneuse factice'));
+        },
+      ),
     ],
   );
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [pinsRepositoryProvider.overrideWithValue(repo)],
+      overrides: [
+        pinsRepositoryProvider.overrideWithValue(repo),
+        constructeurScene3dProvider.overrideWithValue(
+          (_, _) => const SizedBox.expand(key: Key('scene-factice')),
+        ),
+      ],
       child: MaterialApp.router(routerConfig: routeur),
     ),
   );
@@ -173,5 +191,87 @@ void main() {
 
     final icones = tester.widgetList<IconeApp>(find.byType(IconeApp));
     expect(icones.map((i) => i.icone), contains(Icone.catArchitecture));
+  });
+
+  group('vignette 3D (CAP-D8.1, DEC-117)', () {
+    const fontaine = Modele3dContenu(
+      slug: 'fontaine-des-jacobins',
+      titre: 'La fontaine des Jacobins',
+      chemin: 'assets/modeles/fontaine.glb',
+      sources: ['sketchfab'],
+      attribution: 'HoangHiepVu, CC BY 4.0',
+      lienSource: 'https://sketchfab.com/modele',
+    );
+
+    testWidgets('le modèle tourne dans un carré, crédit en légende', (
+      tester,
+    ) async {
+      await _monter(
+        tester,
+        RepositoryFactice(Ok(pinFactice(modele3d: fontaine))),
+      );
+
+      final vignette = find.byKey(const Key('vignette-3d'));
+      expect(vignette, findsOneWidget);
+      final taille = tester.getSize(vignette);
+      expect(taille.width, taille.height);
+      expect(
+        find.descendant(
+          of: vignette,
+          matching: find.byKey(const Key('scene-factice')),
+        ),
+        findsOneWidget,
+      );
+      final scene = tester.widget<Scene3d>(find.byType(Scene3d));
+      expect(scene.manipulable, isFalse);
+      expect(find.text('HoangHiepVu, CC BY 4.0'), findsOneWidget);
+      // Plus de bouton Material « Voir en 3D » : le bouton d'agrandissement.
+      expect(find.byType(OutlinedButton), findsNothing);
+      expect(find.byTooltip('Voir en 3D'), findsOneWidget);
+    });
+
+    testWidgets('le bouton en bas à droite ouvre la visionneuse', (
+      tester,
+    ) async {
+      await _monter(
+        tester,
+        RepositoryFactice(Ok(pinFactice(modele3d: fontaine))),
+      );
+
+      final vignette = tester.getRect(find.byKey(const Key('vignette-3d')));
+      final bouton = tester.getCenter(find.byTooltip('Voir en 3D'));
+      expect(bouton.dx, greaterThan(vignette.center.dx));
+      expect(bouton.dy, greaterThan(vignette.center.dy));
+
+      await tester.ensureVisible(find.byTooltip('Voir en 3D'));
+      await tester.tap(find.byTooltip('Voir en 3D'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('visionneuse factice'), findsOneWidget);
+      expect(_visionneuseOuverte?.pathSegments.last, 'fontaine-des-jacobins');
+      expect(
+        _visionneuseOuverte?.queryParameters['chemin'],
+        'assets/modeles/fontaine.glb',
+      );
+      expect(
+        _visionneuseOuverte?.queryParameters['source'],
+        'https://sketchfab.com/modele',
+      );
+    });
+
+    testWidgets('toucher la vignette ouvre aussi la visionneuse', (
+      tester,
+    ) async {
+      await _monter(
+        tester,
+        RepositoryFactice(Ok(pinFactice(modele3d: fontaine))),
+      );
+
+      await tester.ensureVisible(find.byKey(const Key('vignette-3d')));
+      await tester.tap(find.byKey(const Key('vignette-3d')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('visionneuse factice'), findsOneWidget);
+    });
   });
 }
