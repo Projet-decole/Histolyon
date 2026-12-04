@@ -16,6 +16,7 @@ final class PinCarte {
     required this.slug,
     required this.titre,
     required this.categorie,
+    required this.categorieSlug,
     required this.epoques,
     required this.lat,
     required this.lon,
@@ -26,6 +27,9 @@ final class PinCarte {
 
   /// Libellé de la catégorie (ex. « Architecture »).
   final String categorie;
+
+  /// Slug de la catégorie, qui choisit son icône (R3).
+  final String categorieSlug;
 
   /// Slugs des époques (une seule au MVP, DEC-02).
   final List<String> epoques;
@@ -55,6 +59,7 @@ class PinsCarteRepository {
               slug: p.slug,
               titre: p.titre,
               categorie: categories[p.categorie]!,
+              categorieSlug: p.categorie,
               epoques: [
                 for (final e in p.epoques)
                   if (epoques.contains(e)) e,

@@ -2,21 +2,25 @@ import 'package:design_tokens/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/icones/icone.dart';
 import '../../../core/router/route_names.dart';
 import '../domain/pins_visibles.dart';
+import 'goutte_pin.dart';
 
 /// Zone de toucher d'un pin : 48 points, la cible minimale recommandée.
 const double taillePastille = TOK_SPACE_XXXL;
 
-/// Un pin sur la carte (COMP-PIN) : pastille à la couleur de la provenance
-/// (R4, tous éditoriaux au MVP), nom accessible « catégorie, lieu » (R12).
-/// Le toucher ouvre la fiche du pin ; l'aperçu rapide (CAP-D2.4, #133) la
-/// remplacera. L'icône de catégorie (R3) arrive avec les icônes de la
-/// charte (#135).
+/// Un pin sur la carte (COMP-PIN) : goutte à la couleur de la provenance
+/// (R4, tous éditoriaux au MVP), icône de sa catégorie (R3, repli sur
+/// l'icône de lieu), nom accessible « catégorie, lieu » (R12). La pointe de
+/// la goutte est en bas de la zone de toucher, sur le lieu.
 class PastillePin extends StatelessWidget {
-  const PastillePin({super.key, required this.pin});
+  const PastillePin({super.key, required this.pin, this.onTap});
 
   final PinCarte pin;
+
+  /// Par défaut, ouvre la fiche du pin.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -25,27 +29,22 @@ class PastillePin extends StatelessWidget {
     excludeSemantics: true,
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () =>
-          context.pushNamed(RouteNames.pin, pathParameters: {'slug': pin.slug}),
-      child: const SizedBox.square(
+      onTap:
+          onTap ??
+          () => context.pushNamed(
+            RouteNames.pin,
+            pathParameters: {'slug': pin.slug},
+          ),
+      child: SizedBox.square(
         dimension: taillePastille,
-        child: Center(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: TOK_COLOR_PIN_EDITORIAL,
-              shape: BoxShape.circle,
-              border: Border.fromBorderSide(
-                BorderSide(color: TOK_COLOR_BLANC_NARRATIF, width: 2),
-              ),
-              boxShadow: [TOK_SHADOW_SM],
-            ),
-            child: SizedBox.square(
-              dimension: TOK_SPACE_XL,
-              child: Icon(
-                Icons.place,
-                size: TOK_SPACE_LG,
-                color: TOK_COLOR_BLANC_NARRATIF,
-              ),
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: GouttePin(
+            couleur: TOK_COLOR_PIN_EDITORIAL,
+            enfant: IconeApp(
+              Icone.pourCategorie(pin.categorieSlug) ?? Icone.uiLieu,
+              taille: TailleIcone.xs,
+              couleur: TOK_COLOR_BLANC_NARRATIF,
             ),
           ),
         ),

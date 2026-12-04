@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mobile/core/icones/icone.dart';
 import 'package:mobile/core/router/route_names.dart';
 import 'package:mobile/features/carte/domain/pins_visibles.dart';
+import 'package:mobile/features/carte/presentation/goutte_pin.dart';
 import 'package:mobile/features/carte/presentation/pastille_pin.dart';
 
 const _pin = PinCarte(

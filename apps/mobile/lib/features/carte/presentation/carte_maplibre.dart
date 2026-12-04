@@ -47,6 +47,7 @@ class _CarteMapLibreState extends State<CarteMapLibre> {
           initCenter: contraindre(bellecour, bornesDuCentre(ecran, depart)),
           initZoom: depart,
           minZoom: zoomCouvrant(ecran),
+          maxZoom: zoomMax,
           maxBounds: bornesDuCentre(ecran, _zoomDesBornes ?? depart),
           gestures: const MapGestures(
             rotate: false,

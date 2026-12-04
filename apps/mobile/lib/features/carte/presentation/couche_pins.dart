@@ -2,27 +2,66 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre/maplibre.dart';
 
+import '../domain/cadrage_carte.dart';
 import '../domain/pins_visibles.dart';
+import '../domain/regroupement_pins.dart';
+import 'pastille_cluster.dart';
 import 'pastille_pin.dart';
 
-/// Les pins de la plage d'époques, posés sur la carte (CAP-D2.1). À placer
-/// dans `MapLibreMap.children`. Pendant le chargement ou en cas d'échec, la
-/// carte reste seule et manipulable.
+/// TOK-DUR-STANDARD (MOUVEMENT.md) : rapprochement sur un cluster.
+const _dureeStandard = Duration(milliseconds: 250);
+
+/// Les pins de la plage d'époques, posés sur la carte (CAP-D2.1), regroupés
+/// quand leurs pastilles se chevauchent (DEC-114). À placer dans
+/// `MapLibreMap.children` : la couche se recalcule à chaque mouvement de la
+/// caméra. Pendant le chargement ou en cas d'échec, la carte reste seule.
 class CouchePins extends ConsumerWidget {
-  const CouchePins({super.key});
+  const CouchePins({super.key, this.onPin});
+
+  /// Toucher d'un pin ; par défaut, la pastille ouvre la fiche.
+  final void Function(PinCarte pin)? onPin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final pins = ref.watch(pinsVisiblesProvider).value ?? const [];
+    final controleur = MapController.maybeOf(context);
+    final camera = MapCamera.maybeOf(context);
+    if (controleur == null || camera == null || pins.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final ecrans = controleur.toScreenLocations([
+      for (final p in pins) Geographic(lon: p.lon, lat: p.lat),
+    ]);
+    final groupes = regrouper([
+      for (final (i, p) in pins.indexed) (pin: p, ecran: ecrans[i]),
+    ], actif: camera.zoom < zoomMax - 0.01);
     return WidgetLayer(
       allowInteraction: true,
       markers: [
-        for (final p in pins)
-          Marker(
-            point: Geographic(lon: p.lon, lat: p.lat),
-            size: const Size.square(taillePastille),
-            child: PastillePin(pin: p),
-          ),
+        for (final g in groupes)
+          if (g.estCluster)
+            Marker(
+              point: Geographic(lon: g.lon, lat: g.lat),
+              size: const Size.square(taillePastille),
+              child: PastilleCluster(
+                nombre: g.pins.length,
+                onTap: () => controleur.animateCamera(
+                  center: Geographic(lon: g.lon, lat: g.lat),
+                  zoom: (camera.zoom + 2).clamp(0, zoomMax),
+                  nativeDuration: _dureeStandard,
+                ),
+              ),
+            )
+          else
+            Marker(
+              point: Geographic(lon: g.lon, lat: g.lat),
+              size: const Size.square(taillePastille),
+              alignment: Alignment.bottomCenter,
+              child: PastillePin(
+                pin: g.pins.single,
+                onTap: onPin == null ? null : () => onPin!(g.pins.single),
+              ),
+            ),
       ],
     );
   }
