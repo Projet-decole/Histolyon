@@ -502,30 +502,43 @@ class _Etiquettes extends StatelessWidget {
       }
     }
     candidats.sort((a, b) => b.$3.compareTo(a.$3));
+    final herite = DefaultTextStyle.of(context).style;
+    final echelle = MediaQuery.textScalerOf(context);
     // nom, gauche, largeur, style
     final places = <(String, double, double, TextStyle)>[];
     for (final (nom, centre, priorite) in candidats) {
       final style = priorite >= 100 ? enAvant : discret;
+      // Mesuré comme il sera affiché : style hérité du thème et taille de
+      // police du système compris, sinon un libellé déborde ou en touche un
+      // autre sur un téléphone à police agrandie.
       final largeur =
           (TextPainter(
-            text: TextSpan(text: nom, style: style),
+            text: TextSpan(text: nom, style: herite.merge(style)),
             textDirection: TextDirection.ltr,
+            textScaler: echelle,
             maxLines: 1,
           )..layout()).width.ceilToDouble() +
           1;
+      // Plus large que la frise (police très agrandie) : on le tait plutôt
+      // que de le couper ; les dates sous la frise restent lisibles.
+      if (largeur > geo.largeur) continue;
       final gauche = (centre - largeur / 2)
           .clamp(0.0, math.max(geo.largeur - largeur, 0.0))
           .toDouble();
+      // Un écart franc entre deux noms, pour qu'ils ne se lisent pas comme
+      // un seul (« Préhistoire Moyen Âge »).
       final libre = places.every(
         (p) =>
-            gauche + largeur + TOK_SPACE_SM <= p.$2 ||
-            p.$2 + p.$3 + TOK_SPACE_SM <= gauche,
+            gauche + largeur + TOK_SPACE_LG <= p.$2 ||
+            p.$2 + p.$3 + TOK_SPACE_LG <= gauche,
       );
       if (libre) places.add((nom, gauche, largeur, style));
     }
     return SizedBox(
       key: const Key('etiquettes-frise'),
-      height: (enAvant.fontSize ?? TOK_SPACE_MD) * (enAvant.height ?? 1),
+      height:
+          echelle.scale(enAvant.fontSize ?? TOK_SPACE_MD) *
+          (enAvant.height ?? 1),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
