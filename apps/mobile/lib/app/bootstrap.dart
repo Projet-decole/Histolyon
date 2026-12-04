@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/icones/icone.dart';
+import '../core/licences/licences_contenu.dart';
 import '../core/log/app_logger.dart';
 import 'router.dart';
 import 'theme.dart';
@@ -40,6 +41,7 @@ Future<void> demarrer() async {
   WidgetsFlutterBinding.ensureInitialized();
   enregistrerLicencesPolices();
   enregistrerLicenceIcones();
+  enregistrerLicencesContenu();
   await initialiserSupabaseSiConfigure(
     url: _supabaseUrl,
     cle: _supabaseAnonKey,

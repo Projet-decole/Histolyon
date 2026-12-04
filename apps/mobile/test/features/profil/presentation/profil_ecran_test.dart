@@ -158,4 +158,22 @@ void main() {
       expect(find.text('2 favoris · les plus récents en tête'), findsOneWidget);
     },
   );
+
+  testWidgets('#209 : le profil ouvre la page des licences', (tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          favorisRepositoryProvider.overrideWithValue(_RepositoryFactice([])),
+        ],
+        child: const MaterialApp(home: ProfilEcran()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Licences'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LicensePage), findsOneWidget);
+    expect(find.text('HistoLyon'), findsWidgets);
+  });
 }
