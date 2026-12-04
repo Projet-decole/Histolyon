@@ -194,6 +194,14 @@ void main() {
   });
 
   group('vignette 3D (CAP-D8.1, DEC-117)', () {
+    // Un écran de téléphone : le carré prend la largeur de la fiche.
+    void enTelephone(WidgetTester tester) {
+      tester.view
+        ..physicalSize = const Size(1170, 2532)
+        ..devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+    }
+
     const fontaine = Modele3dContenu(
       slug: 'fontaine-des-jacobins',
       titre: 'La fontaine des Jacobins',
@@ -206,6 +214,7 @@ void main() {
     testWidgets('le modèle tourne dans un carré, crédit en légende', (
       tester,
     ) async {
+      enTelephone(tester);
       await _monter(
         tester,
         RepositoryFactice(Ok(pinFactice(modele3d: fontaine))),
@@ -233,6 +242,7 @@ void main() {
     testWidgets('le bouton en bas à droite ouvre la visionneuse', (
       tester,
     ) async {
+      enTelephone(tester);
       await _monter(
         tester,
         RepositoryFactice(Ok(pinFactice(modele3d: fontaine))),
@@ -262,6 +272,7 @@ void main() {
     testWidgets('toucher la vignette ouvre aussi la visionneuse', (
       tester,
     ) async {
+      enTelephone(tester);
       await _monter(
         tester,
         RepositoryFactice(Ok(pinFactice(modele3d: fontaine))),

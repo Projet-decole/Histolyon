@@ -1,20 +1,27 @@
+import 'dart:async';
+
 import 'package:design_tokens/design_tokens.dart';
 import 'package:flutter/material.dart';
-import 'package:model_viewer_plus/model_viewer_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Vue de départ : de biais, un peu en hauteur, à la distance qui fait
-/// tenir tout le modèle à l'écran (`auto`).
-const _cameraDepart = '30deg 70deg auto';
-const _cameraProche = 'auto 0deg 0.05m';
-const _cameraHaute = 'auto 90deg auto';
-const _sensibiliteCamera = '0.5';
+import '../../../core/icones/icone.dart';
+import '../../../core/modele_3d/scene_3d.dart';
+import '../../../core/navigation/bouton_retour.dart';
 
-typedef ImmersionViewerBuilder = Widget Function(
-  BuildContext context,
-  Uri modelRef,
-);
+/// La consigne de geste s'efface après ce délai, ou au premier toucher.
+const _dureeConsigne = Duration(seconds: 4);
 
+/// TOK-DUR-STANDARD et TOK-CRV-EASE-OUT (MOUVEMENT.md).
+const _dureeFondu = Duration(milliseconds: 250);
+const _courbeFondu = Cubic(0, 0, 0.2, 1);
+
+/// Visionneuse 3D plein écran (CAP-D8.2, ECR-PIN-CONSULTATION-3D, DEC-117).
+///
+/// La scène occupe tout l'écran sur le fond parchemin. Autour d'elle, le
+/// strict nécessaire : le retour de l'app en haut à gauche, une consigne de
+/// geste qui s'efface, et en bas le titre du modèle puis une seule ligne
+/// discrète, comme l'attribution de la carte, qui crédite l'auteur et ouvre
+/// la source et sa licence.
 class ImmersionViewer extends StatefulWidget {
   const ImmersionViewer({
     super.key,
@@ -24,9 +31,6 @@ class ImmersionViewer extends StatefulWidget {
     this.sourceRef,
     this.attribution,
     this.scale,
-    this.cameraOrbit,
-    this.cameraTarget,
-    this.viewerBuilder,
   });
 
   final Uri modelRef;
@@ -35,21 +39,47 @@ class ImmersionViewer extends StatefulWidget {
   final String? attribution;
   final VoidCallback onBack;
   final String? scale;
-  final String? cameraOrbit;
-  final String? cameraTarget;
-  final ImmersionViewerBuilder? viewerBuilder;
 
   @override
   State<ImmersionViewer> createState() => _ImmersionViewerState();
 }
 
 class _ImmersionViewerState extends State<ImmersionViewer> {
-  bool _error = false;
+  bool _charge = false;
+  bool _erreur = false;
+  bool _consigneVue = false;
   int _tentative = 0;
+  Timer? _minuteurConsigne;
 
-  Future<void> _ouvrirSource(BuildContext context, Uri sourceRef) async {
-    final ouverte = await launchUrl(sourceRef);
-    if (!ouverte && context.mounted) {
+  @override
+  void dispose() {
+    _minuteurConsigne?.cancel();
+    super.dispose();
+  }
+
+  void _surCharge() {
+    if (!mounted || _charge) return;
+    setState(() => _charge = true);
+    _minuteurConsigne ??= Timer(_dureeConsigne, _masquerConsigne);
+  }
+
+  void _surErreur() {
+    if (mounted) setState(() => _erreur = true);
+  }
+
+  void _masquerConsigne() {
+    if (mounted && !_consigneVue) setState(() => _consigneVue = true);
+  }
+
+  void _reessayer() => setState(() {
+    _erreur = false;
+    _charge = false;
+    _tentative++;
+  });
+
+  Future<void> _ouvrirSource(Uri source) async {
+    final ouverte = await launchUrl(source);
+    if (!ouverte && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Impossible d’ouvrir la source.')),
       );
@@ -58,111 +88,62 @@ class _ImmersionViewerState extends State<ImmersionViewer> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final sourceRef = widget.sourceRef;
-    final attribution = widget.attribution;
-    final viewer =
-        widget.viewerBuilder?.call(context, widget.modelRef) ??
-        ModelViewer(
-          key: ValueKey(_tentative),
-          src: widget.modelRef.toString(),
-          alt: widget.titre,
-          ar: false,
-          cameraControls: true,
-          disablePan: false,
-          // Rotation lente au repos, arrêtée dès qu'on touche le modèle :
-          // elle montre qu'il se manipule. Coupée en mouvement réduit.
-          autoRotate: !(MediaQuery.maybeDisableAnimationsOf(context) ?? false),
-          autoRotateDelay: 0,
-          rotationPerSecond: '12deg',
-          loading: Loading.eager,
-          scale: widget.scale,
-          cameraTarget: widget.cameraTarget,
-          cameraOrbit: widget.cameraOrbit ?? _cameraDepart,
-          minCameraOrbit: _cameraProche,
-          maxCameraOrbit: _cameraHaute,
-          javascriptChannels: {
-            JavascriptChannel(
-              'HistoLyon',
-              onMessageReceived: (message) {
-                if (message.message == 'error' && mounted) {
-                  setState(() => _error = true);
-                }
-              },
-            ),
-          },
-          relatedJs:
-              """
-            const viewer = document.querySelector('model-viewer');
-            viewer.setAttribute('orbit-sensitivity', '$_sensibiliteCamera');
-            viewer.addEventListener(
-              'error',
-              () => {
-                if (typeof HistoLyon !== 'undefined') {
-                  HistoLyon.postMessage('error');
-                }
-              }
-            );
-          """,
-        );
-
+    final reduit = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Stack(
       fit: StackFit.expand,
       children: [
-        viewer,
-        if (_error)
-          Center(
-            child: Material(
-              borderRadius: BorderRadius.circular(TOK_RADIUS_LG),
-              child: Padding(
-                padding: const EdgeInsets.all(TOK_SPACE_LG),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('La visionneuse 3D est indisponible.'),
-                    TextButton(
-                      onPressed: () => setState(() {
-                        _error = false;
-                        _tentative++;
-                      }),
-                      child: const Text('Réessayer'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        Positioned(
-          top: 0,
-          left: 0,
-          child: SafeArea(
-            bottom: false,
-            child: IconButton.filledTonal(
-              tooltip: 'Retour au pin',
-              onPressed: widget.onBack,
-              icon: const Icon(Icons.arrow_back),
-            ),
+        const ColoredBox(color: TOK_COLOR_FOND_PRINCIPAL),
+        Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: (_) => _masquerConsigne(),
+          child: Scene3d(
+            key: ValueKey(_tentative),
+            modele: widget.modelRef,
+            description: widget.titre,
+            echelle: widget.scale,
+            onCharge: _surCharge,
+            onErreur: _surErreur,
           ),
         ),
-        Positioned(
-          top: 0,
-          right: 0,
-          child: SafeArea(
+        if (!_charge && !_erreur)
+          Center(
             child: IgnorePointer(
-              child: Material(
-                color: theme.colorScheme.surfaceContainer,
-                borderRadius: BorderRadius.circular(TOK_RADIUS_LG),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: TOK_SPACE_MD,
-                    vertical: TOK_SPACE_SM,
-                  ),
-                  child: Text(
-                    'Glisser : tourner · 2 doigts : déplacer / zoomer',
-                    style: theme.textTheme.bodySmall,
-                  ),
+              child: Text(
+                'Chargement de la reconstitution…',
+                style: TOK_TYPO_UI_MD.copyWith(
+                  color: TOK_COLOR_TEXTE_SECONDAIRE,
                 ),
               ),
+            ),
+          ),
+        if (_erreur) Center(child: _Erreur(onReessayer: _reessayer)),
+        // En haut : le retour, et la consigne centrée sur la même ligne.
+        SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(TOK_SPACE_XS),
+            child: Stack(
+              children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: TOK_SPACE_SM,
+                  child: IgnorePointer(
+                    child: Center(
+                      child: AnimatedOpacity(
+                        opacity: _charge && !_consigneVue ? 1 : 0,
+                        duration: reduit ? Duration.zero : _dureeFondu,
+                        curve: _courbeFondu,
+                        child: const _Consigne(),
+                      ),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Retour au pin',
+                  onPressed: widget.onBack,
+                  icon: const PastilleIcone(Icone.uiRetour),
+                ),
+              ],
             ),
           ),
         ),
@@ -170,35 +151,155 @@ class _ImmersionViewerState extends State<ImmersionViewer> {
           left: 0,
           right: 0,
           bottom: 0,
-          child: Material(
-            color: theme.colorScheme.surfaceContainer,
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: TOK_SPACE_LG,
-                  vertical: TOK_SPACE_SM,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(widget.titre, style: theme.textTheme.titleMedium),
-                    if (attribution != null && attribution.isNotEmpty)
-                      Text(attribution, style: theme.textTheme.bodySmall),
-                    if (sourceRef != null)
-                      TextButton.icon(
-                        onPressed: () => _ouvrirSource(context, sourceRef),
-                        icon: const Icon(Icons.open_in_new),
-                        label: const Text('Voir la source et la licence'),
-                      ),
-                  ],
-                ),
-              ),
-            ),
+          child: _Legende(
+            titre: widget.titre,
+            attribution: widget.attribution,
+            sourceRef: widget.sourceRef,
+            onSource: _ouvrirSource,
           ),
         ),
       ],
     );
   }
+}
+
+/// Consigne de geste, en pastille sombre comme un message système.
+class _Consigne extends StatelessWidget {
+  const _Consigne();
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: TOK_COLOR_TEXTE_PRINCIPAL.withValues(alpha: 0.78),
+      borderRadius: BorderRadius.circular(TOK_RADIUS_PILL),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: TOK_SPACE_MD,
+        vertical: TOK_SPACE_SM,
+      ),
+      child: Text(
+        'Glissez pour tourner, pincez pour approcher',
+        style: TOK_TYPO_UI_SM.copyWith(color: TOK_COLOR_FOND_PRINCIPAL),
+      ),
+    ),
+  );
+}
+
+/// Titre du modèle, puis crédit et source en une ligne discrète. Un léger
+/// dégradé du fond garde le texte lisible quand le modèle passe dessous.
+class _Legende extends StatelessWidget {
+  const _Legende({
+    required this.titre,
+    required this.attribution,
+    required this.sourceRef,
+    required this.onSource,
+  });
+
+  final String titre;
+  final String? attribution;
+  final Uri? sourceRef;
+  final ValueChanged<Uri> onSource;
+
+  @override
+  Widget build(BuildContext context) {
+    final credit = (attribution?.isNotEmpty ?? false) ? attribution : null;
+    final source = sourceRef;
+    final ligne = (credit == null && source == null)
+        ? null
+        : _ligneCredit(credit, source);
+    return IgnorePointer(
+      ignoring: source == null,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              TOK_COLOR_FOND_PRINCIPAL.withValues(alpha: 0),
+              TOK_COLOR_FOND_PRINCIPAL.withValues(alpha: 0.92),
+            ],
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              TOK_SPACE_LG,
+              TOK_SPACE_XXL,
+              TOK_SPACE_LG,
+              TOK_SPACE_MD,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(titre, style: TOK_TYPO_DISPLAY_SM),
+                if (ligne != null) ...[
+                  const SizedBox(height: TOK_SPACE_XS),
+                  ligne,
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Le crédit, suivi du signe de lien externe quand il ouvre la source.
+  Widget _ligneCredit(String? credit, Uri? source) {
+    final texte = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: Text(
+            credit ?? 'Source',
+            style: TOK_TYPO_UI_SM.copyWith(color: TOK_COLOR_TEXTE_SECONDAIRE),
+          ),
+        ),
+        if (source != null) ...[
+          const SizedBox(width: TOK_SPACE_XS),
+          const IconeApp(
+            Icone.uiLienExterne,
+            taille: TailleIcone.xs,
+            couleur: TOK_COLOR_TEXTE_SECONDAIRE,
+          ),
+        ],
+      ],
+    );
+    if (source == null) return texte;
+    return Semantics(
+      link: true,
+      label: credit == null
+          ? 'Sources de la reconstitution'
+          : 'Sources de la reconstitution : $credit',
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onSource(source),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: TOK_SPACE_XS),
+          child: texte,
+        ),
+      ),
+    );
+  }
+}
+
+/// Échec de chargement : message sobre ; le retour reste en haut à gauche.
+class _Erreur extends StatelessWidget {
+  const _Erreur({required this.onReessayer});
+
+  final VoidCallback onReessayer;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text('Erreur de chargement', style: TOK_TYPO_UI_LG),
+      const SizedBox(height: TOK_SPACE_SM),
+      OutlinedButton(onPressed: onReessayer, child: const Text('Réessayer')),
+    ],
+  );
 }

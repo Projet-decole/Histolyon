@@ -1,3 +1,4 @@
+import 'package:design_tokens/design_tokens.dart';
 import 'package:flutter/material.dart';
 
 import 'immersion_viewer.dart';
@@ -17,7 +18,6 @@ class Modele3dEcran extends StatelessWidget {
     this.titre,
     this.attribution,
     this.echelle,
-    this.viewerBuilder,
   });
 
   final String slug;
@@ -26,7 +26,6 @@ class Modele3dEcran extends StatelessWidget {
   final String? titre;
   final String? attribution;
   final String? echelle;
-  final ImmersionViewerBuilder? viewerBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +47,7 @@ class Modele3dEcran extends StatelessWidget {
     }
 
     return Scaffold(
+      backgroundColor: TOK_COLOR_FOND_PRINCIPAL,
       body: ImmersionViewer(
         modelRef: modelRef,
         sourceRef: sourceRef,
@@ -58,7 +58,6 @@ class Modele3dEcran extends StatelessWidget {
             attribution ??
             (_attributionModele.isEmpty ? null : _attributionModele),
         scale: echelle ?? (_echelleModele.isEmpty ? null : _echelleModele),
-        viewerBuilder: viewerBuilder,
         onBack: () => Navigator.of(context).maybePop(),
       ),
     );
