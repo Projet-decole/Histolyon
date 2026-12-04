@@ -32,12 +32,10 @@ void main() {
   });
 
   test("l'emprise du script est celle de l'app (cadrage_carte.dart)", () {
-    final app = File(
-      'apps/mobile/lib/features/carte/domain/cadrage_carte.dart',
-    ).readAsStringSync();
-    double lire(String cle) => double.parse(
-      RegExp('$cle: ([0-9.]+)').firstMatch(app)!.group(1)!,
-    );
+    final app = File('apps/mobile/lib/features/carte/domain/cadrage_carte.dart')
+        .readAsStringSync();
+    double lire(String cle) =>
+        double.parse(RegExp('$cle: ([0-9.]+)').firstMatch(app)!.group(1)!);
 
     expect(lire('longitudeWest'), empriseLyon.ouest);
     expect(lire('longitudeEast'), empriseLyon.est);
