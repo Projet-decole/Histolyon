@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:model_viewer_plus/model_viewer_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-const _cameraDepart = '0deg 90deg 30%';
+/// Vue de départ : de biais, un peu en hauteur, à la distance qui fait
+/// tenir tout le modèle à l'écran (`auto`).
+const _cameraDepart = '30deg 70deg auto';
 const _cameraProche = 'auto 0deg 0.05m';
 const _cameraHaute = 'auto 90deg auto';
 const _sensibiliteCamera = '0.5';
@@ -68,7 +70,11 @@ class _ImmersionViewerState extends State<ImmersionViewer> {
           ar: false,
           cameraControls: true,
           disablePan: false,
-          autoRotate: false,
+          // Rotation lente au repos, arrêtée dès qu'on touche le modèle :
+          // elle montre qu'il se manipule. Coupée en mouvement réduit.
+          autoRotate: !(MediaQuery.maybeDisableAnimationsOf(context) ?? false),
+          autoRotateDelay: 0,
+          rotationPerSecond: '12deg',
           loading: Loading.eager,
           scale: widget.scale,
           cameraTarget: widget.cameraTarget,
