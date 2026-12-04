@@ -21,7 +21,7 @@ class FondCarte extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
-      switch (ref.watch(cheminTuilesProvider)) {
+      switch (ref.watch(sourcesCarteProvider)) {
         AsyncData(:final value) => constructeur(styleCarte(value)),
         // Sans tuiles (fichier absent du build) : la carte n'existe pas,
         // mais l'écran reste utilisable (slider, onglets).

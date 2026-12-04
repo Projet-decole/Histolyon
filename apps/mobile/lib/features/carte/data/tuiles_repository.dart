@@ -17,19 +17,39 @@ const _log = AppLogger('carte');
 /// `dart run tools/tuiles.dart` (#131, DEC-110).
 const assetTuiles = 'assets/carte/lyon.pmtiles';
 
-/// Fournit à MapLibre un chemin de fichier vers les tuiles embarquées.
+/// Les deux adresses que le style de carte lit : le fichier de tuiles
+/// (`pmtiles://…`) et les glyphes des noms de rues (`…/{fontstack}/{range}.pbf`).
+typedef SourcesCarte = ({String tuiles, String glyphes});
+
+/// Glyphes lus dans l'APK, hors ligne. DETTE-IOS: le schéma asset:// est
+/// celui de MapLibre Android ; sur iOS, les ressources sont ailleurs.
+const glyphesAndroid =
+    'asset://flutter_assets/assets/glyphes/{fontstack}/{range}.pbf';
+
+/// Fournit à MapLibre les adresses des tuiles et des glyphes embarqués.
 ///
 /// MapLibre Native 13.5 (paquet `maplibre` 0.3.7) ne lit pas
 /// `pmtiles://asset://` : on copie l'asset dans le stockage de l'app, puis la
 /// carte lit `pmtiles://file://` (DEC-110). La copie est refaite seulement si
 /// sa taille diffère de l'asset (copie interrompue ou tuiles mises à jour).
 final class TuilesRepository {
-  TuilesRepository({required this.chargerAsset, required this.dossierApp});
+  TuilesRepository({
+    required this.chargerAsset,
+    required this.dossierApp,
+    this.web = false,
+    this.adressePage = _adressePage,
+  });
 
   final Future<ByteData> Function(String chemin) chargerAsset;
   final Future<Directory> Function() dossierApp;
 
-  Future<Result<String>> cheminTuiles() async {
+  /// Vrai dans un navigateur, où il n'y a ni fichier local ni `asset://`.
+  final bool web;
+
+  /// Adresse de la page qui sert l'app (web seulement).
+  final Uri Function() adressePage;
+
+  Future<Result<SourcesCarte>> sourcesCarte() async {
     try {
       final asset = await chargerAsset(assetTuiles);
       final dossier = await dossierApp();
@@ -40,13 +60,15 @@ final class TuilesRepository {
           flush: true,
         );
       }
-      return Ok(copie.path);
+      return Ok((tuiles: 'pmtiles://file://${copie.path}', glyphes: ''));
     } catch (e, pile) {
       _log.erreur('tuiles de la carte indisponibles', e, pile);
       return Err(InconnueFailure('Tuiles de la carte indisponibles : $e'));
     }
   }
 }
+
+Uri _adressePage() => Uri.base;
 
 @riverpod
 TuilesRepository tuilesRepository(Ref ref) => TuilesRepository(
