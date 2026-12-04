@@ -12,10 +12,16 @@ void main() {
   setUp(() => container = ProviderContainer());
   tearDown(() => container.dispose());
 
-  test('epoqueSelectionnee démarre à null et se met à jour', () {
-    expect(container.read(epoqueSelectionneeProvider), isNull);
-    container.read(epoqueSelectionneeProvider.notifier).definir('epoque-1');
-    expect(container.read(epoqueSelectionneeProvider), 'epoque-1');
+  test('plageEpoques démarre à null (toute la frise) et se met à jour', () {
+    expect(container.read(plageEpoquesSelectionProvider), isNull);
+    container.read(plageEpoquesSelectionProvider.notifier).definir((
+      depuis: 'epoque-1',
+      jusqua: 'epoque-3',
+    ));
+    expect(container.read(plageEpoquesSelectionProvider), (
+      depuis: 'epoque-1',
+      jusqua: 'epoque-3',
+    ));
   });
 
   test('parcoursActif démarre à null et se met à jour', () {

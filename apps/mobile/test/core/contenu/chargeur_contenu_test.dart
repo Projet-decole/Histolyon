@@ -13,6 +13,10 @@ const _json = '''
     {"id": "e1", "slug": "a_epoque", "libelle": "Première",
      "borne_debut": 0, "borne_fin": 1000, "ordre": 1}
   ],
+  "periodes": [
+    {"id": "per1", "slug": "periode_a", "libelle": "Période A", "ordre": 1,
+     "epoques": ["a_epoque"]}
+  ],
   "categories": [
     {"id": "c1", "slug": "anecdote", "libelle": "Anecdote", "ordre": 1}
   ],
@@ -53,6 +57,8 @@ void main() {
 
     expect(contenu.epoques.single.slug, 'a_epoque');
     expect(contenu.epoques.single.borneFin, 1000);
+    expect(contenu.periodes.single.libelle, 'Période A');
+    expect(contenu.periodes.single.epoques, ['a_epoque']);
     expect(contenu.categories.single.libelle, 'Anecdote');
     expect(contenu.sources.single.credit, 'Crédit');
     final pin = contenu.pins.first;
