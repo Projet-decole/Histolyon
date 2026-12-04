@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/icones/icone.dart';
+
 /// Coquille de l'app : barre de navigation entre les trois surfaces
 /// principales (Carte, Parcours, Profil). L'ordre des destinations suit
 /// l'ordre des branches dans `router.dart`.
@@ -18,13 +20,16 @@ class Coquille extends StatelessWidget {
         onDestinationSelected: (index) =>
             shell.goBranch(index, initialLocation: index == shell.currentIndex),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.map_outlined), label: 'Carte'),
           NavigationDestination(
-            icon: Icon(Icons.route_outlined),
+            icon: IconeApp(Icone.uiSectionCarte),
+            label: 'Carte',
+          ),
+          NavigationDestination(
+            icon: IconeApp(Icone.uiSectionParcours),
             label: 'Parcours',
           ),
           NavigationDestination(
-            icon: Icon(Icons.person_outline),
+            icon: IconeApp(Icone.uiSectionProfil),
             label: 'Profil',
           ),
         ],
