@@ -9,7 +9,7 @@ derniere_verif: 2026-10-24
 
 # Registre des questions ouvertes
 
-Une question figure ici seulement si elle bloque encore une unité. Le détail (pourquoi, unité concernée, source) est dans le fichier `decisions/QO-<groupe>.md`. 50 questions.
+Une question figure ici seulement si elle bloque encore une unité. Le détail (pourquoi, unité concernée, source) est dans le fichier `decisions/QO-<groupe>.md`. 49 questions.
 
 | id | question | fichier |
 |---|---|---|
@@ -52,7 +52,6 @@ Une question figure ici seulement si elle bloque encore une unité. Le détail (
 | QO-804 | Qui calibre les ancres d’apparence de la carte, et quand ? | groupe DESIGN |
 | QO-805 | Quelle forme prend l’animation de fin de parcours ? | groupe DESIGN |
 | QO-806 | Décélération ou ressort pour l’aperçu d’un pin et le calage du slider ? | groupe DESIGN |
-| QO-807 | Faut-il reconstruire le premier plan de l’icône Android ? | groupe DESIGN |
 | QO-808 | Quelle est la borne de fin du XXIe siècle ? | groupe DESIGN |
 | QO-809 | Que montre la section Profil au MVP ? | groupe DESIGN |
 | QO-810 | Quelle frame Figma sert de référence au parcours en cours ? | groupe DESIGN |
