@@ -8,74 +8,62 @@ part of 'session_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// État de session (AD-20) : liste **fermée** de six providers. N'en ajouter
-/// aucun ici sans amender AD-20 — un comportement transverse supplémentaire
-/// vit dans un service de `core/`, pas dans un septième provider de session.
-/// Époque actuellement sélectionnée sur le slider (identifiant, ou `null`
-/// avant toute sélection).
+/// Plage sélectionnée sur le slider, ou `null` : toute la frise, comme au
+/// lancement (CAP-D1.2 R10).
 
-@ProviderFor(EpoqueSelectionnee)
-final epoqueSelectionneeProvider = EpoqueSelectionneeProvider._();
+@ProviderFor(PlageEpoquesSelection)
+final plageEpoquesSelectionProvider = PlageEpoquesSelectionProvider._();
 
-/// État de session (AD-20) : liste **fermée** de six providers. N'en ajouter
-/// aucun ici sans amender AD-20 — un comportement transverse supplémentaire
-/// vit dans un service de `core/`, pas dans un septième provider de session.
-/// Époque actuellement sélectionnée sur le slider (identifiant, ou `null`
-/// avant toute sélection).
-final class EpoqueSelectionneeProvider
-    extends $NotifierProvider<EpoqueSelectionnee, String?> {
-  /// État de session (AD-20) : liste **fermée** de six providers. N'en ajouter
-  /// aucun ici sans amender AD-20 — un comportement transverse supplémentaire
-  /// vit dans un service de `core/`, pas dans un septième provider de session.
-  /// Époque actuellement sélectionnée sur le slider (identifiant, ou `null`
-  /// avant toute sélection).
-  EpoqueSelectionneeProvider._()
+/// Plage sélectionnée sur le slider, ou `null` : toute la frise, comme au
+/// lancement (CAP-D1.2 R10).
+final class PlageEpoquesSelectionProvider
+    extends $NotifierProvider<PlageEpoquesSelection, PlageEpoques?> {
+  /// Plage sélectionnée sur le slider, ou `null` : toute la frise, comme au
+  /// lancement (CAP-D1.2 R10).
+  PlageEpoquesSelectionProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'epoqueSelectionneeProvider',
+        name: r'plageEpoquesSelectionProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$epoqueSelectionneeHash();
+  String debugGetCreateSourceHash() => _$plageEpoquesSelectionHash();
 
   @$internal
   @override
-  EpoqueSelectionnee create() => EpoqueSelectionnee();
+  PlageEpoquesSelection create() => PlageEpoquesSelection();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(String? value) {
+  Override overrideWithValue(PlageEpoques? value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<String?>(value),
+      providerOverride: $SyncValueProvider<PlageEpoques?>(value),
     );
   }
 }
 
-String _$epoqueSelectionneeHash() =>
-    r'9a8820fe9a331938d291c5b04fff1c9a71ae1342';
+String _$plageEpoquesSelectionHash() =>
+    r'8221ae2f62f73bff735b76414343dcad442a7447';
 
-/// État de session (AD-20) : liste **fermée** de six providers. N'en ajouter
-/// aucun ici sans amender AD-20 — un comportement transverse supplémentaire
-/// vit dans un service de `core/`, pas dans un septième provider de session.
-/// Époque actuellement sélectionnée sur le slider (identifiant, ou `null`
-/// avant toute sélection).
+/// Plage sélectionnée sur le slider, ou `null` : toute la frise, comme au
+/// lancement (CAP-D1.2 R10).
 
-abstract class _$EpoqueSelectionnee extends $Notifier<String?> {
-  String? build();
+abstract class _$PlageEpoquesSelection extends $Notifier<PlageEpoques?> {
+  PlageEpoques? build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<String?, String?>;
+    final ref = this.ref as $Ref<PlageEpoques?, PlageEpoques?>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<String?, String?>,
-              String?,
+              AnyNotifier<PlageEpoques?, PlageEpoques?>,
+              PlageEpoques?,
               Object?,
               Object?
             >;

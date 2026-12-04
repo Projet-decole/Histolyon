@@ -4,7 +4,8 @@ Contenu éditorial en YAML, relu en PR comme du code. `dart run tools/validate_c
 
 | Dossier | Contenu | Clés principales |
 | --- | --- | --- |
-| `epoques/` | Catalogue des époques du slider (I7) | `id`, `slug`, `libelle`, `borne_debut`, `borne_fin`, `ordre` |
+| `epoques/` | Catalogue des époques du slider (I7) | `id`, `slug`, `libelle`, `borne_debut`, `borne_fin`, `ordre`, `periode` (slug) |
+| `periodes/` | Regroupement des époques (DEC-112) ; l'ordre des périodes suit celui des époques | `id`, `slug`, `libelle`, `ordre` |
 | `categories/` | Catalogue des catégories (I7), slugs = `nom_palier_13` de `conception/13-icones/02-icones-categories.yaml` | `id`, `slug`, `libelle`, `ordre` |
 | `sources/` | Sources documentaires (I4) | `id`, `slug`, `type`, `reference`, `credit`, `lien`, `description` |
 | `pins/` | Pins éditoriaux | `id`, `slug`, `titre`, `categorie`, `epoques`, `sources`, `localisation: {lat, lon}`, `contenu_narratif`, `post_narratif` |
