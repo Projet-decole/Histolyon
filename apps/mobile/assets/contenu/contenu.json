@@ -232,6 +232,22 @@
   ],
   "sources": [
     {
+      "id": "7e1b3d5f-8a2c-4d6e-a9b1-5c3e7f9a1b26",
+      "slug": "gravure-incendie-des-celestins",
+      "type": "archive",
+      "reference": "« Incendie du théâtre des Célestins, dans la nuit du 25 au 26 mai 1881. Les ruines de la salle », gravure, presse illustrée française, 1881",
+      "credit": "Presse illustrée française, 1881 (titre du journal à préciser)",
+      "description": "Vue des ruines de la salle après l'incendie de mai 1881. Établit un incendie en 1881, distinct ou non de celui de 1871 (à vérifier)."
+    },
+    {
+      "id": "4c7a9e1b-3d5f-4a8c-9b2e-6f1d3a5c7e90",
+      "slug": "le-progres-1871-incendie-des-celestins",
+      "type": "article",
+      "reference": "« Le Progrès, journal de Lyon, politique quotidien », lundi 3 avril 1871, n° 9 997, douzième année : article sur l'incendie du théâtre des Célestins",
+      "credit": "Le Progrès (Lyon), 1871, domaine public",
+      "description": "Récit de l'incendie au lendemain des faits : heure du départ du feu, destruction de la salle, déménagement des voisins, vols, blessés, assurance de la ville. Source des citations du pin."
+    },
+    {
       "id": "36b51f59-ca53-4c49-85dc-8fb8869b2f41",
       "slug": "musee-gadagne-canuts",
       "type": "autre",
@@ -283,6 +299,33 @@
           {
             "type": "le_saviez_vous",
             "texte": "Le saviez-vous. Lyon compte plusieurs centaines de traboules, surtout concentrées dans le Vieux Lyon et sur la colline de la Croix-Rousse. Beaucoup sont encore aujourd'hui des passages privés, ouverts au public à certaines heures ou lors d'occasions particulières."
+          }
+        ]
+      }
+    },
+    {
+      "id": "2e8f1a4b-9c6d-4b3e-b5a2-7f0c1d9e8a63",
+      "slug": "theatre-des-celestins",
+      "titre": "Le théâtre des Célestins",
+      "categorie": "evenement",
+      "epoques": [
+        "xixe_siecle"
+      ],
+      "sources": [
+        "le-progres-1871-incendie-des-celestins",
+        "gravure-incendie-des-celestins"
+      ],
+      "localisation": {
+        "lat": 45.76,
+        "lon": 4.8318
+      },
+      "contenu_narratif": {
+        "teaser": "Une nuit, le théâtre brûle jusqu’aux murs. Le lendemain, Le Progrès écrit : « le théâtre des Célestins n’existe plus ».",
+        "narration": "La façade claire du théâtre ferme la place des Célestins. Elle a l’air\nlà depuis toujours. Pourtant, une nuit de 1871, il n’en restait\npresque rien.\n\nLe spectacle du samedi soir vient de finir, la salle s’est vidée. Peu\naprès, vers minuit, le feu se déclare. Au matin, Le Progrès, le\nquotidien de Lyon, raconte la scène : un incendie a « entièrement\ndétruit ce théâtre », dont il ne reste que les quatre murs et des\ndébris fumants. Le journaliste frémit à l’idée de ce qui serait\narrivé si la salle avait été pleine.\n\nAutour, c’est la panique. Les habitants des maisons voisines\ndéménagent en hâte, et leurs meubles s’entassent dans la rue. Des\nvoleurs tentent d’en profiter : on en arrête cinq ou six sur le fait.\nIl n’y a pas de mort, mais au moins huit blessés. Rien, ou presque, de\nla salle n’a pu être sauvé, et les artistes sont durement éprouvés. La ville,\npropriétaire du théâtre, est couverte par son assurance.\n\nLe théâtre renaît, et l’architecte Gaspard André, celui de la\nfontaine des Jacobins, participe à sa reconstruction. Le feu revient\npourtant : une gravure de la presse illustrée montre encore les\nruines de la salle après un incendie, dans la nuit du 25 au 26 mai\n1881.\n\nCe soir encore, la salle se videra vers minuit, comme ce samedi-là.\nLa façade, elle, sera toujours là.\n",
+        "post_narratif": [
+          {
+            "type": "le_saviez_vous",
+            "texte": "Le saviez-vous. L’article du Progrès s’ouvre sur une adresse aux muses : « Muses du vaudeville et de la comédie, pleurez le deuil, le théâtre des Célestins n’existe plus. »"
           }
         ]
       }
