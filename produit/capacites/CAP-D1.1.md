@@ -36,7 +36,7 @@ R2. Le centrage initial est toujours Bellecour (DEC-21).
 R3. « À Lyon » signifie l’emprise du fichier de tuiles embarqué (DEC-06) ; la navigation ne sort pas de cette emprise (pas de carte du monde).
 R4. Aucune permission, aucune demande, aucun message au lancement.
 R5. La position de la personne n’est jamais lue ni stockée : l’app n’a aucune fonction de localisation (DEC-06, INV-06).
-R6. Les tuiles viennent de l’instantané embarqué (DEC-04) : la carte s’affiche sans réseau.
+R6. Les tuiles viennent de l’instantané embarqué (DEC-04) : la carte s’affiche sans réseau ; sur le web, elles sont servies avec la page (DEC-119).
 R7. L’attribution OpenStreetMap/Protomaps est toujours visible sur la carte (règle du projet, AGENTS.md).
 R8. La carte accueille les pins de l’époque sélectionnée (CAP-D1.2) et leur aperçu (ECR-CARTE-APERCU-PIN).
 R9. Le geste de déplacement et de zoom reste fluide (valeurs : TOK-TMP-THROTTLE-PAN-ZOOM-CARTE).
