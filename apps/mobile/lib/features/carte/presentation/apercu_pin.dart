@@ -5,7 +5,7 @@ import '../../../core/icones/icone.dart';
 import '../domain/pins_visibles.dart';
 
 /// Contenu de l'aperçu rapide d'un pin (COMP-APERCU-RAPIDE-PIN, CAP-D2.4) :
-/// poignée, catégorie, époque, titre, teaser et « Voir le récit » (R3,
+/// poignée, titre, catégorie, époque, teaser et « Voir le récit » (R3,
 /// DEC-34) ; sans vignette au MVP (DEC-115). Tout tient sans défilement : le
 /// teaser s'arrête en ellipse (R4). Le panneau qui le porte, le fait monter
 /// et le laisse tirer est `PanneauApercu`.
@@ -63,17 +63,19 @@ class ApercuPin extends StatelessWidget {
             opacity: _fondu,
             child: _Poignee(onTap: onPoignee),
           ),
-          Opacity(
-            opacity: _enTete,
-            child: ChipsPin(key: cleChips, pin: pin),
-          ),
-          const SizedBox(height: TOK_SPACE_LG),
+          // Titre puis chips, dans l'ordre de la fiche : au dépliement, chacun
+          // glisse droit vers sa place, sans croiser l'autre.
           Opacity(
             opacity: _enTete,
             child: Text(key: cleTitre, pin.titre, style: TOK_TYPO_DISPLAY_MD),
           ),
+          const SizedBox(height: TOK_SPACE_MD),
+          Opacity(
+            opacity: _enTete,
+            child: ChipsPin(key: cleChips, pin: pin),
+          ),
+          const SizedBox(height: TOK_SPACE_MD),
           if (pin.teaser.isNotEmpty) ...[
-            const SizedBox(height: TOK_SPACE_SM),
             Opacity(
               opacity: _fondu,
               child: Text(
