@@ -22,21 +22,24 @@ class BoutonRetour extends StatelessWidget {
 }
 
 /// Une icône d'interface dans une pastille ronde parchemin foncé (retour,
-/// fermeture), à l'intérieur d'une cible tactile de 48 dp.
+/// fermeture, agrandissement), à l'intérieur d'une cible tactile de 48 dp.
+/// Sur une surface déjà parchemin foncé, la pastille prend un [fond] clair.
 class PastilleIcone extends StatelessWidget {
-  const PastilleIcone(this.icone, {super.key});
+  const PastilleIcone(
+    this.icone, {
+    super.key,
+    this.fond = TOK_COLOR_FOND_SECONDAIRE,
+  });
 
   final Icone icone;
+  final Color fond;
 
   @override
   Widget build(BuildContext context) => Container(
     width: TOK_SPACE_XXL + TOK_SPACE_SM,
     height: TOK_SPACE_XXL + TOK_SPACE_SM,
     alignment: Alignment.center,
-    decoration: const BoxDecoration(
-      color: TOK_COLOR_FOND_SECONDAIRE,
-      shape: BoxShape.circle,
-    ),
+    decoration: BoxDecoration(color: fond, shape: BoxShape.circle),
     child: IconeApp(icone, couleur: TOK_COLOR_TEXTE_PRINCIPAL),
   );
 }

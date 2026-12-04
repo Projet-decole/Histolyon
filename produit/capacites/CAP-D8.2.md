@@ -11,8 +11,8 @@ liens:
   entites: [ENT-MODELE-3D, ENT-PIN, ENT-EPOQUE, ENT-SOURCE]
   invariants: [INV-04]
   composants: [COMP-VIEWER-3D]
-  decisions: [DEC-04, DEC-13, DEC-14, DEC-50, DEC-51]
-  questions: [QO-401, QO-402, QO-403, QO-405]
+  decisions: [DEC-04, DEC-13, DEC-14, DEC-50, DEC-51, DEC-117]
+  questions: [QO-401, QO-403]
 anciens_ids: [D8.2]
 sources:
   - conception/03-fonctionnalites/08-3d-ar.yaml:160
@@ -37,7 +37,7 @@ Mme Martin projette la reconstitution en classe, lisible depuis le fond de la sa
 ## Règles
 R1. La visionneuse occupe tout l’écran et masque le chrome non essentiel (DEC-51).
 R2. Un geste de glissement fait tourner le modèle, un pincement l’approche ou l’éloigne ; les mouvements sont progressifs, sans à-coup brusque.
-R3. Titre du modèle, époque recréée et accès aux sources restent accessibles sans masquer la scène (INV-04, QO-402).
+R3. Titre du modèle, époque recréée et accès aux sources restent accessibles sans masquer la scène (INV-04) : titre en bas, crédit et source en une ligne discrète (DEC-117).
 R4. Un retour est toujours présent ; il ramène à la consultation approfondie du pin et libère les ressources de rendu.
 R5. Les surfaces persistantes (parcours en cours, bandeau hors ligne) sont en retrait pendant la consultation ; la progression du parcours n’a pas bougé au retour.
 R6. La visionneuse n’est jamais ouverte automatiquement (CAP-D8.1/R5).
@@ -51,7 +51,7 @@ R11. Le contenu 3D est un enrichissement : l’app est complète sans lui (DEC-1
 - **chargement** / **nominal** / **erreur** : voir ECR-PIN-CONSULTATION-3D.
 - **Hors ligne** : le contenu est local (DEC-04) ; ce cas n’existe que si le fichier est distant (QO-401).
 - **Appareil trop lent** : comportement à définir (QO-403).
-- **Attribution du modèle** : QO-405.
+- **Attribution du modèle** : affichée, exigée par la licence CC BY du modèle de la fontaine (DEC-117).
 
 ## Critères de fin
 CF1. Un modèle se consulte en plein écran, chrome masqué.
@@ -67,4 +67,4 @@ CF6. Une erreur de chargement n’empêche ni le retour ni la lecture du pin.
 - Mode présentation générique (DEC-51).
 
 ## Questions ouvertes
-QO-401, QO-402, QO-403, QO-405.
+QO-401, QO-403.

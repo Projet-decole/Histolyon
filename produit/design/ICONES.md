@@ -108,6 +108,9 @@ Lucide `route`. Navigation (SRF-S2) ; brun doux quand inactive (DEC-113).
 ## ICN-UI-SECTION-PROFIL — Section Profil
 Lucide `circle-user-round`. Navigation (SRF-S3) ; voir QO-809.
 
+## ICN-UI-AGRANDIR — Agrandir
+Lucide `maximize-2`. Bouton en bas à droite de la vignette 3D de la consultation d’un pin : ouvre la visionneuse plein écran (DEC-117). Couleur `TOK-COLOR-TEXTE-PRINCIPAL`, dans la pastille parchemin foncé.
+
 ## ICN-UI-LIEN-EXTERNE — Lien externe
 Lucide `external-link`, couleur `TOK-COLOR-FONCTIONNEL-INFO`. Petit signe à côté d’un lien texte qui ouvre une page hors de l’app.
 

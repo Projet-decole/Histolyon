@@ -8,7 +8,7 @@ jalon: JAL-GEL
 liens:
   composants: [COMP-BUTTON-BACK]
   ecrans: [ECR-PIN-CONSULTATION-3D]
-  decisions: [DEC-13, DEC-61]
+  decisions: [DEC-13, DEC-61, DEC-117]
 anciens_ids: [comp-viewer-3d]
 sources:
   - conception/10-composants/03-fonctionnels.yaml:386
@@ -20,7 +20,7 @@ derniere_verif: 2026-10-24
 Visualisation du modèle 3D rattaché à un pin. Le MVP en propose une, celle de la fontaine de la place des Jacobins (DEC-13).
 
 ## Variantes et états
-États : chargement, chargé, manipulation, erreur, plein écran. Modèle absent : message gracieux.
+Variantes : carré dans la consultation du pin (le modèle tourne seul, glissé horizontal pour le tourner), qui s’agrandit sur place en plein écran sans rechargement (DEC-117). États : chargement, chargé, manipulation, erreur. Modèle absent : message gracieux.
 
 ## Composition
 - `retour` (1) : COMP-BUTTON-BACK, en variante sombre.

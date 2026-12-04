@@ -119,4 +119,84 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('vivait de la soie')), findsOneWidget);
     await tester.pumpAndSettle();
   });
+
+  group('#211 : plan de frappe', () {
+    const texte = ['Une cour, un escalier. Puis la soie.', 'Fin du récit.'];
+    final plan = planDeFrappe(texte);
+
+    test('chaque lettre a son instant, dans l’ordre', () {
+      expect(plan.length, texte.join().length);
+      for (var i = 1; i < plan.length; i++) {
+        expect(plan[i], greaterThanOrEqualTo(plan[i - 1]));
+      }
+    });
+
+    test(
+      'les lettres arrivent par groupes, pas une à une à intervalle fixe',
+      () {
+        final ecarts = {
+          for (var i = 1; i < plan.length; i++) plan[i] - plan[i - 1],
+        };
+        expect(ecarts, contains(Duration.zero));
+        expect(ecarts.length, greaterThan(3));
+      },
+    );
+
+    test('une pause suit le point, plus longue que la virgule', () {
+      final t = texte.join();
+      Duration apres(String signe) {
+        final i = t.indexOf(signe);
+        return plan[i + 1] - plan[i];
+      }
+
+      expect(apres('.'), greaterThan(apres(',')));
+      expect(apres(','), greaterThan(const Duration(milliseconds: 40)));
+    });
+
+    test('le même texte s’écrit toujours au même rythme', () {
+      expect(planDeFrappe(texte), plan);
+    });
+
+    test('un long récit reste sous le plafond', () {
+      final long = List.filled(
+        12,
+        'Une phrase assez longue, avec une virgule. ' * 4,
+      );
+      expect(planDeFrappe(long).last, lessThanOrEqualTo(dureeMaxRecit));
+    });
+  });
+
+  testWidgets('pas de curseur : seules les lettres apparaissent', (
+    tester,
+  ) async {
+    await _monter(tester);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('curseur-recit')), findsNothing);
+    await tester.pumpAndSettle();
+  });
+
+  group('frappe rapide au rythme cassé', () {
+    // Un long passage sans ponctuation : seules les frappes comptent.
+    final mots = List.filled(80, 'soie').join(' ');
+    final plan = planDeFrappe([mots]);
+    final ecarts = [
+      for (var i = 1; i < plan.length; i++)
+        if (plan[i] != plan[i - 1]) plan[i] - plan[i - 1],
+    ];
+
+    test('quatre cents lettres s’écrivent en moins de 1,8 s', () {
+      expect(plan.last, lessThan(const Duration(milliseconds: 1800)));
+    });
+
+    test('des rafales très rapides et des à-coups bien visibles', () {
+      expect(
+        ecarts.where((e) => e <= const Duration(milliseconds: 10)),
+        isNotEmpty,
+      );
+      expect(
+        ecarts.where((e) => e >= const Duration(milliseconds: 40)).length,
+        greaterThan(ecarts.length ~/ 12),
+      );
+    });
+  });
 }

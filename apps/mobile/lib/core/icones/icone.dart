@@ -33,6 +33,7 @@ enum Icone {
   uiSectionCarte('ui-section-carte'),
   uiSectionParcours('ui-section-parcours'),
   uiSectionProfil('ui-section-profil'),
+  uiAgrandir('ui-agrandir'),
   uiLienExterne('ui-lien-externe'),
   uiDuree('ui-duree'),
   uiDistance('ui-distance'),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/icones/icone.dart';
+import '../../../core/modele_3d/modele_3d_extensible.dart';
 import '../../../core/navigation/bouton_retour.dart';
 import '../../../core/router/route_names.dart';
 import '../domain/fiche_pin.dart';
@@ -13,8 +14,7 @@ import 'recit_qui_s_ecrit.dart';
 /// ouverte au-dessus des onglets : en-tête, récit, encarts, puis « Sources »,
 /// en un seul défilement (DEC-32).
 ///
-/// Pas encore ici : l'accès « Voir en 3D » (le contenu embarqué ne porte pas
-/// de modèle 3D, ticket du pin 3D) et « Étape suivante » (parcours pas à pas).
+/// Pas encore ici : « Étape suivante » (parcours pas à pas).
 class PinEcran extends ConsumerStatefulWidget {
   const PinEcran({super.key, required this.slug});
 
@@ -145,21 +145,30 @@ class _FicheState extends State<_Fiche> {
           style: TOK_TYPO_BODY_LG,
           onTermine: () => setState(() => _recitEcrit = true),
         ),
-        // Encarts et sources viennent une fois le récit écrit.
-        AnimatedOpacity(
-          opacity: _recitEcrit ? 1 : 0,
-          duration: const Duration(milliseconds: 250), // TOK-DUR-STANDARD
-          curve: const Cubic(0, 0, 0.2, 1), // TOK-CRV-EASE-OUT
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final fait in fiche.leSaviezVous) ...[
-                _SaviezVous(fait),
-                const SizedBox(height: TOK_SPACE_LG),
+        // Encarts, « Voir en 3D » et sources viennent une fois le récit
+        // écrit ; invisibles, ils ne réagissent pas au toucher.
+        IgnorePointer(
+          ignoring: !_recitEcrit,
+          child: AnimatedOpacity(
+            opacity: _recitEcrit ? 1 : 0,
+            duration: const Duration(milliseconds: 250), // TOK-DUR-STANDARD
+            curve: const Cubic(0, 0, 0.2, 1), // TOK-CRV-EASE-OUT
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final fait in fiche.leSaviezVous) ...[
+                  _SaviezVous(fait),
+                  const SizedBox(height: TOK_SPACE_LG),
+                ],
+                // CAP-D8.1 : seulement si le pin a un modèle avec sa source.
+                if (fiche.modele3d case final m?) ...[
+                  _Vignette3d(m),
+                  const SizedBox(height: TOK_SPACE_XL),
+                ],
+                const SizedBox(height: TOK_SPACE_MD),
+                _Sources(pin.sources),
               ],
-              const SizedBox(height: TOK_SPACE_MD),
-              _Sources(pin.sources),
-            ],
+            ),
           ),
         ),
       ],
@@ -243,6 +252,26 @@ class _SaviezVous extends StatelessWidget {
           Text(fait, style: TOK_TYPO_BODY_MD),
         ],
       ),
+    );
+  }
+}
+
+/// Point d'accès à la 3D (CAP-D8.1, DEC-117) : le modèle dans un carré,
+/// qui s'agrandit en plein écran sans quitter la fiche.
+class _Vignette3d extends StatelessWidget {
+  const _Vignette3d(this.modele);
+
+  final Modele3dContenu modele;
+
+  @override
+  Widget build(BuildContext context) {
+    final lien = modele.lienSource;
+    return Modele3dExtensible(
+      modele: Uri.parse(modele.chemin),
+      titre: modele.titre,
+      attribution: modele.attribution,
+      sourceRef: lien == null ? null : Uri.tryParse(lien),
+      echelle: modele.echelle,
     );
   }
 }

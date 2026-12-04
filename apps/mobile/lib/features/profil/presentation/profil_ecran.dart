@@ -21,6 +21,21 @@ class ProfilEcran extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Profil'),
         backgroundColor: TOK_COLOR_FOND_PRINCIPAL,
+        actions: [
+          // Licences de tout ce que l'app embarque (#209) : polices,
+          // icônes, glyphes, données OpenStreetMap, modèle 3D, bibliothèques.
+          IconButton(
+            tooltip: 'Licences',
+            icon: const IconeApp(Icone.uiInfo),
+            onPressed: () => showLicensePage(
+              context: context,
+              applicationName: 'HistoLyon',
+              applicationLegalese:
+                  'Projet de fin d’études, Epitech Lyon. '
+                  'Fond de carte © OpenStreetMap contributors.',
+            ),
+          ),
+        ],
       ),
       body: switch (favoris) {
         // `AsyncValue(value: …)` garde la dernière liste connue pendant une

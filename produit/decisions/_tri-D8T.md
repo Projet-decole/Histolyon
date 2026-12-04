@@ -52,7 +52,7 @@ Enjeu d’accessibilité (:130) repris dans R7, R8 et CF6 ; performance (:137) d
 ## Autres blocs non repris
 - `ce_qu_on_ne_fait_pas` de D8.2 sur la visite guidée scénarisée : placé en « Hors MVP ».
 - Questions ouvertes de D8.1 (nombre de pins : engagement d’un pin, couvert par DEC-13 ; accès 3D puis AR : tranché par DEC-50).
-- Questions ouvertes de D8.2 sur moteur, interactif ou pré-rendu, fidélité visuelle, audio : choix technique (voir `docs/DECISIONS.md`) ou hors MVP ; fallback appareil : QO-403 ; attribution : QO-405.
+- Questions ouvertes de D8.2 sur moteur, interactif ou pré-rendu, fidélité visuelle, audio : choix technique (voir `docs/DECISIONS.md`) ou hors MVP ; fallback appareil : QO-403 ; attribution : DEC-117.
 - D8.3 et D8.4 : fiches courtes `s2`, règles non reprises (hors MVP).
 
 ## Écrans

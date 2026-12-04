@@ -10,8 +10,8 @@ liens:
   flux: [FLX-B4, FLX-B2]
   composants: [COMP-VIEWER-3D, COMP-BUTTON-BACK]
   entites: [ENT-MODELE-3D, ENT-PIN]
-  decisions: [DEC-04, DEC-14, DEC-50, DEC-51]
-  questions: [QO-401, QO-402, QO-403, QO-405]
+  decisions: [DEC-04, DEC-14, DEC-50, DEC-51, DEC-117]
+  questions: [QO-401, QO-403]
 anciens_ids: [E-PIN-CONSULTATION-3D]
 sources:
   - conception/07-ecrans/pin/03-consultation-3d.yaml:16
@@ -27,8 +27,9 @@ Explorer la reconstitution 3D rattachée à un pin : tourner, approcher, éloign
 
 ## Composition
 - **Scène 3D** (COMP-VIEWER-3D) : plein écran, rendu manipulable au toucher.
-- **Contextualisation discrète** : titre du modèle (issu du contenu), époque recréée, action « Sources de la reconstitution » (forme : QO-402). Attribution : QO-405.
-- **Retour** (COMP-BUTTON-BACK) : ramène à la consultation approfondie du pin (FLX-B2).
+- **Contextualisation discrète** (DEC-117) : en bas, le titre du modèle (issu du contenu), puis une seule ligne discrète comme l’attribution de la carte : le crédit du modèle, qui ouvre au toucher la page de la source et de sa licence (« Sources de la reconstitution »). Époque recréée : quand le modèle en portera une dans le contenu.
+- **Consigne de geste** : à l’ouverture, s’efface au premier toucher ou après quelques secondes.
+- **Retour** (COMP-BUTTON-BACK, la pastille de l’app, en haut à gauche) : ramène à la consultation approfondie du pin (FLX-B2).
 
 ## États
 - **chargement** — quand : ouverture ; on voit : indicateur discret « Chargement de la reconstitution… », retour possible (QO-401).
@@ -39,7 +40,7 @@ Explorer la reconstitution 3D rattachée à un pin : tourner, approcher, éloign
 
 ## Interactions
 - Glissement → rotation ; pincement → approche ou éloignement.
-- Tap sur « Sources de la reconstitution » → affiche les sources (QO-402).
+- Tap sur la ligne de crédit (« Sources de la reconstitution ») → ouvre la page de la source et de sa licence.
 - Retour → libère les ressources 3D et revient au pin (FLX-B4, FLX-B2).
 - Pas de geste automatique : l’écran ne s’ouvre que depuis « Voir en 3D » (CAP-D8.1).
 

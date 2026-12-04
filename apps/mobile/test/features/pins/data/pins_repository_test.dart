@@ -116,4 +116,52 @@ void main() {
     expect(res, isA<Err<List<Pin>>>());
     expect((res as Err<List<Pin>>).failure, isA<InconnueFailure>());
   });
+
+  test(
+    "#146 : le modèle 3D d'un pin garde ses sources connues et leur lien",
+    () async {
+      final contenu = ContenuEmbarque(
+        epoques: _contenu().epoques,
+        categories: _contenu().categories,
+        sources: const [
+          SourceContenu(
+            id: 's2',
+            slug: 'sketchfab',
+            type: 'page_web',
+            reference: 'Modèle',
+            credit: 'Auteur, CC BY 4.0',
+            lien: 'https://sketchfab.com/modele',
+          ),
+        ],
+        pins: [
+          PinContenu(
+            id: 'fontaine',
+            slug: 'fontaine',
+            titre: 'La fontaine',
+            categorie: 'anecdote',
+            epoques: const ['a_epoque'],
+            sources: const [],
+            localisation: null,
+            teaser: 't',
+            narration: 'n',
+            postNarratif: const [],
+            modele3d: const Modele3dContenu(
+              slug: 'fontaine',
+              titre: 'La fontaine',
+              chemin: 'assets/modeles/fontaine.glb',
+              sources: ['sketchfab', 'source-inconnue'],
+              attribution: 'Auteur, CC BY 4.0',
+            ),
+          ),
+        ],
+      );
+
+      final res = await PinsRepository(
+        _ChargeurFactice(contenu),
+      ).pinParSlug('fontaine') as Ok<Pin>;
+
+      expect(res.value.modele3d?.sources, ['sketchfab']);
+      expect(res.value.modele3d?.lienSource, 'https://sketchfab.com/modele');
+    },
+  );
 }
