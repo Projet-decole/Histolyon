@@ -13,15 +13,11 @@ import 'package:mobile/features/pins/presentation/pins_ecran.dart';
 import '../pins_factices.dart';
 
 /// Monte la fiche au-dessus d'une carte factice, comme dans l'app (pushNamed).
-/// Dernière adresse ouverte par la route de la visionneuse.
-Uri? _visionneuseOuverte;
-
 Future<GoRouter> _monter(
   WidgetTester tester,
   RepositoryFactice repo, {
   bool lienDirect = false,
 }) async {
-  _visionneuseOuverte = null;
   final routeur = GoRouter(
     initialLocation: lienDirect ? '/pin/pin-a' : RouteNames.cartePath,
     routes: [
@@ -35,14 +31,6 @@ Future<GoRouter> _monter(
         name: RouteNames.pin,
         builder: (_, state) => PinEcran(slug: state.pathParameters['slug']!),
       ),
-      GoRoute(
-        path: RouteNames.modele3dPath,
-        name: RouteNames.modele3d,
-        builder: (_, state) {
-          _visionneuseOuverte = state.uri;
-          return const Scaffold(body: Text('visionneuse factice'));
-        },
-      ),
     ],
   );
   await tester.pumpWidget(
@@ -50,7 +38,7 @@ Future<GoRouter> _monter(
       overrides: [
         pinsRepositoryProvider.overrideWithValue(repo),
         constructeurScene3dProvider.overrideWithValue(
-          (_, _) => const SizedBox.expand(key: Key('scene-factice')),
+          (_, _) => const _SceneFactice(),
         ),
       ],
       child: MaterialApp.router(routerConfig: routeur),
@@ -211,78 +199,160 @@ void main() {
       lienSource: 'https://sketchfab.com/modele',
     );
 
-    testWidgets('le modèle tourne dans un carré, crédit en légende', (
-      tester,
-    ) async {
+    Future<void> monterFontaine(WidgetTester tester) async {
       enTelephone(tester);
+      _creationsScene = 0;
       await _monter(
         tester,
         RepositoryFactice(Ok(pinFactice(modele3d: fontaine))),
       );
+      await tester.ensureVisible(find.byKey(const Key('vignette-3d')));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> agrandir(WidgetTester tester) async {
+      await tester.tap(find.byTooltip('Voir en 3D'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('le modèle est dans un carré, crédit en légende', (
+      tester,
+    ) async {
+      await monterFontaine(tester);
 
       final vignette = find.byKey(const Key('vignette-3d'));
-      expect(vignette, findsOneWidget);
       final taille = tester.getSize(vignette);
       expect(taille.width, taille.height);
       expect(
+        find.descendant(of: vignette, matching: find.byType(_SceneFactice)),
+        findsOneWidget,
+      );
+      expect(find.text('HoangHiepVu, CC BY 4.0'), findsOneWidget);
+      expect(find.byType(OutlinedButton), findsNothing);
+      // Bouton d'agrandissement en bas à droite du carré.
+      final rect = tester.getRect(vignette);
+      final bouton = tester.getCenter(find.byTooltip('Voir en 3D'));
+      expect(bouton.dx, greaterThan(rect.center.dx));
+      expect(bouton.dy, greaterThan(rect.center.dy));
+    });
+
+    testWidgets('dans le carré, un glissé horizontal fait tourner le modèle', (
+      tester,
+    ) async {
+      await monterFontaine(tester);
+      final scene = tester.widget<Scene3d>(find.byType(Scene3d));
+
+      await tester.drag(
+        find.byKey(const Key('vignette-3d')),
+        const Offset(-120, 0),
+      );
+      await tester.pumpAndSettle();
+
+      expect(scene.controle.rotation, isNot(0));
+    });
+
+    testWidgets('dans le carré, un glissé vertical fait défiler la fiche', (
+      tester,
+    ) async {
+      await monterFontaine(tester);
+      final avant = tester.getTopLeft(find.byKey(const Key('vignette-3d')));
+      final scene = tester.widget<Scene3d>(find.byType(Scene3d));
+
+      await tester.drag(
+        find.byKey(const Key('vignette-3d')),
+        const Offset(0, 150),
+      );
+      await tester.pumpAndSettle();
+
+      // La fiche est tout en bas : elle remonte vers le récit.
+      expect(
+        tester.getTopLeft(find.byKey(const Key('vignette-3d'))).dy,
+        greaterThan(avant.dy),
+      );
+      expect(scene.controle.rotation, 0);
+    });
+
+    testWidgets('agrandi, le même modèle remplit l’écran, sans être rechargé', (
+      tester,
+    ) async {
+      await monterFontaine(tester);
+      expect(_creationsScene, 1);
+
+      await agrandir(tester);
+
+      expect(find.byType(_SceneFactice), findsOneWidget);
+      expect(
+        tester.getRect(find.byType(_SceneFactice)),
+        Offset.zero & tester.view.physicalSize / 3,
+      );
+      expect(_creationsScene, 1);
+      // Titre, crédit et source restent accessibles (CAP-D8.2 R3).
+      expect(
         find.descendant(
-          of: vignette,
-          matching: find.byKey(const Key('scene-factice')),
+          of: find.byKey(const Key('plein-ecran-3d')),
+          matching: find.text('La fontaine des Jacobins'),
         ),
         findsOneWidget,
       );
-      final scene = tester.widget<Scene3d>(find.byType(Scene3d));
-      expect(scene.manipulable, isFalse);
-      expect(find.text('HoangHiepVu, CC BY 4.0'), findsOneWidget);
-      // Plus de bouton Material « Voir en 3D » : le bouton d'agrandissement.
-      expect(find.byType(OutlinedButton), findsNothing);
-      expect(find.byTooltip('Voir en 3D'), findsOneWidget);
-    });
-
-    testWidgets('le bouton en bas à droite ouvre la visionneuse', (
-      tester,
-    ) async {
-      enTelephone(tester);
-      await _monter(
-        tester,
-        RepositoryFactice(Ok(pinFactice(modele3d: fontaine))),
-      );
-
-      final vignette = tester.getRect(find.byKey(const Key('vignette-3d')));
-      final bouton = tester.getCenter(find.byTooltip('Voir en 3D'));
-      expect(bouton.dx, greaterThan(vignette.center.dx));
-      expect(bouton.dy, greaterThan(vignette.center.dy));
-
-      await tester.ensureVisible(find.byTooltip('Voir en 3D'));
-      await tester.tap(find.byTooltip('Voir en 3D'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('visionneuse factice'), findsOneWidget);
-      expect(_visionneuseOuverte?.pathSegments.last, 'fontaine-des-jacobins');
       expect(
-        _visionneuseOuverte?.queryParameters['chemin'],
-        'assets/modeles/fontaine.glb',
-      );
-      expect(
-        _visionneuseOuverte?.queryParameters['source'],
-        'https://sketchfab.com/modele',
+        find.bySemanticsLabel(RegExp('Sources de la reconstitution')),
+        findsOneWidget,
       );
     });
 
-    testWidgets('toucher la vignette ouvre aussi la visionneuse', (
+    testWidgets('fermé, le modèle revient dans le carré, toujours le même', (
       tester,
     ) async {
-      enTelephone(tester);
-      await _monter(
-        tester,
-        RepositoryFactice(Ok(pinFactice(modele3d: fontaine))),
-      );
+      await monterFontaine(tester);
+      await agrandir(tester);
 
-      await tester.ensureVisible(find.byKey(const Key('vignette-3d')));
-      await tester.tap(find.byKey(const Key('vignette-3d')));
+      await tester.tap(find.byTooltip('Fermer la vue 3D'));
       await tester.pumpAndSettle();
 
-      expect(find.text('visionneuse factice'), findsOneWidget);
+      expect(find.byKey(const Key('plein-ecran-3d')), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('vignette-3d')),
+          matching: find.byType(_SceneFactice),
+        ),
+        findsOneWidget,
+      );
+      expect(_creationsScene, 1);
+    });
+
+    testWidgets('le retour du système ferme la vue 3D, pas la fiche', (
+      tester,
+    ) async {
+      await monterFontaine(tester);
+      await agrandir(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('plein-ecran-3d')), findsNothing);
+      expect(find.byKey(const Key('vignette-3d')), findsOneWidget);
     });
   });
+}
+
+/// Nombre de moteurs 3D factices créés : un seul tant que le modèle n'est
+/// pas rechargé.
+int _creationsScene = 0;
+
+class _SceneFactice extends StatefulWidget {
+  const _SceneFactice();
+
+  @override
+  State<_SceneFactice> createState() => _SceneFacticeState();
+}
+
+class _SceneFacticeState extends State<_SceneFactice> {
+  @override
+  void initState() {
+    super.initState();
+    _creationsScene++;
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.expand();
 }
