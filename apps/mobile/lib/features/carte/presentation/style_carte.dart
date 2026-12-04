@@ -100,6 +100,27 @@ String styleCarte(String cheminTuiles) => jsonEncode({
       'paint': {'background-color': _hex(TOK_COLOR_FOND_PRINCIPAL)},
     },
     {
+      'id': 'eau',
+      'type': 'fill',
+      'source': 'protomaps',
+      'source-layer': 'water',
+      'paint': {
+        'fill-color': _hex(TOK_COLOR_FONCTIONNEL_INFO),
+        'fill-opacity': 0.32,
+      },
+    },
+    // Masque du sol : l'extrait de tuiles contient des polygones d'eau mal
+    // formés (grands triangles hors des rivières, à corriger avec #131).
+    // Peindre toute l'occupation du sol en parchemin opaque par-dessus l'eau
+    // les cache là où la ville est décrite.
+    {
+      'id': 'sol',
+      'type': 'fill',
+      'source': 'protomaps',
+      'source-layer': 'landuse',
+      'paint': {'fill-color': _hex(TOK_COLOR_FOND_PRINCIPAL)},
+    },
+    {
       'id': 'vegetation',
       'type': 'fill',
       'source': 'protomaps',
@@ -113,17 +134,7 @@ String styleCarte(String cheminTuiles) => jsonEncode({
       ],
       'paint': {
         'fill-color': _hex(TOK_COLOR_FONCTIONNEL_SUCCES),
-        'fill-opacity': 0.16,
-      },
-    },
-    {
-      'id': 'eau',
-      'type': 'fill',
-      'source': 'protomaps',
-      'source-layer': 'water',
-      'paint': {
-        'fill-color': _hex(TOK_COLOR_FONCTIONNEL_INFO),
-        'fill-opacity': 0.32,
+        'fill-opacity': 0.22,
       },
     },
     {
