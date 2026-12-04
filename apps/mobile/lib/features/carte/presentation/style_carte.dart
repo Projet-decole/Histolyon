@@ -235,12 +235,12 @@ String styleCarte(String cheminTuiles) => jsonEncode({
       'source': 'protomaps',
       'source-layer': 'places',
       'minzoom': 12,
+      // Les quartiers seuls : arrondissements et ville chargeraient la vue
+      // d'ensemble et passeraient sous les pins.
       'filter': [
-        'match',
+        '==',
         ['get', 'kind'],
-        ['neighbourhood', 'macrohood', 'locality'],
-        true,
-        false,
+        'neighbourhood',
       ],
       'layout': {
         'text-field': _nom,
@@ -250,19 +250,22 @@ String styleCarte(String cheminTuiles) => jsonEncode({
           ['linear'],
           ['zoom'],
           12,
-          11,
+          10,
           16,
-          15,
+          14,
         ],
         'text-transform': 'uppercase',
         'text-letter-spacing': 0.12,
         'text-max-width': 8,
+        // De l'air autour de chaque nom : MapLibre tait ceux qui se
+        // gêneraient.
+        'text-padding': 24,
       },
       'paint': {
         'text-color': _hex(TOK_COLOR_TEXTE_SECONDAIRE),
         'text-halo-color': _hex(TOK_COLOR_FOND_PRINCIPAL),
         'text-halo-width': 2,
-        'text-opacity': 0.8,
+        'text-opacity': 0.75,
       },
     },
   ],
