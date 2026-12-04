@@ -1,3 +1,4 @@
+import 'package:design_tokens/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -184,4 +185,31 @@ void main() {
     expect(suivi.deplies, ['cour-des-voraces']);
     await tester.pumpAndSettle();
   });
+
+  testWidgets(
+    "#211 : la carte se voile derrière l'aperçu, sans bloquer le toucher",
+    (tester) async {
+      final suivi = _Suivi();
+      await tester.pumpWidget(_ecran(_pin, suivi));
+      await tester.pumpAndSettle();
+
+      final voile = tester.widget<ColoredBox>(
+        find.byKey(const Key('voile-apercu')),
+      );
+      expect(voile.color.a, closeTo(TOK_OPACITY_BACKDROP_M6, 0.01));
+      expect(
+        find.ancestor(
+          of: find.byKey(const Key('voile-apercu')),
+          matching: find.byWidgetPredicate(
+            (w) => w is IgnorePointer && w.ignoring,
+          ),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.pumpWidget(_ecran(null, suivi));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('voile-apercu')), findsNothing);
+    },
+  );
 }
