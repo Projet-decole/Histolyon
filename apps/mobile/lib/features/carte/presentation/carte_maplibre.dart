@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre/maplibre.dart';
@@ -43,10 +44,14 @@ class _CarteMapLibreState extends ConsumerState<CarteMapLibre> {
     builder: (context, contraintes) {
       final ecran = contraintes.biggest;
       final depart = zoomDeDepart(ecran);
+      final centreDepart = contraindre(
+        bellecour,
+        bornesDuCentre(ecran, depart),
+      );
       return MapLibreMap(
         options: MapOptions(
           initStyle: widget.style,
-          initCenter: contraindre(bellecour, bornesDuCentre(ecran, depart)),
+          initCenter: centreDepart,
           initZoom: depart,
           minZoom: zoomCouvrant(ecran),
           maxZoom: zoomMax,
@@ -63,6 +68,13 @@ class _CarteMapLibreState extends ConsumerState<CarteMapLibre> {
         children: const [CouchePins()],
         onEvent: (evenement) => switch (evenement) {
           MapEventMoveCamera(:final camera) => _camera = camera,
+          // Sur le web, MapLibre GL JS ne publie la caméra qu'au premier
+          // mouvement : sans elle, la couche de pins reste vide. Un saut sur
+          // place, invisible, la publie (DEC-119, #222).
+          MapEventStyleLoaded() when kIsWeb => _controleur?.moveCamera(
+            center: centreDepart,
+            zoom: depart,
+          ),
           MapEventCameraIdle() => _recadrer(ecran),
           // Toucher la carte hors d'un pin ferme l'aperçu (CAP-D2.4 R5).
           MapEventClick() =>
