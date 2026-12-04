@@ -142,7 +142,15 @@ class _PanneauApercuState extends State<PanneauApercu>
   /// Amène le panneau à [cible], au ressort doux, en partant de la vitesse
   /// du geste ([vitesse], en positions par seconde).
   Future<void> _caler(double cible, {double vitesse = 0}) async {
-    if (mouvementReduit(context)) {
+    if (cible == _deplie) {
+      // Vers la fiche : une montée courte et réglée, pas un ressort, dont la
+      // fin s'étire avant de s'immobiliser et retardait le récit (#204).
+      await _position.animateTo(
+        _deplie,
+        duration: dureeAdaptee(context, dureeStandard),
+        curve: courbeApparition,
+      );
+    } else if (mouvementReduit(context)) {
       await _position.animateTo(
         cible,
         duration: dureeCourte,

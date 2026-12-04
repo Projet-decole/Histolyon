@@ -7,6 +7,7 @@ import '../../../core/icones/icone.dart';
 import '../../../core/navigation/bouton_retour.dart';
 import '../../../core/router/route_names.dart';
 import '../domain/fiche_pin.dart';
+import 'recit_qui_s_ecrit.dart';
 
 /// Consultation approfondie d'un pin (CAP-D2.5, ECR-PIN-CONSULTATION-APPROFONDIE),
 /// ouverte au-dessus des onglets : en-tête, récit, encarts, puis « Sources »,
@@ -101,13 +102,21 @@ class _Erreur extends StatelessWidget {
   }
 }
 
-class _Fiche extends StatelessWidget {
+class _Fiche extends StatefulWidget {
   const _Fiche(this.fiche);
 
   final FicheDisponible fiche;
 
   @override
+  State<_Fiche> createState() => _FicheState();
+}
+
+class _FicheState extends State<_Fiche> {
+  bool _recitEcrit = false;
+
+  @override
   Widget build(BuildContext context) {
+    final fiche = widget.fiche;
     final pin = fiche.pin;
     return ListView(
       padding: const EdgeInsets.fromLTRB(
@@ -129,18 +138,30 @@ class _Fiche extends StatelessWidget {
           ],
         ),
         const SizedBox(height: TOK_SPACE_XL),
-        // Récit : pas de libellé de section, le récit est l'écran.
-        for (final paragraphe in _paragraphes(pin.narration))
-          Padding(
-            padding: const EdgeInsets.only(bottom: TOK_SPACE_LG),
-            child: Text(paragraphe, style: TOK_TYPO_BODY_LG),
+        // Récit : pas de libellé de section, le récit est l'écran. Il
+        // s'écrit sous les yeux du lecteur (#204).
+        RecitQuiSEcrit(
+          paragraphes: _paragraphes(pin.narration),
+          style: TOK_TYPO_BODY_LG,
+          onTermine: () => setState(() => _recitEcrit = true),
+        ),
+        // Encarts et sources viennent une fois le récit écrit.
+        AnimatedOpacity(
+          opacity: _recitEcrit ? 1 : 0,
+          duration: const Duration(milliseconds: 250), // TOK-DUR-STANDARD
+          curve: const Cubic(0, 0, 0.2, 1), // TOK-CRV-EASE-OUT
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final fait in fiche.leSaviezVous) ...[
+                _SaviezVous(fait),
+                const SizedBox(height: TOK_SPACE_LG),
+              ],
+              const SizedBox(height: TOK_SPACE_MD),
+              _Sources(pin.sources),
+            ],
           ),
-        for (final fait in fiche.leSaviezVous) ...[
-          _SaviezVous(fait),
-          const SizedBox(height: TOK_SPACE_LG),
-        ],
-        const SizedBox(height: TOK_SPACE_MD),
-        _Sources(pin.sources),
+        ),
       ],
     );
   }

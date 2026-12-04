@@ -163,4 +163,25 @@ void main() {
       await tester.pumpAndSettle();
     },
   );
+
+  testWidgets('#204 : la fiche s’ouvre dès que le panneau touche le haut', (
+    tester,
+  ) async {
+    final suivi = _Suivi();
+    await tester.pumpWidget(_ecran(_pin, suivi));
+    await tester.pumpAndSettle();
+
+    await tester.fling(
+      find.text('La Cour des Voraces'),
+      const Offset(0, -400),
+      1500,
+    );
+    // Sans attendre que tout s'immobilise : 300 ms suffisent.
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    expect(suivi.deplies, ['cour-des-voraces']);
+    await tester.pumpAndSettle();
+  });
 }
