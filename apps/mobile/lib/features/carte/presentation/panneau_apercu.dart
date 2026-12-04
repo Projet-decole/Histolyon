@@ -400,7 +400,9 @@ class _EnTetePartage extends StatelessWidget {
             right: TOK_SPACE_LG,
             child: ChipsPin(pin: pin),
           ),
-          // La flèche de retour de la fiche apparaît sur la fin du geste.
+          // La flèche de retour de la fiche apparaît sur le dernier quart du
+          // geste, quand la feuille a presque atteint le haut : plus tôt,
+          // elle chevaucherait le titre qui monte.
           Positioned(
             top: haut,
             left: 0,
@@ -408,7 +410,7 @@ class _EnTetePartage extends StatelessWidget {
             height: kToolbarHeight,
             child: IgnorePointer(
               child: Opacity(
-                opacity: ((t - 0.5) * 2).clamp(0, 1),
+                opacity: ((t - 0.75) * 4).clamp(0, 1),
                 child: const Center(child: PastilleIcone(Icone.uiRetour)),
               ),
             ),
