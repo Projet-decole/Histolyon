@@ -4,13 +4,18 @@ import 'package:design_tokens/design_tokens.dart';
 import 'package:flutter/material.dart';
 
 /// Plafond de la durée d'écriture, quelle que soit la longueur du récit.
-const dureeMaxRecit = Duration(seconds: 7);
+const dureeMaxRecit = Duration(seconds: 6);
 
-/// Une frappe : entre 2 et 7 lettres d'un coup, toutes les 14 à 34 ms.
+/// Une frappe : entre 2 et 8 lettres d'un coup. Le plus souvent en rafale,
+/// toutes les 5 à 12 ms ; parfois un à-coup de 40 à 90 ms, qui casse le
+/// rythme et le rend visible malgré la vitesse.
 const _groupeMin = 2;
-const _groupeMax = 7;
-const _intervalleMin = 14;
-const _intervalleMax = 34;
+const _groupeMax = 8;
+const _rafaleMin = 5;
+const _rafaleMax = 12;
+const _chanceACoup = 0.12;
+const _aCoupMin = 40;
+const _aCoupMax = 90;
 
 /// Pauses après la ponctuation et entre paragraphes, en ms : le rythme
 /// d'une main qui tape et reprend son souffle.
@@ -19,9 +24,9 @@ const _pausePointVirgule = 100;
 const _pausePoint = 160;
 const _pauseParagraphe = 220;
 
-/// Rares hésitations au milieu d'une phrase.
-const _chanceHesitation = 0.04;
-const _pauseHesitation = 90;
+/// Rares hésitations au milieu d'une phrase, plus longues qu'un à-coup.
+const _chanceHesitation = 0.03;
+const _pauseHesitation = 120;
 
 /// L'instant d'apparition de chaque lettre des [paragraphes] mis bout à
 /// bout (#211) : par à-coups irréguliers, avec des pauses à la ponctuation.
@@ -54,8 +59,9 @@ List<Duration> planDeFrappe(List<String> paragraphes) {
   final pauses = <int>[];
   var tFrappes = 0, tPauses = 0, i = 0;
   while (i < texte.length) {
-    tFrappes +=
-        _intervalleMin + hasard.nextInt(_intervalleMax - _intervalleMin + 1);
+    tFrappes += hasard.nextDouble() < _chanceACoup
+        ? _aCoupMin + hasard.nextInt(_aCoupMax - _aCoupMin + 1)
+        : _rafaleMin + hasard.nextInt(_rafaleMax - _rafaleMin + 1);
     final taille = _groupeMin + hasard.nextInt(_groupeMax - _groupeMin + 1);
     var j = i;
     var pause = 0;
@@ -90,8 +96,9 @@ List<Duration> planDeFrappe(List<String> paragraphes) {
 ///
 /// Le texte entier est mis en page dès le départ, les lettres pas encore
 /// tapées restent transparentes : rien ne bouge pendant l'écriture. Les
-/// lettres arrivent d'un coup, par petits groupes irréguliers, avec des
-/// pauses à la ponctuation ; un curseur fin, sans largeur, suit la frappe.
+/// lettres arrivent d'un coup, par petits groupes, en rafales coupées
+/// d'à-coups, avec des pauses à la ponctuation. Pas de curseur : seules les
+/// lettres apparaissent.
 /// Un toucher affiche tout. Le lecteur d'écran lit le texte complet dès
 /// l'ouverture ; en mouvement réduit (MOUVEMENT.md R4), le récit s'affiche
 /// d'un coup. [onTermine] est appelé une fois le récit entièrement écrit.
@@ -206,8 +213,7 @@ class _RecitQuiSEcritState extends State<RecitQuiSEcrit>
   }
 
   /// Un paragraphe dont les [visibles] premiers caractères sont tapés
-  /// (négatif : il n'est pas commencé). Le curseur ne se montre que dans le
-  /// paragraphe en cours de frappe.
+  /// (négatif : il n'est pas commencé).
   Widget _paragraphe(String p, int visibles, TextStyle style, Color encre) {
     if (visibles >= p.length) return Text(p, style: style);
     final n = math.max(visibles, 0);
@@ -216,7 +222,6 @@ class _RecitQuiSEcritState extends State<RecitQuiSEcrit>
         style: style,
         children: [
           if (n > 0) TextSpan(text: p.substring(0, n)),
-          if (visibles >= 0) _curseur(style),
           TextSpan(
             text: p.substring(n),
             style: style.copyWith(color: encre.withValues(alpha: 0)),
@@ -225,24 +230,4 @@ class _RecitQuiSEcritState extends State<RecitQuiSEcrit>
       ),
     );
   }
-
-  /// Curseur sans largeur : il ne décale aucune lettre ni aucun retour à
-  /// la ligne, et dessine une barre fine juste après la dernière lettre.
-  InlineSpan _curseur(TextStyle style) => WidgetSpan(
-    alignment: PlaceholderAlignment.middle,
-    child: SizedBox(
-      key: const Key('curseur-recit'),
-      width: 0,
-      height: (style.fontSize ?? TOK_SPACE_LG) * 1.1,
-      child: const OverflowBox(
-        alignment: Alignment.centerLeft,
-        minWidth: 0,
-        maxWidth: 2,
-        child: ColoredBox(
-          color: TOK_COLOR_PRIMARY,
-          child: SizedBox(width: 2, height: double.infinity),
-        ),
-      ),
-    ),
-  );
 }
