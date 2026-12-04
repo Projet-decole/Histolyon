@@ -1,5 +1,6 @@
 import 'package:design_tokens/design_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../domain/regroupement_pins.dart';
 import 'pastille_pin.dart';
@@ -20,7 +21,10 @@ class PastilleCluster extends StatelessWidget {
     excludeSemantics: true,
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: onTap,
+      onTap: () {
+        HapticFeedback.lightImpact(); // TOK-HAP-LEGER
+        onTap();
+      },
       child: SizedBox.square(
         dimension: taillePastille,
         child: Center(

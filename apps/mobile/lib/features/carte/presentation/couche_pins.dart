@@ -24,6 +24,7 @@ class CouchePins extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final pins = ref.watch(pinsVisiblesProvider).value ?? const [];
+    final courant = ref.watch(pinCourantProvider);
     final controleur = MapController.maybeOf(context);
     final camera = MapCamera.maybeOf(context);
     if (controleur == null || camera == null || pins.isEmpty) {
@@ -44,6 +45,7 @@ class CouchePins extends ConsumerWidget {
               point: Geographic(lon: g.lon, lat: g.lat),
               size: const Size.square(taillePastille),
               child: PastilleCluster(
+                key: ValueKey('cluster-${g.pins.first.slug}'),
                 nombre: g.pins.length,
                 onTap: () => controleur.animateCamera(
                   center: Geographic(lon: g.lon, lat: g.lat),
@@ -58,7 +60,9 @@ class CouchePins extends ConsumerWidget {
               size: const Size.square(taillePastille),
               alignment: Alignment.bottomCenter,
               child: PastillePin(
+                key: ValueKey(g.pins.single.slug),
                 pin: g.pins.single,
+                selectionne: g.pins.single.slug == courant,
                 onTap: () => ref
                     .read(pinCourantProvider.notifier)
                     .definir(g.pins.single.slug),

@@ -28,8 +28,10 @@ Future<List<String>> _monter(
     routes: [
       GoRoute(
         path: '/',
-        builder: (_, _) => const Scaffold(
-          body: Center(child: PastillePin(pin: _pin)),
+        builder: (_, _) => Scaffold(
+          body: Center(
+            child: PastillePin(pin: _pin, selectionne: selectionne),
+          ),
         ),
       ),
       GoRoute(
@@ -98,20 +100,19 @@ void main() {
   testWidgets('le pin apparaît en douceur, puis à sa taille', (tester) async {
     await _monter(tester);
 
-    double echelle() => tester
-        .widget<Transform>(
+    double opacite() => tester
+        .widget<Opacity>(
           find
               .descendant(
                 of: find.byType(PastillePin),
-                matching: find.byType(Transform),
+                matching: find.byType(Opacity),
               )
               .first,
         )
-        .transform
-        .getMaxScaleOnAxis();
-    expect(echelle(), lessThan(1));
+        .opacity;
+    expect(opacite(), lessThan(1));
     await tester.pumpAndSettle();
-    expect(echelle(), closeTo(1, 1e-6));
+    expect(opacite(), 1);
   });
 
   testWidgets("sélectionné, le pin grandit sur sa pointe", (tester) async {
