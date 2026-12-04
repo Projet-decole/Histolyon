@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/contenu/chargeur_contenu.dart';
@@ -44,6 +46,10 @@ final class PeriodeFrise {
 /// Positions d'une plage sur la frise (indices des époques).
 typedef IndicesPlage = ({int depuis, int jusqua});
 
+/// Partie visible de la frise, en époques (bornes non entières pendant un
+/// élargissement ou une animation).
+typedef FenetreFrise = ({double debut, double fin});
+
 /// La frise du slider : époques ordonnées et périodes (CAP-D1.2).
 final class FriseEpoques {
   const FriseEpoques({required this.epoques, required this.periodes});
@@ -79,6 +85,33 @@ final class FriseEpoques {
   List<String> slugsDans(int depuis, int jusqua) => [
     for (var i = depuis; i <= jusqua; i++) epoques[i].slug,
   ];
+
+  /// Au-delà de ce nombre d'époques visibles, la frise affiche les noms des
+  /// périodes plutôt que ceux des époques (CAP-D1.2 R12).
+  static const seuilVueLarge = 6;
+
+  /// Partie visible au repos : la plage, avec une époque de marge de chaque
+  /// côté, sans sortir de la frise (CAP-D1.2 R12).
+  FenetreFrise cadrer(int depuis, int jusqua) => (
+    debut: math.max(0, depuis - 1).toDouble(),
+    fin: math.min(dernier, jusqua + 1).toDouble(),
+  );
+
+  bool vueLarge(FenetreFrise fenetre) =>
+      fenetre.fin - fenetre.debut + 1 > seuilVueLarge;
+
+  /// Recule le bord de la fenêtre d'un côté seulement, l'autre restant fixe
+  /// (CAP-D1.2 R13).
+  FenetreFrise elargir(
+    FenetreFrise fenetre, {
+    required bool versLaFin,
+    required double epoques,
+  }) => versLaFin
+      ? (
+          debut: fenetre.debut,
+          fin: math.min(dernier * 1.0, fenetre.fin + epoques),
+        )
+      : (debut: math.max(0.0, fenetre.debut - epoques), fin: fenetre.fin);
 
   /// Calage sur l'époque la plus proche (CAP-D1.2 R3).
   int caler(double position) => position.round().clamp(0, dernier);
