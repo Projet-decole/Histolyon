@@ -121,14 +121,25 @@
     "ci_verte_semaine_pct": 100.0
   },
   {
-    "date": "2026-11-27",
-    "perimetre": 109,
-    "terminee": 26,
-    "restante": 83,
-    "debit_3sem": 4.0,
-    "date_prevue": "2027-04-22",
-    "pr_fusionnees_semaine": 0,
-    "charge_terminee_semaine": 0,
-    "ci_verte_semaine_pct": null
+    "date": "2026-12-03",
+    "perimetre": 114,
+    "terminee": 33,
+    "restante": 81,
+    "debit_3sem": 6.333333333333333,
+    "date_prevue": "2027-03-03",
+    "pr_fusionnees_semaine": 3,
+    "charge_terminee_semaine": 7,
+    "ci_verte_semaine_pct": 96.29629629629629
+  },
+  {
+    "date": "2026-12-04",
+    "perimetre": 114,
+    "terminee": 51,
+    "restante": 63,
+    "debit_3sem": 9.0,
+    "date_prevue": "2027-01-22",
+    "pr_fusionnees_semaine": 12,
+    "charge_terminee_semaine": 25,
+    "ci_verte_semaine_pct": 99.13793103448276
   }
 ]

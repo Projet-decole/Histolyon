@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-04",
+  "charge": {
+    "J2 · Follow-up 3 (18/12)": {
+      "total": 48,
+      "terminee": 24,
+      "restante": 24,
+      "ajoutee": 4
+    },
+    "J3 · Gel du MVP (21/01)": {
+      "total": 37,
+      "terminee": 2,
+      "restante": 35,
+      "ajoutee": 2
+    },
+    "J1 · Follow-up 2 (13/11)": {
+      "total": 25,
+      "terminee": 25,
+      "restante": 0,
+      "ajoutee": 11
+    },
+    "J4 · Oral et rendu (05-07/02)": {
+      "total": 4,
+      "terminee": 0,
+      "restante": 4,
+      "ajoutee": 0
+    },
+    "S2 · Après le MVP": {
+      "total": 3,
+      "terminee": 0,
+      "restante": 3,
+      "ajoutee": 0
+    }
+  },
+  "debit_3sem": 9.0,
+  "date_prevue": {
+    "J1 · Follow-up 2 (13/11)": "2026-12-04",
+    "J2 · Follow-up 3 (18/12)": "2026-12-23",
+    "J3 · Gel du MVP (21/01)": "2027-01-19",
+    "J4 · Oral et rendu (05-07/02)": "2027-01-22",
+    "S2 · Après le MVP": "2027-01-25"
+  },
+  "flux": {
+    "cycle_median_j": 1.9326388888888888,
+    "age_max_en_cours_j": 21.183333333333334,
+    "sans_mouvement_14j": 18,
+    "delai_premiere_relecture_j": 6.173611111111111,
+    "pr_relues_par_autre_pct": 7.6923076923076925
+  },
+  "qualite": {
+    "tests": {
+      "unite": 270,
+      "widget": 71,
+      "integration": 1,
+      "sql": 88
+    },
+    "couverture_lib_pct": 90.68627450980392,
+    "ci_verte_4sem_pct": 99.21259842519686
+  },
+  "contenu": {
+    "pins": {
+      "redige": 0,
+      "relu": 0,
+      "publie": 0
+    },
+    "modele_3d": "droits"
+  }
+}

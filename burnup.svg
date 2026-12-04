@@ -8,20 +8,20 @@
 <line x1="72.0" y1="272.0" x2="696.0" y2="272.0" stroke="#d0d7de" stroke-width="1"/>
 <text x="66.0" y="272.0" dy="4" text-anchor="end" fill="#8c959f">0</text>
 <line x1="72.0" y1="216.0" x2="696.0" y2="216.0" stroke="#d0d7de" stroke-width="1"/>
-<text x="66.0" y="216.0" dy="4" text-anchor="end" fill="#8c959f">27</text>
+<text x="66.0" y="216.0" dy="4" text-anchor="end" fill="#8c959f">29</text>
 <line x1="72.0" y1="160.0" x2="696.0" y2="160.0" stroke="#d0d7de" stroke-width="1"/>
-<text x="66.0" y="160.0" dy="4" text-anchor="end" fill="#8c959f">55</text>
+<text x="66.0" y="160.0" dy="4" text-anchor="end" fill="#8c959f">57</text>
 <line x1="72.0" y1="104.0" x2="696.0" y2="104.0" stroke="#d0d7de" stroke-width="1"/>
-<text x="66.0" y="104.0" dy="4" text-anchor="end" fill="#8c959f">82</text>
+<text x="66.0" y="104.0" dy="4" text-anchor="end" fill="#8c959f">86</text>
 <line x1="72.0" y1="48.0" x2="696.0" y2="48.0" stroke="#d0d7de" stroke-width="1"/>
-<text x="66.0" y="48.0" dy="4" text-anchor="end" fill="#8c959f">109</text>
+<text x="66.0" y="48.0" dy="4" text-anchor="end" fill="#8c959f">114</text>
 <text x="72.0" y="290.0" text-anchor="middle" fill="#8c959f">09-17</text>
-<text x="185.5" y="290.0" text-anchor="middle" fill="#8c959f">10-01</text>
-<text x="298.9" y="290.0" text-anchor="middle" fill="#8c959f">10-15</text>
-<text x="412.4" y="290.0" text-anchor="middle" fill="#8c959f">10-29</text>
-<text x="525.8" y="290.0" text-anchor="middle" fill="#8c959f">11-12</text>
-<text x="639.3" y="290.0" text-anchor="middle" fill="#8c959f">11-26</text>
-<text x="696.0" y="290.0" text-anchor="middle" fill="#8c959f">11-27</text>
-<polyline fill="none" stroke="#8c959f" stroke-width="2.5" points="72.0,272.0 128.7,269.9 185.5,233.0 242.2,233.0 298.9,233.0 355.6,233.0 412.4,72.7 469.1,60.3 525.8,60.3 582.5,50.1 639.3,48.0 696.0,48.0"/>
-<polyline fill="none" stroke="#2da44e" stroke-width="2.5" points="72.0,272.0 128.7,272.0 185.5,272.0 242.2,272.0 298.9,272.0 355.6,272.0 412.4,272.0 469.1,243.2 525.8,243.2 582.5,218.6 639.3,218.6 696.0,218.6"/>
+<text x="176.0" y="290.0" text-anchor="middle" fill="#8c959f">10-01</text>
+<text x="280.0" y="290.0" text-anchor="middle" fill="#8c959f">10-15</text>
+<text x="384.0" y="290.0" text-anchor="middle" fill="#8c959f">10-29</text>
+<text x="488.0" y="290.0" text-anchor="middle" fill="#8c959f">11-12</text>
+<text x="592.0" y="290.0" text-anchor="middle" fill="#8c959f">11-26</text>
+<text x="696.0" y="290.0" text-anchor="middle" fill="#8c959f">12-04</text>
+<polyline fill="none" stroke="#8c959f" stroke-width="2.5" points="72.0,272.0 124.0,270.0 176.0,234.7 228.0,234.7 280.0,234.7 332.0,234.7 384.0,81.4 436.0,69.6 488.0,69.6 540.0,59.8 592.0,57.8 644.0,48.0 696.0,48.0"/>
+<polyline fill="none" stroke="#2da44e" stroke-width="2.5" points="72.0,272.0 124.0,272.0 176.0,272.0 228.0,272.0 280.0,272.0 332.0,272.0 384.0,272.0 436.0,244.5 488.0,244.5 540.0,220.9 592.0,220.9 644.0,207.2 696.0,171.8"/>
 </svg>
