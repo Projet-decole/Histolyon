@@ -166,12 +166,37 @@ void main() {
     });
   });
 
-  testWidgets('un curseur suit la frappe, puis disparaît', (tester) async {
+  testWidgets('pas de curseur : seules les lettres apparaissent', (
+    tester,
+  ) async {
     await _monter(tester);
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.byKey(const Key('curseur-recit')), findsOneWidget);
-
-    await tester.pumpAndSettle();
     expect(find.byKey(const Key('curseur-recit')), findsNothing);
+    await tester.pumpAndSettle();
+  });
+
+  group('frappe rapide au rythme cassé', () {
+    // Un long passage sans ponctuation : seules les frappes comptent.
+    final mots = List.filled(80, 'soie').join(' ');
+    final plan = planDeFrappe([mots]);
+    final ecarts = [
+      for (var i = 1; i < plan.length; i++)
+        if (plan[i] != plan[i - 1]) plan[i] - plan[i - 1],
+    ];
+
+    test('quatre cents lettres s’écrivent en moins de 1,8 s', () {
+      expect(plan.last, lessThan(const Duration(milliseconds: 1800)));
+    });
+
+    test('des rafales très rapides et des à-coups bien visibles', () {
+      expect(
+        ecarts.where((e) => e <= const Duration(milliseconds: 10)),
+        isNotEmpty,
+      );
+      expect(
+        ecarts.where((e) => e >= const Duration(milliseconds: 40)).length,
+        greaterThan(ecarts.length ~/ 12),
+      );
+    });
   });
 }
