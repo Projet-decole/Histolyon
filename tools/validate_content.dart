@@ -28,7 +28,10 @@ const _champsExemptesDuRequired = {
 /// contenu l'écrit (slug, pas uuid) — `tools/seed` (Story 5.4) résoudra le
 /// slug en uuid au moment du seed. Le champ DB réel n'apparaît alors jamais
 /// dans le YAML, donc exempté du required lui aussi.
-const _champsReferenceParSlug = {'categorie_id': 'categorie'};
+const _champsReferenceParSlug = {
+  'categorie_id': 'categorie',
+  'periode_id': 'periode',
+};
 
 /// Champs structurels de contenu qui n'existent pas comme colonnes du
 /// schéma DB (jonctions many-to-many, résolues par `tools/seed`) — une
@@ -50,6 +53,7 @@ const _champLocalisation = 'localisation';
 /// terminé) — ignoré silencieusement plutôt qu'une erreur.
 const _dossiersDeContenu = {
   'epoques': 'epoque',
+  'periodes': 'periode',
   'categories': 'categorie',
   'pins': 'pin',
   'parcours': 'parcours',

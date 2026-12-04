@@ -1,0 +1,10 @@
+# Créée en prévision, sans pin pour l'instant (DEC-112).
+# Début provisoire, à fixer par l'historienne ; la fin touche l'Antiquité.
+# Ordre 0 : les ordres validés de DEC-111 restent inchangés.
+id: 1d3014ee-16c4-4ab4-93ee-976392a8941a
+slug: prehistoire
+libelle: Préhistoire
+borne_debut: -5000
+borne_fin: -680
+ordre: 0
+periode: prehistoire

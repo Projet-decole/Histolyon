@@ -4,7 +4,7 @@ type: document
 titre: "Carte : fond, attribution, emprise, regroupement et 10 époques"
 statut: mvp
 liens:
-  decisions: [DEC-06, DEC-08, DEC-20, DEC-21, DEC-82, DEC-111]
+  decisions: [DEC-06, DEC-08, DEC-20, DEC-21, DEC-82, DEC-111, DEC-112]
   questions: [QO-802, QO-803, QO-804, QO-808]
 anciens_ids: []
 sources:
@@ -25,7 +25,7 @@ sources:
   - content/epoques/xxe-siecle.yaml:1
   - content/epoques/xxie-siecle.yaml:1
   - docs/ARCHITECTURE-SPINE.md:113
-derniere_verif: 2026-11-19
+derniere_verif: 2026-12-02
 ---
 
 # Carte
@@ -38,11 +38,11 @@ R2. « À Lyon » signifie l’emprise de ce fichier de tuiles (DEC-06). La cart
 R3. L’attribution OpenStreetMap (licence ODbL) et Protomaps reste visible en permanence sur la carte.
 R4. Pas de géolocalisation, donc pas de bouton « Me localiser » ni de recentrage sur la position (DEC-06).
 
-## Apparence par époque
-R5. L’apparence du fond est une **fonction continue** de la position du slider : cinq axes (température chromatique, désaturation, grain et texture, vignettage, contraste) sont interpolés pendant le geste. Au relâchement, le slider cale sur l’époque la plus proche et chaque axe prend sa valeur ancrée.
+## Apparence par période
+R5. L’apparence du fond suit la **période** de la plage sélectionnée (DEC-112) : cinq axes (température chromatique, désaturation, grain et texture, vignettage, contraste) prennent les valeurs ancrées de la période. Si la plage tient dans une période, la carte prend son apparence ; si elle déborde sur plusieurs, elle prend l’apparence de base neutre. Le passage d’une apparence à l’autre se fait en fondu (TOK-DUR-STANDARD).
 R6. Pendant le geste, les pins ne se rechargent pas ; ils se chargent au calage.
-R7. Un parcours actif positionne le slider sur l’époque de l’étape courante ; l’utilisateur peut ensuite le déplacer (DEC-07).
-R8. « XXIe siècle », dernière époque, est l’apparence neutre, sans filtre : le présent ne se filtre pas.
+R7. Un parcours actif place la plage du slider sur l’époque de l’étape courante ; l’utilisateur peut ensuite le déplacer (DEC-07).
+R8. La période « XXe et XXIe siècles » a l’apparence de base, neutre, sans filtre : le présent ne se filtre pas. C’est aussi celle d’une plage à cheval sur plusieurs périodes.
 R9. Les ancres sont **indicatives** tant que le calibrage visuel n’est pas fait (QO-804).
 R10. Lisibilité, prioritaire sur l’effet stylistique, à toute valeur d’axe : les pins restent visibles et identifiables ; le tracé d’un parcours actif reste visible ; les noms de rues et de quartiers restent lisibles.
 
@@ -61,8 +61,25 @@ R3. Un regroupement reste lisible à toute valeur d’axe du fond.
 R4. Aucun regroupement ne masque tout un tracé actif : le tracé passe devant.
 Hors MVP : forme empilée d’un pin ou regroupement multi-époque (DEC-02), contour de vérification (communauté), couches d’archives superposées.
 
-## Les 10 époques
-Bornes et libellés **validés par l’historienne** (DEC-111) ; la source de vérité reste `content/epoques`. Les bornes sont des années (négatif = avant J.-C.) ; deux époques voisines se touchent. Les apparences restent indicatives (QO-804).
+## Les périodes et leurs apparences
+Découpage provisoire (DEC-112), source de vérité `content/periodes`. Chaque période reprend l’apparence d’une de ses époques décrites ci-dessous, en attendant le calibrage (QO-804) :
+
+| période | époques | apparence reprise de |
+|---|---|---|
+| Préhistoire | Préhistoire | provisoirement EPQ-ANTIQUITE, à distinguer au calibrage |
+| Antiquité | Antiquité | EPQ-ANTIQUITE |
+| Moyen Âge | Haut Moyen Âge, Moyen Âge classique, Bas Moyen Âge | EPQ-MOYEN-AGE-CLASSIQUE |
+| Époque moderne | Époque moderne | EPQ-EPOQUE-MODERNE |
+| Révolution et XIXe siècle | Révolution et Ier Empire, XIXe siècle | EPQ-XIXE-SIECLE |
+| XXe et XXIe siècles | Guerres mondiales, XXe siècle, XXIe siècle | EPQ-XXIE-SIECLE (base neutre) |
+
+Les profils par époque ci-dessous restent la matière du calibrage : une période pourra reprendre des traits de plusieurs de ses époques.
+
+## Les époques
+Bornes et libellés **validés par l’historienne** (DEC-111), sauf la Préhistoire (DEC-112, provisoire) ; la source de vérité reste `content/epoques`. Les bornes sont des années (négatif = avant J.-C.) ; deux époques voisines se touchent. Les apparences restent indicatives (QO-804).
+
+## EPQ-PREHISTOIRE — Préhistoire
+Ordre 0 ; de -5000 (provisoire, à fixer par l’historienne) à -680. Créée en prévision, sans pin pour l’instant (DEC-112). Apparence : à définir.
 
 ## EPQ-ANTIQUITE — Antiquité
 Ordre 1 ; de -680 à 476. Apparence : chaleur ocre antique, désaturation marquée, texture aquarelle, vignettage présent.
@@ -92,7 +109,7 @@ Ordre 8 ; de 1914 à 1945 (les deux guerres et l’entre-deux-guerres). Apparenc
 Ordre 9 ; de 1945 à 2000. Apparence : Kodachrome chaleureux, saturation pop, grain film 35 mm.
 
 ## EPQ-XXIE-SIECLE — XXIe siècle
-Ordre 10 ; de 2000 à 2027 (la fin est provisoire : QO-808). Dernière position du slider : vue cumulée (CAP-D1.2 R7). Apparence : neutre sans filtre. Ancre de référence.
+Ordre 10 ; de 2000 à 2027 (la fin est provisoire : QO-808). Dernière position du slider. Apparence : neutre sans filtre. Ancre de référence.
 
 ## Questions types sur les bornes
 - Antiquité : de -680 à 476. Haut Moyen Âge : de 476 à 987. Moyen Âge classique : de 987 à 1328. Bas Moyen Âge : de 1328 à 1492.

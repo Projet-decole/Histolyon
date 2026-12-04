@@ -296,4 +296,70 @@ medias:
       );
     });
   });
+
+  group('époque : période par slug (DEC-112)', () {
+    late Directory tempDir;
+    late Directory cwdOrigine;
+
+    setUp(() {
+      cwdOrigine = Directory.current;
+      tempDir = Directory.systemTemp.createTempSync('validate_content_test_');
+      Directory('${tempDir.path}/content/epoques').createSync(recursive: true);
+      Directory('${tempDir.path}/content/schema').createSync(recursive: true);
+      File('${tempDir.path}/content/schema/epoque.schema.json')
+          .writeAsStringSync('''
+{
+  "required": ["id", "slug", "libelle", "borne_debut", "borne_fin", "ordre", "created_at"],
+  "properties": {
+    "id": {"type": "string", "format": "uuid"},
+    "slug": {"type": "string"},
+    "libelle": {"type": "string"},
+    "borne_debut": {"type": "integer"},
+    "borne_fin": {"type": "integer"},
+    "ordre": {"type": "integer"},
+    "created_at": {"type": "string"},
+    "periode_id": {"type": "string", "format": "uuid"}
+  }
+}
+''');
+      Directory.current = tempDir;
+    });
+
+    tearDown(() {
+      Directory.current = cwdOrigine;
+      tempDir.deleteSync(recursive: true);
+    });
+
+    void epoque(String periode) =>
+        File('${tempDir.path}/content/epoques/e.yaml').writeAsStringSync('''
+id: 969de5f0-ae71-4869-ac48-fbff8134d677
+slug: e
+libelle: E
+borne_debut: 0
+borne_fin: 1
+ordre: 1
+periode: $periode
+''');
+
+    test('une époque nomme sa période par son slug (0)', () {
+      epoque('moyen_age');
+      expect(
+        evaluerValidationContent(contentExiste: true, schemaExiste: true),
+        0,
+      );
+    });
+
+    test('une période qui n’est pas un slug -> refus (1)', () {
+      epoque('3');
+      File('${tempDir.path}/content/epoques/e.yaml').writeAsStringSync(
+        File('${tempDir.path}/content/epoques/e.yaml')
+            .readAsStringSync()
+            .replaceFirst('periode: 3', 'periode: [a]'),
+      );
+      expect(
+        evaluerValidationContent(contentExiste: true, schemaExiste: true),
+        1,
+      );
+    });
+  });
 }
