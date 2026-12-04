@@ -78,7 +78,10 @@ void main() {
         ),
       );
       expect(find.text('Place des Terreaux, Lyon'), findsOneWidget);
-      expect(find.text('JeromeD · CC BY 4.0'), findsOneWidget);
+      expect(
+        find.textContaining('JeromeD · CC BY 4.0', findRichText: true),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('moteur-3d')), findsOneWidget);
       // Le crédit est la ligne qui ouvre les sources (DEC-117), sans bouton.
       expect(find.text('Voir la source et la licence'), findsNothing);

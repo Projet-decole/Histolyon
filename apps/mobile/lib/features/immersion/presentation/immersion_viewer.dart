@@ -117,33 +117,17 @@ class _ImmersionViewerState extends State<ImmersionViewer> {
             ),
           ),
         if (_erreur) Center(child: _Erreur(onReessayer: _reessayer)),
-        // En haut : le retour, et la consigne centrée sur la même ligne.
+        // En haut à gauche : le retour, seul.
         SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(TOK_SPACE_XS),
-            child: Stack(
-              children: [
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: TOK_SPACE_SM,
-                  child: IgnorePointer(
-                    child: Center(
-                      child: AnimatedOpacity(
-                        opacity: _charge && !_consigneVue ? 1 : 0,
-                        duration: reduit ? Duration.zero : _dureeFondu,
-                        curve: _courbeFondu,
-                        child: const _Consigne(),
-                      ),
-                    ),
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Retour au pin',
-                  onPressed: widget.onBack,
-                  icon: const PastilleIcone(Icone.uiRetour),
-                ),
-              ],
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: IconButton(
+                tooltip: 'Retour au pin',
+                onPressed: widget.onBack,
+                icon: const PastilleIcone(Icone.uiRetour),
+              ),
             ),
           ),
         ),
@@ -152,6 +136,14 @@ class _ImmersionViewerState extends State<ImmersionViewer> {
           right: 0,
           bottom: 0,
           child: _Legende(
+            // La consigne s'affiche au-dessus du titre, centrée, le temps
+            // de la première prise en main.
+            consigne: AnimatedOpacity(
+              opacity: _charge && !_consigneVue ? 1 : 0,
+              duration: reduit ? Duration.zero : _dureeFondu,
+              curve: _courbeFondu,
+              child: const _Consigne(),
+            ),
             titre: widget.titre,
             attribution: widget.attribution,
             sourceRef: widget.sourceRef,
@@ -190,12 +182,14 @@ class _Consigne extends StatelessWidget {
 /// dégradé du fond garde le texte lisible quand le modèle passe dessous.
 class _Legende extends StatelessWidget {
   const _Legende({
+    required this.consigne,
     required this.titre,
     required this.attribution,
     required this.sourceRef,
     required this.onSource,
   });
 
+  final Widget consigne;
   final String titre;
   final String? attribution;
   final Uri? sourceRef;
@@ -234,6 +228,8 @@ class _Legende extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                IgnorePointer(child: Center(child: consigne)),
+                const SizedBox(height: TOK_SPACE_LG),
                 Text(titre, style: TOK_TYPO_DISPLAY_SM),
                 if (ligne != null) ...[
                   const SizedBox(height: TOK_SPACE_XS),
@@ -249,24 +245,26 @@ class _Legende extends StatelessWidget {
 
   /// Le crédit, suivi du signe de lien externe quand il ouvre la source.
   Widget _ligneCredit(String? credit, Uri? source) {
-    final texte = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Flexible(
-          child: Text(
-            credit ?? 'Source',
-            style: TOK_TYPO_UI_SM.copyWith(color: TOK_COLOR_TEXTE_SECONDAIRE),
-          ),
-        ),
-        if (source != null) ...[
-          const SizedBox(width: TOK_SPACE_XS),
-          const IconeApp(
-            Icone.uiLienExterne,
-            taille: TailleIcone.xs,
-            couleur: TOK_COLOR_TEXTE_SECONDAIRE,
-          ),
+    final style = TOK_TYPO_UI_SM.copyWith(color: TOK_COLOR_TEXTE_SECONDAIRE);
+    final texte = Text.rich(
+      TextSpan(
+        style: style,
+        children: [
+          TextSpan(text: credit ?? 'Source'),
+          if (source != null)
+            const WidgetSpan(
+              alignment: PlaceholderAlignment.middle,
+              child: Padding(
+                padding: EdgeInsets.only(left: TOK_SPACE_XS),
+                child: IconeApp(
+                  Icone.uiLienExterne,
+                  taille: TailleIcone.xs,
+                  couleur: TOK_COLOR_TEXTE_SECONDAIRE,
+                ),
+              ),
+            ),
         ],
-      ],
+      ),
     );
     if (source == null) return texte;
     return Semantics(
