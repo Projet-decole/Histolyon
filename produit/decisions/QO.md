@@ -9,7 +9,7 @@ derniere_verif: 2026-10-24
 
 # Registre des questions ouvertes
 
-Une question figure ici seulement si elle bloque encore une unité. Le détail (pourquoi, unité concernée, source) est dans le fichier `decisions/QO-<groupe>.md`. 53 questions.
+Une question figure ici seulement si elle bloque encore une unité. Le détail (pourquoi, unité concernée, source) est dans le fichier `decisions/QO-<groupe>.md`. 52 questions.
 
 | id | question | fichier |
 |---|---|---|
@@ -37,7 +37,6 @@ Une question figure ici seulement si elle bloque encore une unité. Le détail (
 | QO-909 | Phrases d’ouverture de la fin de parcours | groupe CONTENU |
 | QO-101 | La carte est-elle projetable en mode présentation ? | groupe D1 |
 | QO-102 | Alternative non gestuelle au slider continu | groupe D1 |
-| QO-104 | Vignette de couverture dans l’aperçu d’un pin | groupe D1 |
 | QO-202 | format des encarts : citation et position d’insertion | groupe D2 |
 | QO-203 | le modèle 3D est-il embarqué avec l’instantané ? | groupe D2 |
 | QO-301 | Reprise du parcours après fermeture de l’app | groupe D3 |

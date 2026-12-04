@@ -35,7 +35,7 @@ Le père lyonnais lit le teaser en quelques secondes et décide de fermer ou d�
 ## Règles
 R1. L’aperçu se superpose à la carte, qui reste visible derrière avec son contexte (zoom, position, époque du slider).
 R2. Il s’ouvre par un tap sur un pin (CAP-D2.1) ; la consultation ne s’ouvre jamais directement au tap.
-R3. Il présente : titre du lieu sans préfixe, chip de catégorie (icône + libellé), chip d’époque, teaser narratif court (voix du récit, DEC-14), une image, et le bouton « Voir le récit » (DEC-34).
+R3. Il présente : titre du lieu sans préfixe, chip de catégorie (icône + libellé), chip d’époque, teaser narratif court (voix du récit, DEC-14), une image quand le pin en a une (aucune au MVP, DEC-115), et le bouton « Voir le récit » (DEC-34).
 R4. Pas de défilement long dans l’aperçu : tout tient sans scroll.
 R5. Fermeture par geste de fermeture ou par tap hors de l’aperçu ; la carte retrouve son contexte intact.
 R6. Tap sur un AUTRE pin pendant que l’aperçu est ouvert : l’aperçu reste ouvert et se met à jour avec le nouveau pin, sans fermeture ni empilement. La carte ne change ni de zoom ni de position à cause de ce tap.
