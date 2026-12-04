@@ -5,7 +5,7 @@ import 'package:yaml/yaml.dart';
 
 import 'src/connexion_supabase.dart';
 
-// Story 5.4 (AD-7) : charge content/{categories,epoques,sources,pins}/*.yaml
+// Story 5.4 (AD-7) : charge content/{categories,periodes,epoques,sources,pins}/*.yaml
 // en base Supabase locale — upsert idempotent par slug, ne touche jamais
 // `statut` (AD-6 : transitions de cycle de vie par RPC uniquement), force
 // toujours `provenance: editorial` (seul contenu géré par ce script).
@@ -38,6 +38,7 @@ Future<void> main() async {
   final db = _Postgrest(url, key);
 
   final categories = _chargerParSlug('content/categories');
+  final periodes = _chargerParSlug('content/periodes');
   final epoques = _chargerParSlug('content/epoques');
   final sources = _chargerParSlug('content/sources');
   final pins = _chargerParSlug('content/pins');
@@ -57,7 +58,22 @@ Future<void> main() async {
   }
   stdout.writeln('tools/seed : ${categories.length} catégorie(s).');
 
+  for (final periode in periodes.values) {
+    await _essayer(
+      "periode '${periode['slug']}'",
+      () => db.upsert('periode', {
+        'id': periode['id'],
+        'slug': periode['slug'],
+        'libelle': periode['libelle'],
+        'ordre': periode['ordre'],
+      }, onConflict: 'slug'),
+    );
+  }
+  stdout.writeln('tools/seed : ${periodes.length} période(s).');
+
   for (final epoque in epoques.values) {
+    // La période est nommée par son slug (DEC-112), résolue ici en uuid.
+    final periodeId = periodes[epoque['periode']]?['id'];
     await _essayer(
       "epoque '${epoque['slug']}'",
       () => db.upsert('epoque', {
@@ -67,6 +83,7 @@ Future<void> main() async {
         'borne_debut': epoque['borne_debut'],
         'borne_fin': epoque['borne_fin'],
         'ordre': epoque['ordre'],
+        'periode_id': ?periodeId,
       }, onConflict: 'slug'),
     );
   }

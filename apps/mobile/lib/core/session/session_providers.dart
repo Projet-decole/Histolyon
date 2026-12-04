@@ -6,14 +6,18 @@ part 'session_providers.g.dart';
 /// aucun ici sans amender AD-20 — un comportement transverse supplémentaire
 /// vit dans un service de `core/`, pas dans un septième provider de session.
 
-/// Époque actuellement sélectionnée sur le slider (identifiant, ou `null`
-/// avant toute sélection).
-@riverpod
-class EpoqueSelectionnee extends _$EpoqueSelectionnee {
-  @override
-  String? build() => null;
+/// Plage d'époques du slider : slugs de la première et de la dernière époque
+/// (DEC-112). Les deux sont égaux quand la plage tient en une époque.
+typedef PlageEpoques = ({String depuis, String jusqua});
 
-  void definir(String? epoqueId) => state = epoqueId;
+/// Plage sélectionnée sur le slider, ou `null` : toute la frise, comme au
+/// lancement (CAP-D1.2 R10).
+@riverpod
+class PlageEpoquesSelection extends _$PlageEpoquesSelection {
+  @override
+  PlageEpoques? build() => null;
+
+  void definir(PlageEpoques? plage) => state = plage;
 }
 
 /// Parcours en cours (identifiant), ou `null` hors parcours.

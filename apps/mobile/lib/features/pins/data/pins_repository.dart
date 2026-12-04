@@ -19,6 +19,7 @@ final class Pin {
     required this.slug,
     required this.titre,
     required this.categorie,
+    required this.categorieSlug,
     required this.epoques,
     required this.epoqueLibelles,
     required this.sources,
@@ -35,6 +36,9 @@ final class Pin {
 
   /// Libellé de la catégorie (ex. « Anecdote »).
   final String categorie;
+
+  /// Identifiant de la catégorie (ex. `anecdote`), qui choisit son icône.
+  final String categorieSlug;
 
   /// Slugs des époques.
   final List<String> epoques;
@@ -99,6 +103,7 @@ class PinsRepository {
       slug: p.slug,
       titre: p.titre,
       categorie: categorie.libelle,
+      categorieSlug: categorie.slug,
       epoques: p.epoques,
       epoqueLibelles: [for (final e in epoques) e.libelle],
       sources: [

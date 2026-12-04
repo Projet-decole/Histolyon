@@ -42,6 +42,11 @@
       "default": "now()",
       "format": "timestamp with time zone",
       "type": "string"
+    },
+    "periode_id": {
+      "description": "Note:\nThis is a Foreign Key to `periode.id`.<fk table='periode' column='id'/>",
+      "format": "uuid",
+      "type": "string"
     }
   },
   "type": "object"

@@ -8,6 +8,8 @@ derniere_verif: 2026-10-24
 ---
 
 ## QO-201 — seuil de zoom du regroupement des pins
+Tranchée par DEC-114 (04/12/2026) : regroupement quand les pastilles se chevauchent, sans seuil de zoom.
+
 Bloque l’implémentation du cluster (R9). La source ne fixe aucun seuil (« niveaux qualifiés, seuils chiffrés non posés »). Unité : CAP-D2.1. Source : conception/09-cartographie/04-densite-zoom.yaml:55.
 
 ## QO-202 — format des encarts : citation et position d’insertion

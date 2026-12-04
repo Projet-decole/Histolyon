@@ -2,12 +2,22 @@
   "_genere": "dart run tools/gen_contenu_embarque.dart — ne pas éditer",
   "epoques": [
     {
+      "id": "1d3014ee-16c4-4ab4-93ee-976392a8941a",
+      "slug": "prehistoire",
+      "libelle": "Préhistoire",
+      "borne_debut": -5000,
+      "borne_fin": -680,
+      "ordre": 0,
+      "periode": "prehistoire"
+    },
+    {
       "id": "d67a8516-9938-470f-bf0c-e3d682b88d25",
       "slug": "antiquite",
       "libelle": "Antiquité",
       "borne_debut": -680,
       "borne_fin": 476,
-      "ordre": 1
+      "ordre": 1,
+      "periode": "antiquite"
     },
     {
       "id": "895b0621-a799-4f12-b90e-9d1985ae8c73",
@@ -15,7 +25,8 @@
       "libelle": "Haut Moyen Âge",
       "borne_debut": 476,
       "borne_fin": 987,
-      "ordre": 2
+      "ordre": 2,
+      "periode": "moyen_age"
     },
     {
       "id": "112e5aae-b1ff-4951-b2a2-71560a541126",
@@ -23,7 +34,8 @@
       "libelle": "Moyen Âge classique",
       "borne_debut": 987,
       "borne_fin": 1328,
-      "ordre": 3
+      "ordre": 3,
+      "periode": "moyen_age"
     },
     {
       "id": "858f3dd0-1384-433d-aa7f-a1d0df518fc5",
@@ -31,7 +43,8 @@
       "libelle": "Bas Moyen Âge",
       "borne_debut": 1328,
       "borne_fin": 1492,
-      "ordre": 4
+      "ordre": 4,
+      "periode": "moyen_age"
     },
     {
       "id": "969b55a2-a27b-4577-a8c2-9d33df1aff2a",
@@ -39,7 +52,8 @@
       "libelle": "Époque moderne",
       "borne_debut": 1492,
       "borne_fin": 1789,
-      "ordre": 5
+      "ordre": 5,
+      "periode": "epoque_moderne"
     },
     {
       "id": "2389c86f-7215-41cb-8f7a-cb4d953239c1",
@@ -47,7 +61,8 @@
       "libelle": "Révolution et Ier Empire",
       "borne_debut": 1789,
       "borne_fin": 1815,
-      "ordre": 6
+      "ordre": 6,
+      "periode": "revolution_xixe_siecle"
     },
     {
       "id": "c0715e21-4bec-4a63-b0c5-dba4f17138d4",
@@ -55,7 +70,8 @@
       "libelle": "XIXe siècle",
       "borne_debut": 1815,
       "borne_fin": 1914,
-      "ordre": 7
+      "ordre": 7,
+      "periode": "revolution_xixe_siecle"
     },
     {
       "id": "913c33d0-d7c8-4880-a9dd-84c5302af43d",
@@ -63,7 +79,8 @@
       "libelle": "Guerres mondiales",
       "borne_debut": 1914,
       "borne_fin": 1945,
-      "ordre": 8
+      "ordre": 8,
+      "periode": "xxe_xxie_siecles"
     },
     {
       "id": "79316513-326e-4c6b-8f6a-9c35bca3d5cd",
@@ -71,7 +88,8 @@
       "libelle": "XXe siècle",
       "borne_debut": 1945,
       "borne_fin": 2000,
-      "ordre": 9
+      "ordre": 9,
+      "periode": "xxe_xxie_siecles"
     },
     {
       "id": "d428b876-df1e-4876-94de-e6190d65223d",
@@ -79,7 +97,69 @@
       "libelle": "XXIe siècle",
       "borne_debut": 2000,
       "borne_fin": 2027,
-      "ordre": 10
+      "ordre": 10,
+      "periode": "xxe_xxie_siecles"
+    }
+  ],
+  "periodes": [
+    {
+      "id": "a0932c08-334e-4356-992c-85141f489375",
+      "slug": "prehistoire",
+      "libelle": "Préhistoire",
+      "ordre": 1,
+      "epoques": [
+        "prehistoire"
+      ]
+    },
+    {
+      "id": "9284baa3-816a-45cc-a40f-fe1dfdcc9262",
+      "slug": "antiquite",
+      "libelle": "Antiquité",
+      "ordre": 2,
+      "epoques": [
+        "antiquite"
+      ]
+    },
+    {
+      "id": "0ff3c747-0239-4003-a201-59563695d902",
+      "slug": "moyen_age",
+      "libelle": "Moyen Âge",
+      "ordre": 3,
+      "epoques": [
+        "haut_moyen_age",
+        "moyen_age_classique",
+        "bas_moyen_age"
+      ]
+    },
+    {
+      "id": "18dedd91-bbe4-4e0e-af13-ddbe8abab0d4",
+      "slug": "epoque_moderne",
+      "libelle": "Époque moderne",
+      "ordre": 4,
+      "epoques": [
+        "epoque_moderne"
+      ]
+    },
+    {
+      "id": "a5f00117-0072-444f-bc0b-8447a7b38606",
+      "slug": "revolution_xixe_siecle",
+      "libelle": "Révolution et XIXe siècle",
+      "ordre": 5,
+      "epoques": [
+        "revolution_empire",
+        "xixe_siecle"
+      ]
+    },
+    {
+      "id": "a448ce54-6f41-4023-bc56-02a00983183f",
+      "slug": "xxe_xxie_siecles",
+      "libelle": "XXe et XXIe siècles",
+      "ordre": 6,
+      "epoques": [
+        "guerres_mondiales",
+        "xxe_siecle",
+        "xxie_siecle"
+      ]
     }
   ],
   "categories": [
@@ -152,6 +232,54 @@
   ],
   "sources": [
     {
+      "id": "6f8a1c3e-5b7d-4f9a-b2c4-8e0a2c4e6a71",
+      "slug": "aml-carte-postale-fourviere-illuminee",
+      "type": "archive",
+      "reference": "« Fourvière illuminée lors de la Fête des Lumières », carte postale, 1910, cote 4FI/5221 (à vérifier)",
+      "credit": "Archives municipales de Lyon",
+      "description": "Vue de la colline de Fourvière pendant les illuminations du 8 décembre. Établit la tradition des illuminations au début du XXe siècle."
+    },
+    {
+      "id": "8c2d4e6f-1a3b-4c5d-8e9f-0a1b2c3d4e5f",
+      "slug": "aml-dardel-palais-du-commerce",
+      "type": "archive",
+      "reference": "René Dardel, « Projet du Palais du Commerce (Palais de la Bourse), façade sud », dessin d'architecte, 1856-1860",
+      "credit": "Archives municipales de Lyon",
+      "description": "Projet de la façade sud du palais du Commerce par son architecte. Établit l'architecte, la période du chantier et le parti de la façade."
+    },
+    {
+      "id": "5a1f0c72-8e3b-4d6a-b2c9-7e4f1a9d3b08",
+      "slug": "bml-silvestre-place-des-terreaux",
+      "type": "archive",
+      "reference": "Israël Silvestre (attribué), « Perspective de la Place des Terreaux représentant la face de la Maison de Ville de Lyon », gravure, XVIIe siècle",
+      "credit": "Bibliothèque municipale de Lyon, fonds patrimonial",
+      "description": "Vue de la place des Terreaux et de la façade de la Maison de Ville au XVIIe siècle. Établit l'aspect de la place et la présence de la Maison de Ville à l'époque moderne."
+    },
+    {
+      "id": "7e1b3d5f-8a2c-4d6e-a9b1-5c3e7f9a1b26",
+      "slug": "gravure-incendie-des-celestins",
+      "type": "archive",
+      "reference": "« Incendie du théâtre des Célestins, dans la nuit du 25 au 26 mai 1881. Les ruines de la salle », gravure, presse illustrée française, 1881",
+      "credit": "Presse illustrée française, 1881 (titre du journal à préciser)",
+      "description": "Vue des ruines de la salle après l'incendie de mai 1881. Établit un incendie en 1881, distinct ou non de celui de 1871 (à vérifier)."
+    },
+    {
+      "id": "4c7a9e1b-3d5f-4a8c-9b2e-6f1d3a5c7e90",
+      "slug": "le-progres-1871-incendie-des-celestins",
+      "type": "article",
+      "reference": "« Le Progrès, journal de Lyon, politique quotidien », lundi 3 avril 1871, n° 9 997, douzième année : article sur l'incendie du théâtre des Célestins",
+      "credit": "Le Progrès (Lyon), 1871, domaine public",
+      "description": "Récit de l'incendie au lendemain des faits : heure du départ du feu, destruction de la salle, déménagement des voisins, vols, blessés, assurance de la ville. Source des citations du pin."
+    },
+    {
+      "id": "9d3e5f7a-2b4c-4e6d-8f1a-3c5e7a9b1d24",
+      "slug": "merimee-fontaine-des-jacobins",
+      "type": "page_web",
+      "reference": "Fontaine de la place des Jacobins, notice de la base Mérimée (monuments historiques), ministère de la Culture",
+      "credit": "Ministère de la Culture, base Mérimée",
+      "description": "Notice de protection de la fontaine au titre des monuments historiques. Doit établir la date de protection (1992 selon la fiche) et, si elle les donne, l'architecte, le sculpteur et la date d'inauguration."
+    },
+    {
       "id": "36b51f59-ca53-4c49-85dc-8fb8869b2f41",
       "slug": "musee-gadagne-canuts",
       "type": "autre",
@@ -215,6 +343,137 @@
           "wikipedia-cour-des-voraces"
         ],
         "echelle": "1"
+      }
+    },
+    {
+      "id": "6b4a9c21-5d8e-4f3a-a1b7-2c9e8d0f5a34",
+      "slug": "fontaine-des-jacobins",
+      "titre": "La fontaine des Jacobins",
+      "categorie": "architecture",
+      "epoques": [
+        "xixe_siecle"
+      ],
+      "sources": [
+        "merimee-fontaine-des-jacobins"
+      ],
+      "localisation": {
+        "lat": 45.7603,
+        "lon": 4.8335
+      },
+      "contenu_narratif": {
+        "teaser": "Quatre sirènes, quatre griffons et quatre artistes lyonnais : la fontaine des Jacobins est un monument à la gloire de ceux qui ont fait la ville.",
+        "narration": "Approche-toi du bassin. L’eau tombe de vasque en vasque, sur quatre\nétages, jusqu’à toi. Tout est en marbre blanc, et plus tu lèves les\nyeux, plus le monument devient précis.\n\nLa place des Jacobins a connu plusieurs vies avant celle-ci. En\ndécembre 1876, la municipalité ouvre un concours pour la décorer.\nC’est Gaspard André qui le remporte et dirige les travaux, le même\narchitecte qui a travaillé au théâtre des Célestins, tout proche.\n\nIl imagine une fontaine en pyramide : des bassins et des vasques\ncirculaires et tréflées, qui s’empilent jusqu’à un petit temple. Tout\nen haut, le trépied d’Apollon, le dieu des arts, veillé par quatre\ngriffons tournés vers les quatre points cardinaux. Plus bas, quatre\nsirènes, dessinées par le sculpteur Eugène Delaplanche, entourées de\nmotifs marins.\n\nFais le tour du temple. Sous chacune de ses quatre voûtes se tient un\nartiste lyonnais, debout, dans le costume de son époque et avec les\noutils de son métier. Une frise les présente : « la Ville de Lyon aux\nartistes qui l’ont illustrée ».\n\nLa fontaine est inaugurée le 14 juillet 1885. Depuis, la place a\nchangé autour d’elle, mais les quatre artistes, eux, n’ont pas quitté\nleur poste.\n",
+        "post_narratif": [
+          {
+            "type": "le_saviez_vous",
+            "texte": "Le saviez-vous. La fontaine est inscrite au titre des monuments historiques depuis 1992."
+          }
+        ]
+      }
+    },
+    {
+      "id": "1a3c5e7b-9d2f-4e6a-8c1b-3e5a7c9d1f48",
+      "slug": "fourviere-8-decembre",
+      "titre": "Fourvière, le 8 décembre",
+      "categorie": "patrimoine_vivant_traditions",
+      "epoques": [
+        "xixe_siecle"
+      ],
+      "sources": [
+        "aml-carte-postale-fourviere-illuminee"
+      ],
+      "localisation": {
+        "lat": 45.7622,
+        "lon": 4.8226
+      },
+      "contenu_narratif": {
+        "teaser": "Une statue dorée attendue en septembre, une crue, une fête repoussée en décembre : la Fête des Lumières est née d’un contretemps.",
+        "narration": "Sur la colline de Fourvière, lève les yeux : une statue dorée de la\nVierge brille au-dessus de toi et regarde la ville. Son arrivée ici\ndevait être une grande fête.\n\nL’inauguration est prévue pour le 8 septembre 1852. Mais une crue\nsurvient, et il faut tout repousser. La nouvelle date est fixée au 8\ndécembre 1852.\n\nCe soir-là, les Lyonnais posent des lumignons, de petites bougies,\nsur le rebord de leurs fenêtres. La ville entière s’illumine pour\nsaluer la statue. Une tradition vient de naître : chaque année, le 8\ndécembre, Lyon allume ses fenêtres.\n\nLes cartes postales du début du XXe siècle en gardent la trace. Sur\nl’une d’elles, conservée aux Archives municipales, la colline de\nFourvière brille dans la nuit, pendant les illuminations du 8\ndécembre. Aujourd’hui, la Fête des Lumières attire du monde bien\nau-delà de Lyon.\n\nSi tu passes un 8 décembre, lève les yeux vers les fenêtres autour de\ntoi : il y a de grandes chances qu’un lumignon y brûle encore.\n",
+        "post_narratif": [
+          {
+            "type": "le_saviez_vous",
+            "texte": "Le saviez-vous. Un lumignon, c’est une petite bougie posée dans un verre, souvent coloré, pour qu’elle tienne au vent sur le rebord de la fenêtre."
+          }
+        ]
+      }
+    },
+    {
+      "id": "3f6e2b19-7a4c-4c8d-9e15-6d2a8b0c4e71",
+      "slug": "palais-de-la-bourse",
+      "titre": "Le palais de la Bourse",
+      "categorie": "architecture",
+      "epoques": [
+        "xixe_siecle"
+      ],
+      "sources": [
+        "aml-dardel-palais-du-commerce"
+      ],
+      "localisation": {
+        "lat": 45.7633,
+        "lon": 4.8367
+      },
+      "contenu_narratif": {
+        "teaser": "Cent soixante-douze fenêtres, une façade d’apparat et un empereur à l’inauguration : ici, Lyon a voulu montrer ce que pesait son commerce.",
+        "narration": "Recule de quelques pas, place de la Bourse, et lève les yeux. La\nfaçade est longue, chargée, presque théâtrale. Ce n’est pas un palais\nde roi : c’est un palais pour le commerce.\n\nAu milieu du XIXe siècle, Lyon veut un palais pour son commerce.\nNapoléon III nomme René Dardel architecte en chef du chantier, et les\ntravaux commencent le 15 mars 1856.\n\nAux Archives municipales, on garde encore son projet pour la façade\nsud. Le bâtiment qui en sort mesure près de 58 mètres de large sur 64\nde long, et il est percé de 172 fenêtres.\n\nLe 25 août 1860, Napoléon III et l’impératrice Eugénie viennent\neux-mêmes l’inaugurer. Le palais, propriété de la ville, accueille au\nfil du temps plusieurs fonctions, mais il garde le nom de ce qu’il\nmontrait d’abord : la puissance marchande de Lyon.\n\nLa prochaine fois que tu passes devant, compte les fenêtres d’une\nseule façade : tu verras vite que le chiffre n’a rien d’exagéré.\n",
+        "post_narratif": [
+          {
+            "type": "le_saviez_vous",
+            "texte": "Le saviez-vous. Sur le projet de son architecte, le bâtiment s’appelle « palais du Commerce ». Les Lyonnais, eux, disent le palais de la Bourse."
+          }
+        ]
+      }
+    },
+    {
+      "id": "0d9b8a3e-6c2f-4f1e-9a57-3b8e1c4d2f60",
+      "slug": "place-des-terreaux",
+      "titre": "La place des Terreaux",
+      "categorie": "classique",
+      "epoques": [
+        "epoque_moderne"
+      ],
+      "sources": [
+        "bml-silvestre-place-des-terreaux"
+      ],
+      "localisation": {
+        "lat": 45.7674,
+        "lon": 4.8336
+      },
+      "contenu_narratif": {
+        "teaser": "Sous tes pieds, il y avait un fossé qui coupait la Presqu’île, et c’est son talus de terre qui a donné son nom à la place.",
+        "narration": "Tu es au milieu de la place des Terreaux, face à l’Hôtel de Ville. Le\nsol est plat, pavé, largement ouvert. Difficile d’imaginer qu’ici, il\ny a cinq siècles, la ville s’arrêtait au bord d’un fossé.\n\nAux XVe et XVIe siècles, un fossé coupait la Presqu’île d’un fleuve à\nl’autre, entre le Rhône et la Saône, et un talus de terre le bordait,\nsur la partie sud de la place actuelle. C’est de cette terre que la\nplace tient son nom : les « terreaux ».\n\nLe quartier n’est pourtant pas né d’hier. Une abbaye, Saint-Pierre, y\nest fondée bien plus tôt, et au XIVe siècle les abords deviennent un\nbourg fortifié, aux rues pavées. Puis le fossé est comblé, et\nl’espace gagné devient une place.\n\nAu XVIIe siècle, un graveur, attribué à Israël Silvestre, dessine la\nplace en perspective, avec en majesté la façade de la Maison de Ville,\nl’ancêtre de l’Hôtel de Ville que tu as devant toi. La place est\ndevenue le cœur politique de la ville, l’endroit où l’on regarde le\npouvoir en face. Au XVIIIe siècle, c’est l’une des grandes places\npubliques de Lyon.\n\nRegarde le sol encore une fois : ce que tu prenais pour une simple\nesplanade est un fossé qui a changé de vie.\n",
+        "post_narratif": [
+          {
+            "type": "le_saviez_vous",
+            "texte": "Le saviez-vous. Sur le côté sud de la place, le palais Saint-Pierre abrite depuis 1803 le musée des Beaux-Arts de Lyon, installé dans l’ancienne abbaye."
+          }
+        ]
+      }
+    },
+    {
+      "id": "2e8f1a4b-9c6d-4b3e-b5a2-7f0c1d9e8a63",
+      "slug": "theatre-des-celestins",
+      "titre": "Le théâtre des Célestins",
+      "categorie": "evenement",
+      "epoques": [
+        "xixe_siecle"
+      ],
+      "sources": [
+        "le-progres-1871-incendie-des-celestins",
+        "gravure-incendie-des-celestins"
+      ],
+      "localisation": {
+        "lat": 45.76,
+        "lon": 4.8318
+      },
+      "contenu_narratif": {
+        "teaser": "Une nuit, le théâtre brûle jusqu’aux murs. Le lendemain, Le Progrès écrit : « le théâtre des Célestins n’existe plus ».",
+        "narration": "La façade claire du théâtre ferme la place des Célestins. Elle a l’air\nlà depuis toujours. Pourtant, une nuit de 1871, il n’en restait\npresque rien.\n\nLe spectacle du samedi soir vient de finir, la salle s’est vidée. Peu\naprès, vers minuit, le feu se déclare. Au matin, Le Progrès, le\nquotidien de Lyon, raconte la scène : un incendie a « entièrement\ndétruit ce théâtre », dont il ne reste que les quatre murs et des\ndébris fumants. Le journaliste frémit à l’idée de ce qui serait\narrivé si la salle avait été pleine.\n\nAutour, c’est la panique. Les habitants des maisons voisines\ndéménagent en hâte, et leurs meubles s’entassent dans la rue. Des\nvoleurs tentent d’en profiter : on en arrête cinq ou six sur le fait.\nIl n’y a pas de mort, mais au moins huit blessés. Rien, ou presque, de\nla salle n’a pu être sauvé, et les artistes sont durement éprouvés. La ville,\npropriétaire du théâtre, est couverte par son assurance.\n\nLe théâtre renaît, et l’architecte Gaspard André, celui de la\nfontaine des Jacobins, participe à sa reconstruction. Le feu revient\npourtant : une gravure de la presse illustrée montre encore les\nruines de la salle après un incendie, dans la nuit du 25 au 26 mai\n1881.\n\nCe soir encore, la salle se videra vers minuit, comme ce samedi-là.\nLa façade, elle, sera toujours là.\n",
+        "post_narratif": [
+          {
+            "type": "le_saviez_vous",
+            "texte": "Le saviez-vous. L’article du Progrès s’ouvre sur une adresse aux muses : « Muses du vaudeville et de la comédie, pleurez le deuil, le théâtre des Célestins n’existe plus. »"
+          }
+        ]
       }
     }
   ]

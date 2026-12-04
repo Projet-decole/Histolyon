@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/icones/icone.dart';
+import '../../../core/navigation/bouton_retour.dart';
 import '../../../core/router/route_names.dart';
 import '../domain/fiche_pin.dart';
+import 'recit_qui_s_ecrit.dart';
 
 /// Consultation approfondie d'un pin (CAP-D2.5, ECR-PIN-CONSULTATION-APPROFONDIE),
 /// ouverte au-dessus des onglets : en-tête, récit, encarts, puis « Sources »,
@@ -46,7 +49,7 @@ class _PinEcranState extends ConsumerState<PinEcran> {
     final fiche = ref.watch(fichePinProvider(widget.slug));
     if (fiche.value is FicheRetiree) _fermerPinRetire();
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(leading: const BoutonRetour()),
       body: switch (fiche) {
         AsyncData(value: FicheDisponible() && final f) => _Fiche(f),
         AsyncError() => _Erreur(
@@ -99,13 +102,21 @@ class _Erreur extends StatelessWidget {
   }
 }
 
-class _Fiche extends StatelessWidget {
+class _Fiche extends StatefulWidget {
   const _Fiche(this.fiche);
 
   final FicheDisponible fiche;
 
   @override
+  State<_Fiche> createState() => _FicheState();
+}
+
+class _FicheState extends State<_Fiche> {
+  bool _recitEcrit = false;
+
+  @override
   Widget build(BuildContext context) {
+    final fiche = widget.fiche;
     final pin = fiche.pin;
     return ListView(
       padding: const EdgeInsets.fromLTRB(
@@ -122,27 +133,44 @@ class _Fiche extends StatelessWidget {
           spacing: TOK_SPACE_SM,
           runSpacing: TOK_SPACE_SM,
           children: [
-            _Chip(pin.categorie),
+            _Chip(pin.categorie, icone: Icone.pourCategorie(pin.categorieSlug)),
             for (final e in pin.epoqueLibelles) _Chip(e),
           ],
         ),
         const SizedBox(height: TOK_SPACE_XL),
-        // Récit : pas de libellé de section, le récit est l'écran.
-        for (final paragraphe in _paragraphes(pin.narration))
-          Padding(
-            padding: const EdgeInsets.only(bottom: TOK_SPACE_LG),
-            child: Text(paragraphe, style: TOK_TYPO_BODY_LG),
+        // Récit : pas de libellé de section, le récit est l'écran. Il
+        // s'écrit sous les yeux du lecteur (#204).
+        RecitQuiSEcrit(
+          paragraphes: _paragraphes(pin.narration),
+          style: TOK_TYPO_BODY_LG,
+          onTermine: () => setState(() => _recitEcrit = true),
+        ),
+        // Encarts, « Voir en 3D » et sources viennent une fois le récit
+        // écrit ; invisibles, ils ne réagissent pas au toucher.
+        IgnorePointer(
+          ignoring: !_recitEcrit,
+          child: AnimatedOpacity(
+            opacity: _recitEcrit ? 1 : 0,
+            duration: const Duration(milliseconds: 250), // TOK-DUR-STANDARD
+            curve: const Cubic(0, 0, 0.2, 1), // TOK-CRV-EASE-OUT
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final fait in fiche.leSaviezVous) ...[
+                  _SaviezVous(fait),
+                  const SizedBox(height: TOK_SPACE_LG),
+                ],
+                // CAP-D8.1 : seulement si le pin a un modèle avec sa source.
+                if (fiche.modele3d case final m?) ...[
+                  _Voir3d(m),
+                  const SizedBox(height: TOK_SPACE_LG),
+                ],
+                const SizedBox(height: TOK_SPACE_MD),
+                _Sources(pin.sources),
+              ],
+            ),
           ),
-        for (final fait in fiche.leSaviezVous) ...[
-          _SaviezVous(fait),
-          const SizedBox(height: TOK_SPACE_LG),
-        ],
-        if (fiche.modele3d case final m?) ...[
-          _Voir3d(m),
-          const SizedBox(height: TOK_SPACE_LG),
-        ],
-        const SizedBox(height: TOK_SPACE_MD),
-        _Sources(pin.sources),
+        ),
       ],
     );
   }
@@ -157,9 +185,12 @@ class _Fiche extends StatelessWidget {
 
 /// COMP-CHIP-CATEGORIE / COMP-CHIP-EPOQUE, en affichage seul au MVP.
 class _Chip extends StatelessWidget {
-  const _Chip(this.libelle);
+  const _Chip(this.libelle, {this.icone});
 
   final String libelle;
+
+  /// Icône de catégorie en 20 px (ICONES.md R2) ; aucune pour une époque.
+  final Icone? icone;
 
   @override
   Widget build(BuildContext context) {
@@ -172,7 +203,20 @@ class _Chip extends StatelessWidget {
         color: TOK_COLOR_FOND_SECONDAIRE,
         borderRadius: BorderRadius.circular(TOK_RADIUS_PILL),
       ),
-      child: Text(libelle, style: TOK_TYPO_UI_MD),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icone case final icone?) ...[
+            IconeApp(
+              icone,
+              taille: TailleIcone.md,
+              couleur: TOK_COLOR_TEXTE_PRINCIPAL,
+            ),
+            const SizedBox(width: TOK_SPACE_XS),
+          ],
+          Text(libelle, style: TOK_TYPO_UI_MD),
+        ],
+      ),
     );
   }
 }
@@ -196,7 +240,10 @@ class _SaviezVous extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.lightbulb_outline, color: TOK_COLOR_OR_ACCENT),
+              const IconeApp(
+                Icone.uiLeSaviezVous,
+                couleur: TOK_COLOR_TEXTE_SECONDAIRE,
+              ),
               const SizedBox(width: TOK_SPACE_SM),
               Text('Le saviez-vous', style: TOK_TYPO_UI_LG),
             ],
@@ -230,8 +277,9 @@ class _Voir3d extends StatelessWidget {
           queryParameters: {
             'chemin': modele.chemin,
             'titre': modele.titre,
-            if (modele.attribution case final a?) 'attribution': a,
-            if (modele.echelle case final e?) 'echelle': e,
+            'attribution': ?modele.attribution,
+            'echelle': ?modele.echelle,
+            'source': ?modele.lienSource,
           },
         ),
       ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/icones/icone.dart';
 import '../../../core/models/failure.dart';
 import '../../../core/router/route_names.dart';
 import '../domain/favoris_provider.dart';
@@ -102,10 +103,10 @@ class _RangeeFavori extends StatelessWidget {
         color: TOK_COLOR_FONCTIONNEL_ERREUR,
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.symmetric(horizontal: TOK_SPACE_XL),
-        child: const Icon(
-          Icons.delete_outline,
-          color: TOK_COLOR_BLANC_NARRATIF,
-          semanticLabel: 'Retirer',
+        child: const IconeApp(
+          Icone.uiSupprimer,
+          couleur: TOK_COLOR_BLANC_NARRATIF,
+          libelle: 'Retirer',
         ),
       ),
       child: ListTile(
@@ -113,9 +114,9 @@ class _RangeeFavori extends StatelessWidget {
           horizontal: TOK_SPACE_LG,
           vertical: TOK_SPACE_XS,
         ),
-        leading: Icon(
-          estPin ? Icons.place_outlined : Icons.route_outlined,
-          color: TOK_COLOR_TEXTE_SECONDAIRE,
+        leading: IconeApp(
+          estPin ? Icone.uiLieu : Icone.uiSectionParcours,
+          couleur: TOK_COLOR_TEXTE_SECONDAIRE,
         ),
         title: Text(
           favori.cibleId,
@@ -137,7 +138,7 @@ class _RangeeFavori extends StatelessWidget {
         ),
         trailing: IconButton(
           tooltip: 'Retirer des favoris',
-          icon: const Icon(Icons.favorite_border, color: TOK_COLOR_PRIMARY),
+          icon: const IconeApp(Icone.uiFavori, couleur: TOK_COLOR_PRIMARY),
           onPressed: onRetirer,
         ),
       ),
@@ -162,10 +163,10 @@ class _FavorisVides extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.favorite_border,
-              size: TOK_SPACE_XXXL,
-              color: TOK_COLOR_TEXTE_TERTIAIRE,
+            const IconeApp(
+              Icone.uiFavori,
+              taille: TailleIcone.etatVide,
+              couleur: TOK_COLOR_TEXTE_TERTIAIRE,
             ),
             const SizedBox(height: TOK_SPACE_LG),
             Text(

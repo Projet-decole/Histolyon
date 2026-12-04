@@ -4,7 +4,7 @@ type: document
 titre: "Tokens visuels : règles d’usage"
 statut: mvp
 liens:
-  decisions: [DEC-12, DEC-81]
+  decisions: [DEC-12, DEC-81, DEC-113]
   questions: [QO-801]
 anciens_ids: []
 sources:
@@ -15,7 +15,7 @@ sources:
   - conception/15-maquette.md:49
   - packages/design_tokens/lib/src/colors.dart:1
   - packages/design_tokens/lib/src/typography.dart:1
-derniere_verif: 2026-10-24
+derniere_verif: 2026-12-02
 ---
 
 # Tokens visuels : règles d’usage
@@ -61,7 +61,7 @@ Titres, récit et texte d’interface sur fond clair. Sert aussi de base aux omb
 Libellés, métadonnées, dates, sous-titres, citations.
 
 ## TOK-COLOR-TEXTE-TERTIAIRE — Sable
-Placeholders, états inactifs (section de navigation non active). Contraste faible : jamais pour une information critique, basculer vers `TOK-COLOR-TEXTE-SECONDAIRE`.
+Placeholders, états désactivés. Plus pour la navigation inactive, en brun doux (DEC-113). Contraste faible (3,2:1 sur parchemin) : jamais pour une information critique, basculer vers `TOK-COLOR-TEXTE-SECONDAIRE`.
 
 ## TOK-COLOR-OR-ACCENT — Or lyonnais
 Filets et accents décoratifs seulement. Texte interdit (contraste insuffisant). Ne signale pas le caractère « éditorial ».
@@ -99,7 +99,7 @@ Titres uniquement, jamais le texte courant. Graisses 700 et 800. Repli : Georgia
 Récit long ; italique pour les citations. Graisses 400 et 600. Repli : Georgia, puis serif système.
 
 ## TOK-FONT-INTERFACE — Inter
-Libellés, boutons, métadonnées, navigation. Graisses 400 et 500. Jamais pour un titre éditorial.
+Libellés, boutons, métadonnées, navigation. Graisses 400 et 500, et 700 pour une seule exception : les noms de la plage choisie au-dessus du slider d’époques (décision du 02/12/2026, CAP-D1.2 R5). Jamais pour un titre éditorial.
 
 ## Échelle typographique
 Chaque texte de l’app utilise un de ces 12 tokens (fonte, taille, graisse, interligne dans le package).

@@ -47,6 +47,33 @@ final class EpoqueContenu {
   final int ordre;
 }
 
+/// Une période : regroupe des époques contiguës (DEC-112).
+final class PeriodeContenu {
+  const PeriodeContenu({
+    required this.id,
+    required this.slug,
+    required this.libelle,
+    required this.ordre,
+    required this.epoques,
+  });
+
+  factory PeriodeContenu.depuisJson(Map<String, dynamic> j) => PeriodeContenu(
+    id: j['id'] as String,
+    slug: j['slug'] as String,
+    libelle: j['libelle'] as String,
+    ordre: j['ordre'] as int,
+    epoques: List<String>.from(j['epoques'] as List),
+  );
+
+  final String id;
+  final String slug;
+  final String libelle;
+  final int ordre;
+
+  /// Slugs de ses époques, dans l'ordre du slider.
+  final List<String> epoques;
+}
+
 final class CategorieContenu {
   const CategorieContenu({
     required this.id,
@@ -210,6 +237,7 @@ final class PinContenu {
 final class ContenuEmbarque {
   const ContenuEmbarque({
     required this.epoques,
+    this.periodes = const [],
     required this.categories,
     required this.sources,
     required this.pins,
@@ -222,6 +250,9 @@ final class ContenuEmbarque {
     ];
     return ContenuEmbarque(
       epoques: liste('epoques', EpoqueContenu.depuisJson),
+      periodes: j.containsKey('periodes')
+          ? liste('periodes', PeriodeContenu.depuisJson)
+          : const [],
       categories: liste('categories', CategorieContenu.depuisJson),
       sources: liste('sources', SourceContenu.depuisJson),
       pins: liste('pins', PinContenu.depuisJson),
@@ -229,6 +260,9 @@ final class ContenuEmbarque {
   }
 
   final List<EpoqueContenu> epoques;
+
+  /// Regroupement des époques en périodes (DEC-112).
+  final List<PeriodeContenu> periodes;
   final List<CategorieContenu> categories;
   final List<SourceContenu> sources;
   final List<PinContenu> pins;
@@ -247,7 +281,13 @@ class ChargeurContenu {
     final cache = _cache;
     if (cache != null) return cache;
     try {
-      final texte = await _bundle.loadString(cheminContenuEmbarque);
+      // Le cache est ici (`_cache`), pas dans l'AssetBundle : celui de
+      // `rootBundle` survit d'un test de widget à l'autre et y garde un
+      // chargement resté en suspens.
+      final texte = await _bundle.loadString(
+        cheminContenuEmbarque,
+        cache: false,
+      );
       return _cache = ContenuEmbarque.depuisJson(texte);
     } catch (e) {
       throw ContenuIndisponible('contenu embarqué illisible : $e');
