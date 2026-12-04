@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:mobile/core/icones/icone.dart';
 import 'package:mobile/core/models/failure.dart';
 import 'package:mobile/core/router/route_names.dart';
 import 'package:mobile/features/pins/data/pins_repository.dart';
@@ -142,4 +143,35 @@ void main() {
       expect(find.byType(PinEcran), findsNothing);
     },
   );
+
+  testWidgets('ouverte depuis la carte, le retour y revient', (tester) async {
+    await _monter(tester, RepositoryFactice(Ok(pinFactice())));
+
+    await tester.tap(find.byTooltip('Retour'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('carte factice'), findsOneWidget);
+  });
+
+  testWidgets('ouverte par un lien direct, la fiche a quand même un retour', (
+    tester,
+  ) async {
+    await _monter(
+      tester,
+      RepositoryFactice(Ok(pinFactice())),
+      lienDirect: true,
+    );
+
+    await tester.tap(find.byTooltip('Retour'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('carte factice'), findsOneWidget);
+  });
+
+  testWidgets('la pastille de catégorie porte son icône', (tester) async {
+    await _monter(tester, RepositoryFactice(Ok(pinFactice())));
+
+    final icones = tester.widgetList<IconeApp>(find.byType(IconeApp));
+    expect(icones.map((i) => i.icone), contains(Icone.catArchitecture));
+  });
 }

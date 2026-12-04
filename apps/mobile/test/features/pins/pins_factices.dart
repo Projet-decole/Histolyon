@@ -35,6 +35,7 @@ Pin pinFactice({
   slug: 'cour-des-voraces',
   titre: 'La Cour des Voraces',
   categorie: 'Architecture',
+  categorieSlug: 'architecture',
   epoques: const ['xixe_siecle'],
   epoqueLibelles: const ['XIXe siècle'],
   sources: sources,

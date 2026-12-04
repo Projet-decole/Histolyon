@@ -8,7 +8,7 @@ jalon: JAL-FU2
 liens:
   composants: [COMP-LIBELLE-TEXTE]
   ecrans: [ECR-CARTE-PRINCIPALE]
-  decisions: [DEC-02]
+  decisions: [DEC-02, DEC-114]
 anciens_ids: [comp-cluster-densite]
 sources:
   - conception/10-composants/03-fonctionnels.yaml:201
@@ -26,7 +26,7 @@ Regroupe visuellement des pins quand leur densité est élevée à un niveau de 
 - États : défaut, pressé.
 
 ## Composition
-- `compteur` (1) : COMP-LIBELLE-TEXTE, abrégé au-delà d’un seuil (seuil non fixé : QO-503).
+- `compteur` (1) : COMP-LIBELLE-TEXTE, nombre exact jusqu’à 99, puis « 99+ » (DEC-114).
 
 ## Tokens
 Couleur héritée de COMP-PIN : TOK-COLOR-PIN-EDITORIAL. Contour TOK-COLOR-CONTOUR-VERIFICATION.
