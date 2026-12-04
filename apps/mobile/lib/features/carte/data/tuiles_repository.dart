@@ -13,8 +13,8 @@ part 'tuiles_repository.g.dart';
 const _log = AppLogger('carte');
 
 /// Fichier de tuiles de Lyon embarqué dans l'app (DEC-04, DEC-110). Il n'est
-/// pas versionné (`*.pmtiles` ignoré) : il est produit par l'extraction
-/// décrite dans DEC-110 (ticket des tuiles embarquées, #131).
+/// pas versionné (`*.pmtiles` ignoré) : il est produit par
+/// `dart run tools/tuiles.dart` (#131, DEC-110).
 const assetTuiles = 'assets/carte/lyon.pmtiles';
 
 /// Fournit à MapLibre un chemin de fichier vers les tuiles embarquées.

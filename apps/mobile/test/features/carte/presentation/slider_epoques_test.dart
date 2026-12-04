@@ -52,6 +52,15 @@ Offset _poignee(WidgetTester tester, int i) =>
 Future<double> _pas(WidgetTester tester) async =>
     (_poignee(tester, 1).dx - _poignee(tester, 0).dx).abs() / 2;
 
+/// Un texte de l'étiquette des dates, sous le rail (la rangée de noms au-dessus
+/// du rail peut afficher les mêmes époques).
+Finder _dansLesDates(String texte, [String bloc = 'dates-plage']) =>
+    find.descendant(
+      of: find.byKey(Key(bloc)),
+      matching: find.text(texte),
+      matchRoot: true,
+    );
+
 double _opaciteTitre(WidgetTester tester) => tester
     .widget<AnimatedOpacity>(
       find.ancestor(
@@ -68,7 +77,8 @@ void main() {
     await _monter(tester);
 
     expect(_poignee(tester, 0).dx, lessThan(_poignee(tester, 1).dx));
-    expect(find.text('Époque A – Époque C'), findsOneWidget);
+    expect(_dansLesDates('50 av. J.-C.', 'dates-debut'), findsOneWidget);
+    expect(_dansLesDates('30', 'dates-fin'), findsOneWidget);
     expect(_opaciteTitre(tester), 0);
   });
 
@@ -77,18 +87,20 @@ void main() {
 
     expect(find.text('Période 1'), findsOneWidget);
     expect(_opaciteTitre(tester), 1);
-    expect(find.text('Époque A – Époque B'), findsOneWidget);
+    expect(_dansLesDates('50 av. J.-C.', 'dates-debut'), findsOneWidget);
+    expect(_dansLesDates('20', 'dates-fin'), findsOneWidget);
   });
 
-  testWidgets('une seule époque : poignées superposées, un seul libellé', (
-    tester,
-  ) async {
-    await _monter(tester, plage: (depuis: 'c', jusqua: 'c'));
+  testWidgets(
+    'une seule époque : poignées superposées, un seul bloc de dates',
+    (tester) async {
+      await _monter(tester, plage: (depuis: 'c', jusqua: 'c'));
 
-    expect(_poignee(tester, 0), _poignee(tester, 1));
-    expect(find.text('Époque C'), findsOneWidget);
-    expect(find.text('Période 2'), findsOneWidget);
-  });
+      expect(_poignee(tester, 0), _poignee(tester, 1));
+      expect(_dansLesDates('20 – 30'), findsOneWidget);
+      expect(find.text('Période 2'), findsOneWidget);
+    },
+  );
 
   testWidgets('à la relâche, la poignée se cale et la plage est partagée', (
     tester,
@@ -135,23 +147,32 @@ void main() {
     await tester.pump();
 
     expect(container.read(plageEpoquesSelectionProvider), isNull);
-    expect(find.text('Époque C'), findsOneWidget);
+    expect(_dansLesDates('20 – 30'), findsOneWidget);
 
     await geste.up();
     await tester.pumpAndSettle();
   });
 
-  testWidgets('les dates suivent les poignées', (tester) async {
+  testWidgets('chaque poignée a sa date juste en dessous', (tester) async {
     await _monter(tester, plage: (depuis: 'b', jusqua: 'c'));
 
-    final etiquette = tester.getCenter(find.byKey(const Key('dates-plage')));
-    final milieu = (_poignee(tester, 0).dx + _poignee(tester, 1).dx) / 2;
-    expect(etiquette.dx, moreOrLessEquals(milieu, epsilon: 1));
+    // Chaque poignée est au-dessus de son bloc (centré dessous, ou décalé
+    // pour rester dans la carte près d'un bord).
+    final debut = tester.getRect(find.byKey(const Key('dates-debut')));
+    final fin = tester.getRect(find.byKey(const Key('dates-fin')));
+    final x0 = _poignee(tester, 0).dx;
+    final x1 = _poignee(tester, 1).dx;
+    expect(x0, inInclusiveRange(debut.left, debut.right));
+    expect(x1, inInclusiveRange(fin.left, fin.right));
+    expect(debut.right, lessThan(fin.left));
+    expect(_dansLesDates('10', 'dates-debut'), findsOneWidget);
+    expect(_dansLesDates('30', 'dates-fin'), findsOneWidget);
   });
 
   testWidgets('les dates de la frise, avant J.-C. compris', (tester) async {
     await _monter(tester);
-    expect(find.text('50 av. J.-C. – 30'), findsOneWidget);
+    expect(_dansLesDates('50 av. J.-C.', 'dates-debut'), findsOneWidget);
+    expect(_dansLesDates('30', 'dates-fin'), findsOneWidget);
   });
 
   testWidgets('les dates d’une seule époque', (tester) async {
@@ -170,4 +191,25 @@ void main() {
     expect(find.bySemanticsLabel('Fin de la plage : Époque B'), findsOneWidget);
     semantique.dispose();
   });
+
+  testWidgets(
+    'les noms sont tous au-dessus du rail, ceux de la plage en gras',
+    (tester) async {
+      await _monter(tester, plage: (depuis: 'b', jusqua: 'c'));
+
+      Text nom(String texte) => tester.widget<Text>(
+        find.descendant(
+          of: find.byKey(const Key('etiquettes-frise')),
+          matching: find.text(texte),
+        ),
+      );
+      expect(nom('Époque B').style?.fontWeight, FontWeight.w700);
+      expect(nom('Époque C').style?.fontWeight, FontWeight.w700);
+      expect(nom('Époque A').style?.fontWeight, FontWeight.w400);
+      // Même couleur pour tous : seule la graisse distingue la plage.
+      expect(nom('Époque B').style?.color, nom('Époque A').style?.color);
+      // Plus aucun nom d'époque sous le rail.
+      expect(_dansLesDates('Époque B', 'dates-debut'), findsNothing);
+    },
+  );
 }
