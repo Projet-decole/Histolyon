@@ -32,6 +32,11 @@ const _vitesseLancer = 600.0;
 /// `0,998 / (1 - 0,998) / 1000` (« Designing Fluid Interfaces », WWDC 2018).
 const _elanParVitesse = 0.998 / (1 - 0.998) / 1000;
 
+/// Lancée vers l'intérieur de la plage, vers l'autre poignée, la poignée n'a
+/// que très peu d'élan : la décélération rapide d'iOS (0,99 par
+/// milliseconde), dix fois moins de distance (DEC-118).
+const _elanInterieurParVitesse = 0.99 / (1 - 0.99) / 1000;
+
 /// Poignée de la maquette (ECR-CARTE-PRINCIPALE--nominal_charge) : 24 pt à
 /// l'œil, cerclage blanc de 3 pt ; zone de prise de 48 dp (cible tactile
 /// minimale, `apple-design` › accessibility).
@@ -369,10 +374,21 @@ class _SliderEpoquesState extends ConsumerState<SliderEpoques>
             if (tenue != null && vitesse.abs() > _vitesseLancer) {
               // Sur sa lancée (R15) : la destination se projette depuis le
               // doigt, dans la frise visible au lâcher, sans s'y limiter.
-              final destination = _Geometrie(
+              // Vers l'autre poignée, très peu d'élan, et elle s'y arrête.
+              final autre = _positions[1 - tenue];
+              final interieur = (autre - _positions[tenue]) * vitesse > 0;
+              final elan = interieur
+                  ? _elanInterieurParVitesse
+                  : _elanParVitesse;
+              var destination = _Geometrie(
                 _largeur,
                 _fenetre!,
-              ).positionBrute(_doigt + vitesse * _elanParVitesse);
+              ).positionBrute(_doigt + vitesse * elan);
+              if (interieur) {
+                destination = vitesse > 0
+                    ? math.min(destination, autre)
+                    : math.max(destination, autre);
+              }
               _caler(
                 lancee: tenue,
                 destination: destination.clamp(0, _frise.dernier).toDouble(),
