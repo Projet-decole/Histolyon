@@ -44,3 +44,13 @@ Future<List<PinCarte>> pinsVisibles(Ref ref) async {
 }
 
 Duration? _sansNouvelEssai(int essai, Object erreur) => null;
+
+/// Le pin de l'aperçu (CAP-D2.4) : celui du pin courant de la session, ou
+/// `null` sans pin courant ou s'il est introuvable (R9 : pas d'aperçu).
+@riverpod
+Future<PinCarte?> pinSelectionne(Ref ref) async {
+  final slug = ref.watch(pinCourantProvider);
+  if (slug == null) return null;
+  final pins = await ref.watch(pinsCarteProvider.future);
+  return pins.where((p) => p.slug == slug).firstOrNull;
+}

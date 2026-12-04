@@ -98,3 +98,49 @@ final class PinsVisiblesProvider
 }
 
 String _$pinsVisiblesHash() => r'0a1804c638b0f832a4cf911daea8478b7e2c2698';
+
+/// Le pin de l'aperçu (CAP-D2.4) : celui du pin courant de la session, ou
+/// `null` sans pin courant ou s'il est introuvable (R9 : pas d'aperçu).
+
+@ProviderFor(pinSelectionne)
+final pinSelectionneProvider = PinSelectionneProvider._();
+
+/// Le pin de l'aperçu (CAP-D2.4) : celui du pin courant de la session, ou
+/// `null` sans pin courant ou s'il est introuvable (R9 : pas d'aperçu).
+
+final class PinSelectionneProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<PinCarte?>,
+          PinCarte?,
+          FutureOr<PinCarte?>
+        >
+    with $FutureModifier<PinCarte?>, $FutureProvider<PinCarte?> {
+  /// Le pin de l'aperçu (CAP-D2.4) : celui du pin courant de la session, ou
+  /// `null` sans pin courant ou s'il est introuvable (R9 : pas d'aperçu).
+  PinSelectionneProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'pinSelectionneProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$pinSelectionneHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<PinCarte?> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<PinCarte?> create(Ref ref) {
+    return pinSelectionne(ref);
+  }
+}
+
+String _$pinSelectionneHash() => r'9501e10f219eb3d8980387115d016eee57002837';
