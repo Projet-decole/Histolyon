@@ -9,7 +9,7 @@ derniere_verif: 2026-10-24
 
 # Registre des questions ouvertes
 
-Une question figure ici seulement si elle bloque encore une unité. Le détail (pourquoi, unité concernée, source) est dans le fichier `decisions/QO-<groupe>.md`. 52 questions.
+Une question figure ici seulement si elle bloque encore une unité. Le détail (pourquoi, unité concernée, source) est dans le fichier `decisions/QO-<groupe>.md`. 50 questions.
 
 | id | question | fichier |
 |---|---|---|
@@ -44,10 +44,8 @@ Une question figure ici seulement si elle bloque encore une unité. Le détail (
 | QO-303 | Transitions narratives entre étapes | groupe D3 |
 | QO-304 | Libellés à adapter au pas à pas | groupe D3 |
 | QO-401 | Le fichier du modèle 3D est-il embarqué ou téléchargé ? | groupe D8T |
-| QO-402 | Comment s’ouvre la liste des sources de la reconstitution ? | groupe D8T |
 | QO-403 | Que faire si l’appareil ne rend pas le modèle de façon fluide ? | groupe D8T |
 | QO-404 | Quelle ressource distante déclenche le bandeau hors ligne au MVP ? | groupe D8T |
-| QO-405 | Faut-il afficher une attribution pour le modèle de la fontaine de la place des Jacobins ? | groupe D8T |
 | QO-801 | Les trois fontes doivent-elles avoir une constante dans le package ? | groupe DESIGN |
 | QO-802 | Quel est le niveau de zoom initial de la carte ? | groupe DESIGN |
 | QO-803 | Quelle est l’emprise exacte du fichier de tuiles ? | groupe DESIGN |

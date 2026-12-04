@@ -65,7 +65,7 @@ Les rédacteurs ont consigné leurs contradictions en DEC-20 et suivants (plages
 2. Questions ouvertes qui bloquent l’implémentation : QO-401 / QO-203 (le modèle 3D est-il embarqué ? conflit avec la règle « jamais de `.glb` dans le dépôt »), QO-601 (cible d’une étape vue dans Drift), QO-105 (époque par défaut), QO-301 (reprise après fermeture).
 3. Bornes d’époques (`design/CARTE.md`, DEC-08) : reprises de `content/epoques/*.yaml`, « à valider par l’historienne ». Le libellé de `antiquite_romaine` est « Antiquité ».
 4. Les packs de CAP-D3.5, CAP-D2.1, CAP-D2.5 sont à 7,3–7,8 k : surveiller `ctx check`.
-5. `ENT-MEDIA` et `ENT-BADGE` en `s2` alors que le brief les listait dans le périmètre : à confirmer. Les droits du modèle 3D de la fontaine des Jacobins restent à vérifier (QO-405).
+5. `ENT-MEDIA` et `ENT-BADGE` en `s2` alors que le brief les listait dans le périmètre : à confirmer. Les droits du modèle 3D de la fontaine des Jacobins sont réglés : licence CC BY 4.0, attribution affichée (DEC-117).
 
 ## Images (P7)
 13 captures copiées de `produit/_import-figma/` (du dépôt principal, jamais commité) vers `ecrans/img/` avec les noms `ECR-<NOM>--<état>@2x.png` et liées dans les fiches. Frames manquantes : voir `design/MAQUETTE.md`.
