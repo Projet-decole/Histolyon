@@ -19,14 +19,19 @@ const _pin = PinCarte(
   lon: 4.8298,
 );
 
-Future<List<String>> _monter(WidgetTester tester) async {
+Future<List<String>> _monter(
+  WidgetTester tester, {
+  bool selectionne = false,
+}) async {
   final ouverts = <String>[];
   final routeur = GoRouter(
     routes: [
       GoRoute(
         path: '/',
-        builder: (_, _) => const Scaffold(
-          body: Center(child: PastillePin(pin: _pin)),
+        builder: (_, _) => Scaffold(
+          body: Center(
+            child: PastillePin(pin: _pin, selectionne: selectionne),
+          ),
         ),
       ),
       GoRoute(
@@ -90,5 +95,47 @@ void main() {
     final taille = tester.getSize(find.byType(PastillePin));
     expect(taille.width, greaterThanOrEqualTo(48));
     expect(taille.height, greaterThanOrEqualTo(48));
+  });
+
+  testWidgets('le pin apparaît en douceur, puis à sa taille', (tester) async {
+    await _monter(tester);
+
+    double opacite() => tester
+        .widget<Opacity>(
+          find
+              .descendant(
+                of: find.byType(PastillePin),
+                matching: find.byType(Opacity),
+              )
+              .first,
+        )
+        .opacity;
+    expect(opacite(), lessThan(1));
+    await tester.pumpAndSettle();
+    expect(opacite(), 1);
+  });
+
+  testWidgets("sélectionné, le pin grandit sur sa pointe", (tester) async {
+    await _monter(tester, selectionne: true);
+    await tester.pumpAndSettle();
+
+    final echelle = tester.widget<AnimatedScale>(find.byType(AnimatedScale));
+    expect(echelle.scale, greaterThan(1));
+    expect(echelle.alignment, Alignment.bottomCenter);
+  });
+
+  testWidgets("appuyé, le pin s'enfonce", (tester) async {
+    await _monter(tester);
+    await tester.pumpAndSettle();
+
+    final geste = await tester.startGesture(
+      tester.getCenter(find.byType(PastillePin)),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(
+      tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale,
+      lessThan(1),
+    );
+    await geste.cancel();
   });
 }

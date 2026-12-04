@@ -14,6 +14,8 @@ Bloque : le contenu de l’état « mode présentation » de ECR-CARTE-PRINCIPAL
 Bloque : l’accessibilité de CAP-D1.2 pour les personnes à déficience motrice (« à anticiper »). Aucune forme n’est décrite. Unité : CAP-D1.2. Source : conception/03-fonctionnalites/01-carte-exploration-temporelle.yaml:208.
 
 ## QO-104 — Vignette de couverture dans l’aperçu d’un pin
+Tranchée par DEC-115 (04/12/2026) : pas de vignette au MVP.
+
 Bloque : la composition de ECR-CARTE-APERCU-PIN. La source prévoit la vignette si un média existe ; DEC-03 écarte les images d’archives. Faut-il une image de couverture au MVP ? Unité : ECR-CARTE-APERCU-PIN. Source : conception/07-ecrans/carte/02-apercu-pin.yaml:28.
 
 ## QO-105 — Époque sélectionnée par défaut au lancement

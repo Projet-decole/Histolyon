@@ -10,8 +10,8 @@ liens:
   flux: [FLX-A3]
   composants: [COMP-APERCU-RAPIDE-PIN, COMP-CHIP-CATEGORIE, COMP-LIBELLE-TEXTE, COMP-BUTTON-PRIMARY]
   entites: [ENT-PIN, ENT-EPOQUE, ENT-CATEGORIE]
-  decisions: [DEC-02, DEC-03, DEC-04, DEC-14]
-  questions: [QO-104]
+  decisions: [DEC-02, DEC-03, DEC-04, DEC-14, DEC-115]
+  questions: []
 anciens_ids: [E-CARTE-APERCU-PIN]
 sources:
   - conception/07-ecrans/carte/02-apercu-pin.yaml:14
@@ -31,7 +31,7 @@ Panneau (COMP-APERCU-RAPIDE-PIN) au-dessus de la carte :
 - **Catégorie** (COMP-CHIP-CATEGORIE).
 - **Titre et époque** (COMP-LIBELLE-TEXTE) : une seule époque par pin (DEC-02).
 - **Teaser** (COMP-LIBELLE-TEXTE) : court extrait du récit, au tutoiement narratif (DEC-14).
-- **Vignette** : optionnelle, voir QO-104.
+- **Vignette** : aucune au MVP (DEC-115) ; le panneau se compose sans emplacement vide.
 - **Bouton « Voir le récit »** (COMP-BUTTON-PRIMARY) : ouvre la consultation approfondie (CAP-D2.5).
 
 ## États

@@ -9,8 +9,9 @@ part 'pins_carte_repository.g.dart';
 
 const _log = AppLogger('carte');
 
-/// Un pin tel que la carte le dessine (CAP-D2.1) : de quoi le placer, le
-/// filtrer par époque et le nommer, rien de son récit.
+/// Un pin tel que la carte le dessine (CAP-D2.1) et l'aperçoit (CAP-D2.4) :
+/// de quoi le placer, le filtrer, le nommer et le présenter en quelques
+/// secondes, sans son récit complet.
 final class PinCarte {
   const PinCarte({
     required this.slug,
@@ -20,6 +21,8 @@ final class PinCarte {
     required this.epoques,
     required this.lat,
     required this.lon,
+    this.epoqueLibelles = const [],
+    this.teaser = '',
   });
 
   final String slug;
@@ -35,6 +38,12 @@ final class PinCarte {
   final List<String> epoques;
   final double lat;
   final double lon;
+
+  /// Libellés des époques, pour l'aperçu (ex. « XIXe siècle »).
+  final List<String> epoqueLibelles;
+
+  /// Court extrait du récit, pour l'aperçu (CAP-D2.4 R3).
+  final String teaser;
 }
 
 /// Lit les pins à placer sur la carte dans le contenu embarqué (DEC-04).
@@ -51,7 +60,10 @@ class PinsCarteRepository {
       final categories = {
         for (final c in contenu.categories) c.slug: c.libelle,
       };
-      final epoques = {for (final e in contenu.epoques) e.slug};
+      final libellesEpoques = {
+        for (final e in contenu.epoques) e.slug: e.libelle,
+      };
+      final epoques = libellesEpoques.keys.toSet();
       return Ok([
         for (final p in contenu.pins)
           if (_place(p, categories, epoques))
@@ -66,6 +78,8 @@ class PinsCarteRepository {
               ],
               lat: p.localisation!.lat,
               lon: p.localisation!.lon,
+              epoqueLibelles: [for (final e in p.epoques) ?libellesEpoques[e]],
+              teaser: p.teaser,
             ),
       ]);
     } catch (e, pile) {
