@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -50,6 +51,16 @@ final class TuilesRepository {
   final Uri Function() adressePage;
 
   Future<Result<SourcesCarte>> sourcesCarte() async {
+    // Sur le web, le fichier est servi avec la page : MapLibre GL JS le lit
+    // par son URL, sans copie (DEC-119). Les assets Flutter sont servis sous
+    // `assets/` à côté de la page, d'où le double `assets/assets/`.
+    if (web) {
+      final assets = adressePage().resolve('assets/');
+      return Ok((
+        tuiles: 'pmtiles://${assets.resolve(assetTuiles)}',
+        glyphes: '${assets.resolve('assets/glyphes/')}{fontstack}/{range}.pbf',
+      ));
+    }
     try {
       final asset = await chargerAsset(assetTuiles);
       final dossier = await dossierApp();
@@ -60,7 +71,10 @@ final class TuilesRepository {
           flush: true,
         );
       }
-      return Ok((tuiles: 'pmtiles://file://${copie.path}', glyphes: ''));
+      return Ok((
+        tuiles: 'pmtiles://file://${copie.path}',
+        glyphes: glyphesAndroid,
+      ));
     } catch (e, pile) {
       _log.erreur('tuiles de la carte indisponibles', e, pile);
       return Err(InconnueFailure('Tuiles de la carte indisponibles : $e'));
@@ -74,4 +88,5 @@ Uri _adressePage() => Uri.base;
 TuilesRepository tuilesRepository(Ref ref) => TuilesRepository(
   chargerAsset: rootBundle.load,
   dossierApp: getApplicationSupportDirectory,
+  web: kIsWeb,
 );
