@@ -232,6 +232,14 @@
   ],
   "sources": [
     {
+      "id": "8c2d4e6f-1a3b-4c5d-8e9f-0a1b2c3d4e5f",
+      "slug": "aml-dardel-palais-du-commerce",
+      "type": "archive",
+      "reference": "René Dardel, « Projet du Palais du Commerce (Palais de la Bourse), façade sud », dessin d'architecte, 1856-1860",
+      "credit": "Archives municipales de Lyon",
+      "description": "Projet de la façade sud du palais du Commerce par son architecte. Établit l'architecte, la période du chantier et le parti de la façade."
+    },
+    {
       "id": "36b51f59-ca53-4c49-85dc-8fb8869b2f41",
       "slug": "musee-gadagne-canuts",
       "type": "autre",
@@ -283,6 +291,32 @@
           {
             "type": "le_saviez_vous",
             "texte": "Le saviez-vous. Lyon compte plusieurs centaines de traboules, surtout concentrées dans le Vieux Lyon et sur la colline de la Croix-Rousse. Beaucoup sont encore aujourd'hui des passages privés, ouverts au public à certaines heures ou lors d'occasions particulières."
+          }
+        ]
+      }
+    },
+    {
+      "id": "3f6e2b19-7a4c-4c8d-9e15-6d2a8b0c4e71",
+      "slug": "palais-de-la-bourse",
+      "titre": "Le palais de la Bourse",
+      "categorie": "architecture",
+      "epoques": [
+        "xixe_siecle"
+      ],
+      "sources": [
+        "aml-dardel-palais-du-commerce"
+      ],
+      "localisation": {
+        "lat": 45.7633,
+        "lon": 4.8367
+      },
+      "contenu_narratif": {
+        "teaser": "Cent soixante-douze fenêtres, une façade d’apparat et un empereur à l’inauguration : ici, Lyon a voulu montrer ce que pesait son commerce.",
+        "narration": "Recule de quelques pas, place de la Bourse, et lève les yeux. La\nfaçade est longue, chargée, presque théâtrale. Ce n’est pas un palais\nde roi : c’est un palais pour le commerce.\n\nAu milieu du XIXe siècle, Lyon veut un palais pour son commerce.\nNapoléon III nomme René Dardel architecte en chef du chantier, et les\ntravaux commencent le 15 mars 1856.\n\nAux Archives municipales, on garde encore son projet pour la façade\nsud. Le bâtiment qui en sort mesure près de 58 mètres de large sur 64\nde long, et il est percé de 172 fenêtres.\n\nLe 25 août 1860, Napoléon III et l’impératrice Eugénie viennent\neux-mêmes l’inaugurer. Le palais, propriété de la ville, accueille au\nfil du temps plusieurs fonctions, mais il garde le nom de ce qu’il\nmontrait d’abord : la puissance marchande de Lyon.\n\nLa prochaine fois que tu passes devant, compte les fenêtres d’une\nseule façade : tu verras vite que le chiffre n’a rien d’exagéré.\n",
+        "post_narratif": [
+          {
+            "type": "le_saviez_vous",
+            "texte": "Le saviez-vous. Sur le projet de son architecte, le bâtiment s’appelle « palais du Commerce ». Les Lyonnais, eux, disent le palais de la Bourse."
           }
         ]
       }
