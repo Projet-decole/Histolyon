@@ -29,7 +29,7 @@ Widget _ecran(PinCarte? pin, _Suivi suivi) => MaterialApp(
         PanneauApercu(
           pin: pin,
           onFermer: () => suivi.fermetures++,
-          onDeplier: (p) => suivi.deplies.add(p.slug),
+          onDeplier: (p) async => suivi.deplies.add(p.slug),
         ),
       ],
     ),
@@ -109,5 +109,30 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ApercuPin), findsNothing);
+  });
+
+  testWidgets("R6 : un autre pin met l'aperçu à jour sans le fermer", (
+    tester,
+  ) async {
+    final suivi = _Suivi();
+    await tester.pumpWidget(_ecran(_pin, suivi));
+    await tester.pumpAndSettle();
+
+    const autre = PinCarte(
+      slug: 'fourviere',
+      titre: 'Fourvière',
+      categorie: 'Architecture',
+      categorieSlug: 'architecture',
+      epoques: ['xixe_siecle'],
+      lat: 45.76,
+      lon: 4.82,
+    );
+    await tester.pumpWidget(_ecran(autre, suivi));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fourvière').hitTestable(), findsOneWidget);
+    expect(suivi.fermetures, 0);
+    expect(tester.takeException(), isNull);
   });
 }

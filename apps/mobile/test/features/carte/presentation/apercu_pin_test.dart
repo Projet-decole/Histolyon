@@ -31,7 +31,11 @@ Future<({List<String> ouverts, List<int> fermetures})> _monter(
         builder: (_, _) => Scaffold(
           body: Align(
             alignment: Alignment.bottomCenter,
-            child: ApercuPin(pin: _pin, onPoignee: () => fermetures.add(1)),
+            child: ApercuPin(
+              pin: _pin,
+              onPoignee: () => fermetures.add(1),
+              onVoirRecit: () => ouverts.add(_pin.slug),
+            ),
           ),
         ),
       ),

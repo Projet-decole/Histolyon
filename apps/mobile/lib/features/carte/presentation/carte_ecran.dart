@@ -61,7 +61,7 @@ class CarteEcran extends ConsumerWidget {
               child: PanneauApercu(
                 pin: pin,
                 onFermer: fermer,
-                onDeplier: (p) => context.pushNamed(
+                onDeplier: (p) => context.pushNamed<void>(
                   RouteNames.pin,
                   pathParameters: {'slug': p.slug},
                 ),
