@@ -237,10 +237,22 @@ String styleCarte(String cheminTuiles) => jsonEncode({
       'minzoom': 12,
       // Les quartiers seuls : arrondissements et ville chargeraient la vue
       // d'ensemble et passeraient sous les pins.
+      // Protomaps classe aussi les arrondissements en quartiers : écartés.
       'filter': [
-        '==',
-        ['get', 'kind'],
-        'neighbourhood',
+        'all',
+        [
+          '==',
+          ['get', 'kind'],
+          'neighbourhood',
+        ],
+        [
+          '!',
+          [
+            'in',
+            'rrondissement',
+            ['get', 'name'],
+          ],
+        ],
       ],
       'layout': {
         'text-field': _nom,
