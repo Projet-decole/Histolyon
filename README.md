@@ -4,20 +4,20 @@ Instantané du **2026-12-11**, calculé automatiquement depuis GitHub chaque sem
 
 ## Les jalons
 
-Débit des trois dernières semaines : **15.7** de charge par semaine. La fin prévue d'un jalon cumule le reste des jalons qui le précèdent.
+Débit des trois dernières semaines : **17.3** de charge par semaine. La fin prévue d'un jalon cumule le reste des jalons qui le précèdent.
 
 | Jalon | Terminé / total | Reste | Ajouté en cours | Fin prévue |
 |---|---|---|---|---|
 | J1 · Follow-up 2 (13/11) | 25 / 25 | 0 | 11 | 2026-12-11 |
-| J2 · Follow-up 3 (18/12) | 39 / 48 | 9 | 4 | 2026-12-16 |
-| J3 · Gel du MVP (21/01) | 9 / 37 | 28 | 2 | 2026-12-28 |
-| J4 · Oral et rendu (05-07/02) | 0 / 4 | 4 | 0 | 2026-12-30 |
-| S2 · Après le MVP | 0 / 3 | 3 | 0 | 2026-12-31 |
+| J2 · Follow-up 3 (18/12) | 44 / 48 | 4 | 4 | 2026-12-13 |
+| J3 · Gel du MVP (21/01) | 9 / 38 | 29 | 3 | 2026-12-25 |
+| J4 · Oral et rendu (05-07/02) | 0 / 4 | 4 | 0 | 2026-12-26 |
+| S2 · Après le MVP | 0 / 3 | 3 | 0 | 2026-12-28 |
 
 ## À surveiller
 
 - J1 · Follow-up 2 (13/11) : 11 de charge ajoutée en cours de jalon (44 %, seuil 10 %).
-- 17 ticket(s) sans mouvement depuis 14 jours.
+- 16 ticket(s) sans mouvement depuis 14 jours.
 
 ## Avancement
 
@@ -36,8 +36,8 @@ Chaque point est la fin prévue du MVP calculée cette semaine-là (reste divis�
 | Indicateur | Valeur |
 |---|---|
 | Temps de cycle médian (premier commit → fusion) | 0.1 j |
-| Âge du plus vieux ticket en cours | 28.2 j |
-| Tickets sans mouvement depuis 14 jours | 17 |
+| Âge du plus vieux ticket en cours | 28.5 j |
+| Tickets sans mouvement depuis 14 jours | 16 |
 | Délai médian avant la première relecture | 6.2 j |
 | PR fusionnées relues par une autre personne | 5 % |
 
@@ -71,7 +71,7 @@ Chaque point est la fin prévue du MVP calculée cette semaine-là (reste divis�
 | 2026-11-26 | 109 | 26 | 83 | 4.0 | 2027-04-21 | 1 | 0 | 100 % |
 | 2026-12-03 | 114 | 33 | 81 | 6.3 | 2027-03-03 | 3 | 7 | 96 % |
 | 2026-12-10 | 114 | 72 | 42 | 15.3 | 2026-12-30 | 25 | 39 | 100 % |
-| 2026-12-11 | 114 | 73 | 41 | 15.7 | 2026-12-30 | 9 | 7 | 100 % |
+| 2026-12-11 | 115 | 78 | 37 | 17.3 | 2026-12-26 | 1 | 6 | 100 % |
 
 ## Limites connues
 
