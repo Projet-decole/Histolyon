@@ -1,23 +1,23 @@
 # Suivi du projet — vue client
 
-Instantané du **2026-12-04**, calculé automatiquement depuis GitHub chaque semaine par `tools/suivi.dart` (workflow `suivi`). Ne pas éditer à la main. Les définitions sont celles de `docs/PROCESS.md` (§ Le suivi).
+Instantané du **2026-12-11**, calculé automatiquement depuis GitHub chaque semaine par `tools/suivi.dart` (workflow `suivi`). Ne pas éditer à la main. Les définitions sont celles de `docs/PROCESS.md` (§ Le suivi).
 
 ## Les jalons
 
-Débit des trois dernières semaines : **9.0** de charge par semaine. La fin prévue d'un jalon cumule le reste des jalons qui le précèdent.
+Débit des trois dernières semaines : **15.7** de charge par semaine. La fin prévue d'un jalon cumule le reste des jalons qui le précèdent.
 
 | Jalon | Terminé / total | Reste | Ajouté en cours | Fin prévue |
 |---|---|---|---|---|
-| J1 · Follow-up 2 (13/11) | 25 / 25 | 0 | 11 | 2026-12-04 |
-| J2 · Follow-up 3 (18/12) | 24 / 48 | 24 | 4 | 2026-12-23 |
-| J3 · Gel du MVP (21/01) | 2 / 37 | 35 | 2 | 2027-01-19 |
-| J4 · Oral et rendu (05-07/02) | 0 / 4 | 4 | 0 | 2027-01-22 |
-| S2 · Après le MVP | 0 / 3 | 3 | 0 | 2027-01-25 |
+| J1 · Follow-up 2 (13/11) | 25 / 25 | 0 | 11 | 2026-12-11 |
+| J2 · Follow-up 3 (18/12) | 39 / 48 | 9 | 4 | 2026-12-16 |
+| J3 · Gel du MVP (21/01) | 9 / 37 | 28 | 2 | 2026-12-28 |
+| J4 · Oral et rendu (05-07/02) | 0 / 4 | 4 | 0 | 2026-12-30 |
+| S2 · Après le MVP | 0 / 3 | 3 | 0 | 2026-12-31 |
 
 ## À surveiller
 
 - J1 · Follow-up 2 (13/11) : 11 de charge ajoutée en cours de jalon (44 %, seuil 10 %).
-- 18 ticket(s) sans mouvement depuis 14 jours.
+- 17 ticket(s) sans mouvement depuis 14 jours.
 
 ## Avancement
 
@@ -35,24 +35,24 @@ Chaque point est la fin prévue du MVP calculée cette semaine-là (reste divis�
 
 | Indicateur | Valeur |
 |---|---|
-| Temps de cycle médian (premier commit → fusion) | 1.9 j |
-| Âge du plus vieux ticket en cours | 21.2 j |
-| Tickets sans mouvement depuis 14 jours | 18 |
+| Temps de cycle médian (premier commit → fusion) | 0.1 j |
+| Âge du plus vieux ticket en cours | 28.2 j |
+| Tickets sans mouvement depuis 14 jours | 17 |
 | Délai médian avant la première relecture | 6.2 j |
-| PR fusionnées relues par une autre personne | 8 % |
+| PR fusionnées relues par une autre personne | 5 % |
 
 ## Qualité
 
 | Indicateur | Valeur |
 |---|---|
-| Tests (unité / widget / intégration / SQL) | 270 / 71 / 1 / 88 |
+| Tests (unité / widget / intégration / SQL) | 301 / 103 / 1 / 88 |
 | Couverture du code de l'app (`lib/`) | 91 % |
 | CI verte sur 4 semaines | 99 % |
 
 ## Contenu
 
-- Pins rédigés / relus / publiés : 0 / 0 / 0 (cible : 7 à 10)
-- Modèle 3D : droits
+- Pins rédigés / relus / publiés : 5 / 5 / 5 (cible : 7 à 10)
+- Modèle 3D : integre
 
 ## Semaine par semaine
 
@@ -70,7 +70,8 @@ Chaque point est la fin prévue du MVP calculée cette semaine-là (reste divis�
 | 2026-11-19 | 108 | 26 | 82 | 8.7 | 2027-01-25 | 6 | 12 | 100 % |
 | 2026-11-26 | 109 | 26 | 83 | 4.0 | 2027-04-21 | 1 | 0 | 100 % |
 | 2026-12-03 | 114 | 33 | 81 | 6.3 | 2027-03-03 | 3 | 7 | 96 % |
-| 2026-12-04 | 114 | 51 | 63 | 9.0 | 2027-01-22 | 12 | 25 | 99 % |
+| 2026-12-10 | 114 | 72 | 42 | 15.3 | 2026-12-30 | 25 | 39 | 100 % |
+| 2026-12-11 | 114 | 73 | 41 | 15.7 | 2026-12-30 | 9 | 7 | 100 % |
 
 ## Limites connues
 

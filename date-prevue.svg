@@ -6,29 +6,31 @@
 <rect x="514.0" y="14" width="12" height="12" fill="#1f6feb"/>
 <text x="530.0" y="24" fill="#24292f">Fin prévue</text>
 <line x1="72.0" y1="272.0" x2="696.0" y2="272.0" stroke="#d0d7de" stroke-width="1"/>
-<text x="66.0" y="272.0" dy="4" text-anchor="end" fill="#8c959f">2027-01-15</text>
+<text x="66.0" y="272.0" dy="4" text-anchor="end" fill="#8c959f">2026-12-23</text>
 <line x1="72.0" y1="216.0" x2="696.0" y2="216.0" stroke="#d0d7de" stroke-width="1"/>
-<text x="66.0" y="216.0" dy="4" text-anchor="end" fill="#8c959f">2027-02-10</text>
+<text x="66.0" y="216.0" dy="4" text-anchor="end" fill="#8c959f">2027-01-23</text>
 <line x1="72.0" y1="160.0" x2="696.0" y2="160.0" stroke="#d0d7de" stroke-width="1"/>
-<text x="66.0" y="160.0" dy="4" text-anchor="end" fill="#8c959f">2027-03-07</text>
+<text x="66.0" y="160.0" dy="4" text-anchor="end" fill="#8c959f">2027-02-24</text>
 <line x1="72.0" y1="104.0" x2="696.0" y2="104.0" stroke="#d0d7de" stroke-width="1"/>
-<text x="66.0" y="104.0" dy="4" text-anchor="end" fill="#8c959f">2027-04-02</text>
+<text x="66.0" y="104.0" dy="4" text-anchor="end" fill="#8c959f">2027-03-27</text>
 <line x1="72.0" y1="48.0" x2="696.0" y2="48.0" stroke="#d0d7de" stroke-width="1"/>
 <text x="66.0" y="48.0" dy="4" text-anchor="end" fill="#8c959f">2027-04-28</text>
 <text x="72.0" y="290.0" text-anchor="middle" fill="#8c959f">09-17</text>
-<text x="176.0" y="290.0" text-anchor="middle" fill="#8c959f">10-01</text>
-<text x="280.0" y="290.0" text-anchor="middle" fill="#8c959f">10-15</text>
-<text x="384.0" y="290.0" text-anchor="middle" fill="#8c959f">10-29</text>
-<text x="488.0" y="290.0" text-anchor="middle" fill="#8c959f">11-12</text>
-<text x="592.0" y="290.0" text-anchor="middle" fill="#8c959f">11-26</text>
-<text x="696.0" y="290.0" text-anchor="middle" fill="#8c959f">12-04</text>
-<line x1="72.0" y1="223.0" x2="696.0" y2="223.0" stroke="#d1801a" stroke-width="2" stroke-dasharray="6 4"/>
-<text x="696.0" y="223.0" dy="-6" text-anchor="end" fill="#d1801a">Échéance 2027-02-07</text>
-<circle cx="436.0" cy="135.5" r="3.5" fill="#1f6feb"/>
-<circle cx="488.0" cy="120.2" r="3.5" fill="#1f6feb"/>
-<circle cx="540.0" cy="251.4" r="3.5" fill="#1f6feb"/>
-<circle cx="592.0" cy="63.3" r="3.5" fill="#1f6feb"/>
-<circle cx="644.0" cy="170.5" r="3.5" fill="#1f6feb"/>
-<circle cx="696.0" cy="256.7" r="3.5" fill="#1f6feb"/>
-<polyline fill="none" stroke="#1f6feb" stroke-width="2.5" points="436.0,135.5 488.0,120.2 540.0,251.4 592.0,63.3 644.0,170.5 696.0,256.7"/>
+<text x="168.0" y="290.0" text-anchor="middle" fill="#8c959f">10-01</text>
+<text x="264.0" y="290.0" text-anchor="middle" fill="#8c959f">10-15</text>
+<text x="360.0" y="290.0" text-anchor="middle" fill="#8c959f">10-29</text>
+<text x="456.0" y="290.0" text-anchor="middle" fill="#8c959f">11-12</text>
+<text x="552.0" y="290.0" text-anchor="middle" fill="#8c959f">11-26</text>
+<text x="648.0" y="290.0" text-anchor="middle" fill="#8c959f">12-10</text>
+<text x="696.0" y="290.0" text-anchor="middle" fill="#8c959f">12-11</text>
+<line x1="72.0" y1="190.2" x2="696.0" y2="190.2" stroke="#d1801a" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="696.0" y="190.2" dy="-6" text-anchor="end" fill="#d1801a">Échéance 2027-02-07</text>
+<circle cx="408.0" cy="119.1" r="3.5" fill="#1f6feb"/>
+<circle cx="456.0" cy="106.7" r="3.5" fill="#1f6feb"/>
+<circle cx="504.0" cy="213.3" r="3.5" fill="#1f6feb"/>
+<circle cx="552.0" cy="60.4" r="3.5" fill="#1f6feb"/>
+<circle cx="600.0" cy="147.6" r="3.5" fill="#1f6feb"/>
+<circle cx="648.0" cy="259.6" r="3.5" fill="#1f6feb"/>
+<circle cx="696.0" cy="258.5" r="3.5" fill="#1f6feb"/>
+<polyline fill="none" stroke="#1f6feb" stroke-width="2.5" points="408.0,119.1 456.0,106.7 504.0,213.3 552.0,60.4 600.0,147.6 648.0,259.6 696.0,258.5"/>
 </svg>

@@ -16,12 +16,13 @@
 <line x1="72.0" y1="48.0" x2="696.0" y2="48.0" stroke="#d0d7de" stroke-width="1"/>
 <text x="66.0" y="48.0" dy="4" text-anchor="end" fill="#8c959f">114</text>
 <text x="72.0" y="290.0" text-anchor="middle" fill="#8c959f">09-17</text>
-<text x="176.0" y="290.0" text-anchor="middle" fill="#8c959f">10-01</text>
-<text x="280.0" y="290.0" text-anchor="middle" fill="#8c959f">10-15</text>
-<text x="384.0" y="290.0" text-anchor="middle" fill="#8c959f">10-29</text>
-<text x="488.0" y="290.0" text-anchor="middle" fill="#8c959f">11-12</text>
-<text x="592.0" y="290.0" text-anchor="middle" fill="#8c959f">11-26</text>
-<text x="696.0" y="290.0" text-anchor="middle" fill="#8c959f">12-04</text>
-<polyline fill="none" stroke="#8c959f" stroke-width="2.5" points="72.0,272.0 124.0,270.0 176.0,234.7 228.0,234.7 280.0,234.7 332.0,234.7 384.0,81.4 436.0,69.6 488.0,69.6 540.0,59.8 592.0,57.8 644.0,48.0 696.0,48.0"/>
-<polyline fill="none" stroke="#2da44e" stroke-width="2.5" points="72.0,272.0 124.0,272.0 176.0,272.0 228.0,272.0 280.0,272.0 332.0,272.0 384.0,272.0 436.0,244.5 488.0,244.5 540.0,220.9 592.0,220.9 644.0,207.2 696.0,171.8"/>
+<text x="168.0" y="290.0" text-anchor="middle" fill="#8c959f">10-01</text>
+<text x="264.0" y="290.0" text-anchor="middle" fill="#8c959f">10-15</text>
+<text x="360.0" y="290.0" text-anchor="middle" fill="#8c959f">10-29</text>
+<text x="456.0" y="290.0" text-anchor="middle" fill="#8c959f">11-12</text>
+<text x="552.0" y="290.0" text-anchor="middle" fill="#8c959f">11-26</text>
+<text x="648.0" y="290.0" text-anchor="middle" fill="#8c959f">12-10</text>
+<text x="696.0" y="290.0" text-anchor="middle" fill="#8c959f">12-11</text>
+<polyline fill="none" stroke="#8c959f" stroke-width="2.5" points="72.0,272.0 120.0,270.0 168.0,234.7 216.0,234.7 264.0,234.7 312.0,234.7 360.0,81.4 408.0,69.6 456.0,69.6 504.0,59.8 552.0,57.8 600.0,48.0 648.0,48.0 696.0,48.0"/>
+<polyline fill="none" stroke="#2da44e" stroke-width="2.5" points="72.0,272.0 120.0,272.0 168.0,272.0 216.0,272.0 264.0,272.0 312.0,272.0 360.0,272.0 408.0,244.5 456.0,244.5 504.0,220.9 552.0,220.9 600.0,207.2 648.0,130.5 696.0,128.6"/>
 </svg>
