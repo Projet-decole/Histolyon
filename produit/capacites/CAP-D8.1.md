@@ -11,7 +11,7 @@ liens:
   entites: [ENT-MODELE-3D, ENT-PIN]
   invariants: [INV-04]
   composants: [COMP-VIEWER-3D]
-  decisions: [DEC-02, DEC-13, DEC-50, DEC-117]
+  decisions: [DEC-02, DEC-13, DEC-50, DEC-117, DEC-120]
   questions: []
 anciens_ids: [D8.1]
 sources:
