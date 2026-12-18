@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../../../core/icones/icone.dart';
+import '../../../core/modele_3d/au_dessus_de_la_scene.dart';
 import '../../../core/modele_3d/habillage_3d.dart';
 import '../../../core/modele_3d/scene_3d.dart';
 import '../../../core/navigation/bouton_retour.dart';
@@ -112,10 +113,15 @@ class _ImmersionViewerState extends State<ImmersionViewer> {
             padding: const EdgeInsets.all(TOK_SPACE_XS),
             child: Align(
               alignment: Alignment.topLeft,
-              child: IconButton(
-                tooltip: 'Retour au pin',
-                onPressed: widget.onBack,
-                icon: const PastilleIcone(Icone.uiRetour),
+              // Sur le web, la visionneuse est un élément HTML qui
+              // prendrait ce toucher (#229).
+              child: AuDessusDeLaScene(
+                web: widget.web,
+                child: IconButton(
+                  tooltip: 'Retour au pin',
+                  onPressed: widget.onBack,
+                  icon: const PastilleIcone(Icone.uiRetour),
+                ),
               ),
             ),
           ),
@@ -124,19 +130,22 @@ class _ImmersionViewerState extends State<ImmersionViewer> {
           left: 0,
           right: 0,
           bottom: 0,
-          child: LegendeModele3d(
-            // La consigne s'affiche au-dessus du titre, centrée, le temps
-            // de la première prise en main.
-            consigne: AnimatedOpacity(
-              opacity: _charge && !_consigneVue ? 1 : 0,
-              duration: reduit ? Duration.zero : dureeFondu3d,
-              curve: courbeFondu3d,
-              child: const ConsigneGeste3d(),
+          child: AuDessusDeLaScene(
+            web: widget.web,
+            child: LegendeModele3d(
+              // La consigne s'affiche au-dessus du titre, centrée, le temps
+              // de la première prise en main.
+              consigne: AnimatedOpacity(
+                opacity: _charge && !_consigneVue ? 1 : 0,
+                duration: reduit ? Duration.zero : dureeFondu3d,
+                curve: courbeFondu3d,
+                child: const ConsigneGeste3d(),
+              ),
+              titre: widget.titre,
+              attribution: widget.attribution,
+              sourceRef: widget.sourceRef,
+              onSource: (source) => ouvrirSourceModele(context, source),
             ),
-            titre: widget.titre,
-            attribution: widget.attribution,
-            sourceRef: widget.sourceRef,
-            onSource: (source) => ouvrirSourceModele(context, source),
           ),
         ),
       ],

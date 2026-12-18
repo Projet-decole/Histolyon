@@ -9,6 +9,7 @@ import 'package:flutter/physics.dart';
 
 import '../icones/icone.dart';
 import '../navigation/bouton_retour.dart';
+import 'au_dessus_de_la_scene.dart';
 import 'habillage_3d.dart';
 import 'scene_3d.dart';
 
@@ -189,28 +190,40 @@ class _Modele3dExtensibleState extends State<Modele3dExtensible>
                   fit: StackFit.expand,
                   children: [
                     const ColoredBox(color: TOK_COLOR_FOND_SECONDAIRE),
-                    if (!_dehors) ...[
+                    if (!_dehors)
                       ExcludeSemantics(child: IgnorePointer(child: _scene())),
-                      _GesteCarre(controle: _controle),
-                    ],
-                    if (!_charge && !_erreur) const _Chargement(),
-                    if (_erreur)
-                      Center(child: ErreurScene3d(onReessayer: _reessayer)),
-                    Positioned(
-                      right: TOK_SPACE_XS,
-                      bottom: TOK_SPACE_XS,
-                      child: Semantics(
-                        button: true,
-                        label: 'Voir en 3D : ouvre une reconstitution 3D',
-                        excludeSemantics: true,
-                        child: IconButton(
-                          tooltip: 'Voir en 3D',
-                          onPressed: _dehors ? null : _agrandir,
-                          icon: const PastilleIcone(
-                            Icone.uiAgrandir,
-                            fond: TOK_COLOR_FOND_PRINCIPAL,
+                    // Sur le web, la visionneuse est un élément HTML : sans
+                    // cette surface, elle prendrait les gestes du carré et le
+                    // toucher du bouton (#229).
+                    AuDessusDeLaScene(
+                      web: widget.web,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          if (!_dehors) _GesteCarre(controle: _controle),
+                          if (!_charge && !_erreur) const _Chargement(),
+                          if (_erreur)
+                            Center(
+                              child: ErreurScene3d(onReessayer: _reessayer),
+                            ),
+                          Positioned(
+                            right: TOK_SPACE_XS,
+                            bottom: TOK_SPACE_XS,
+                            child: Semantics(
+                              button: true,
+                              label: 'Voir en 3D : ouvre une reconstitution 3D',
+                              excludeSemantics: true,
+                              child: IconButton(
+                                tooltip: 'Voir en 3D',
+                                onPressed: _dehors ? null : _agrandir,
+                                icon: const PastilleIcone(
+                                  Icone.uiAgrandir,
+                                  fond: TOK_COLOR_FOND_PRINCIPAL,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ],
@@ -272,17 +285,20 @@ class _Modele3dExtensibleState extends State<Modele3dExtensible>
               bottom: 0,
               child: Opacity(
                 opacity: habillage,
-                child: LegendeModele3d(
-                  consigne: AnimatedOpacity(
-                    opacity: _consigneVue ? 0 : 1,
-                    duration: _reduit ? Duration.zero : dureeFondu3d,
-                    curve: courbeFondu3d,
-                    child: const ConsigneGeste3d(),
+                child: AuDessusDeLaScene(
+                  web: widget.web,
+                  child: LegendeModele3d(
+                    consigne: AnimatedOpacity(
+                      opacity: _consigneVue ? 0 : 1,
+                      duration: _reduit ? Duration.zero : dureeFondu3d,
+                      curve: courbeFondu3d,
+                      child: const ConsigneGeste3d(),
+                    ),
+                    titre: widget.titre,
+                    attribution: widget.attribution,
+                    sourceRef: widget.sourceRef,
+                    onSource: (source) => ouvrirSourceModele(context, source),
                   ),
-                  titre: widget.titre,
-                  attribution: widget.attribution,
-                  sourceRef: widget.sourceRef,
-                  onSource: (source) => ouvrirSourceModele(context, source),
                 ),
               ),
             ),
@@ -293,10 +309,13 @@ class _Modele3dExtensibleState extends State<Modele3dExtensible>
                   alignment: Alignment.topLeft,
                   child: Opacity(
                     opacity: habillage,
-                    child: IconButton(
-                      tooltip: 'Fermer la vue 3D',
-                      onPressed: _reduire,
-                      icon: const PastilleIcone(Icone.uiFermeture),
+                    child: AuDessusDeLaScene(
+                      web: widget.web,
+                      child: IconButton(
+                        tooltip: 'Fermer la vue 3D',
+                        onPressed: _reduire,
+                        icon: const PastilleIcone(Icone.uiFermeture),
+                      ),
                     ),
                   ),
                 ),
