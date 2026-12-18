@@ -31,6 +31,9 @@
 
   <title>HistoLyon</title>
   <link rel="manifest" href="manifest.json">
+  <!-- Densité de rendu plafonnée dans Firefox (DEC-122), avant Flutter et
+       maplibre-gl qui la lisent. -->
+  <script src="densite_rendu.js"></script>
   <!-- Carte (DEC-119) : le paquet maplibre 0.3.7 attend les objets globaux
        maplibregl et pmtiles sans les charger. maplibre-gl-js 6 n'a plus
        d'objet global : la 5 est la dernière qu'il sait lire. -->
