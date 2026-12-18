@@ -19,7 +19,11 @@ Point de départ concret : `apps/mobile/test/widget_test.dart` (démarrage de l'
 2. L'interaction principale décrite par l'issue (tap, glissement du slider…) et son effet observable.
 3. Si un composant visuel est réutilisable par d'autres features, il descend dans `packages/` (ou `core/`) avec son propre test — pas copié d'une feature à l'autre.
 
-Un `integration_test` de bout en bout n'est **pas** ta responsabilité par issue : un seul existe pour tout le produit, exécuté en nightly.
+Un `integration_test` de bout en bout n'est **pas** ta responsabilité par issue : un seul existe pour tout le produit, `apps/mobile/integration_test/app_test.dart`, le test d'acceptation qui rejoue le scénario du jalon (ouvrir l'app, changer d'époque, toucher un pin, lire sa fiche). Il exige un vrai téléphone (la carte est une vue native) et ne tourne pas en CI. Pour le lancer, téléphone Android branché, depuis `apps/mobile` :
+
+```bash
+flutter test integration_test --dart-define-from-file=../../env/local.json
+```
 
 ## 3. Structure Arrange / Act / Assert
 
