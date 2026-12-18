@@ -34,6 +34,7 @@ enum Icone {
   uiSectionParcours('ui-section-parcours'),
   uiSectionProfil('ui-section-profil'),
   uiAgrandir('ui-agrandir'),
+  uiDerouler('ui-derouler'),
   uiLienExterne('ui-lien-externe'),
   uiDuree('ui-duree'),
   uiDistance('ui-distance'),

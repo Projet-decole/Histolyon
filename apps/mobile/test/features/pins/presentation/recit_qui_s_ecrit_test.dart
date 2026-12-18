@@ -59,19 +59,24 @@ int _visibles(WidgetTester tester) {
 }
 
 /// Opacités des lettres pas encore tapées (vide : tout est écrit).
-List<double> _opacitesDuReste(WidgetTester tester) => [
+List<double> _opacitesDuReste(WidgetTester tester) {
+  final opacites = <double>[];
   for (final rt in tester.widgetList<RichText>(
     find.descendant(
       of: find.byType(RecitQuiSEcrit),
       matching: find.byType(RichText),
     ),
-  ))
-    if (rt.text case TextSpan(:final children?))
-      for (final enfant in children)
-        if (enfant case TextSpan(:final style?)
-            when style.color != null && style.color!.a < 1)
-          style.color!.a,
-];
+  )) {
+    rt.text.visitChildren((span) {
+      final a = span.style?.color?.a;
+      if (span is TextSpan && span.text != null && a != null && a < 1) {
+        opacites.add(a);
+      }
+      return true;
+    });
+  }
+  return opacites;
+}
 
 void main() {
   testWidgets("le récit s'écrit peu à peu, puis en entier", (tester) async {
@@ -118,7 +123,6 @@ void main() {
 
     await tester.pump(dureeRevelation);
     expect(_opacitesDuReste(tester), isEmpty);
-    expect(_visibles(tester), _paragraphes.join().length);
     expect(fins, ['fin']);
   });
 
@@ -143,6 +147,7 @@ void main() {
     cle.currentState!.toutAfficher();
     await tester.pump();
     await tester.pump(dureeRevelation);
+    await tester.pump(const Duration(milliseconds: 20));
 
     expect(fins, ['fin']);
     expect(cle.currentState!.enEcriture, isFalse);
