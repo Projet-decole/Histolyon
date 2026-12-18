@@ -54,3 +54,7 @@ coverage/
 *.aac
 *.wav
 *.pmtiles
+
+# Test de la version web (apps/mobile/test_web) : dépendances npm et captures.
+apps/mobile/test_web/node_modules/
+apps/mobile/test_web/captures/
