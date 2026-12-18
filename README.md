@@ -1,23 +1,23 @@
 # Suivi du projet — vue client
 
-Instantané du **2026-12-11**, calculé automatiquement depuis GitHub chaque semaine par `tools/suivi.dart` (workflow `suivi`). Ne pas éditer à la main. Les définitions sont celles de `docs/PROCESS.md` (§ Le suivi).
+Instantané du **2026-12-18**, calculé automatiquement depuis GitHub chaque semaine par `tools/suivi.dart` (workflow `suivi`). Ne pas éditer à la main. Les définitions sont celles de `docs/PROCESS.md` (§ Le suivi).
 
 ## Les jalons
 
-Débit des trois dernières semaines : **17.3** de charge par semaine. La fin prévue d'un jalon cumule le reste des jalons qui le précèdent.
+Débit des trois dernières semaines : **18.3** de charge par semaine. La fin prévue d'un jalon cumule le reste des jalons qui le précèdent.
 
 | Jalon | Terminé / total | Reste | Ajouté en cours | Fin prévue |
 |---|---|---|---|---|
-| J1 · Follow-up 2 (13/11) | 25 / 25 | 0 | 11 | 2026-12-11 |
-| J2 · Follow-up 3 (18/12) | 44 / 48 | 4 | 4 | 2026-12-13 |
-| J3 · Gel du MVP (21/01) | 9 / 38 | 29 | 3 | 2026-12-25 |
-| J4 · Oral et rendu (05-07/02) | 0 / 4 | 4 | 0 | 2026-12-26 |
-| S2 · Après le MVP | 0 / 3 | 3 | 0 | 2026-12-28 |
+| J1 · Follow-up 2 (13/11) | 25 / 25 | 0 | 11 | 2026-12-18 |
+| J2 · Follow-up 3 (18/12) | 47 / 48 | 1 | 4 | 2026-12-19 |
+| J3 · Gel du MVP (21/01) | 9 / 38 | 29 | 3 | 2026-12-30 |
+| J4 · Oral et rendu (05-07/02) | 0 / 4 | 4 | 0 | 2026-12-31 |
+| S2 · Après le MVP | 0 / 3 | 3 | 0 | 2027-01-02 |
 
 ## À surveiller
 
 - J1 · Follow-up 2 (13/11) : 11 de charge ajoutée en cours de jalon (44 %, seuil 10 %).
-- 16 ticket(s) sans mouvement depuis 14 jours.
+- 17 ticket(s) sans mouvement depuis 14 jours.
 
 ## Avancement
 
@@ -36,8 +36,8 @@ Chaque point est la fin prévue du MVP calculée cette semaine-là (reste divis�
 | Indicateur | Valeur |
 |---|---|
 | Temps de cycle médian (premier commit → fusion) | 0.1 j |
-| Âge du plus vieux ticket en cours | 28.5 j |
-| Tickets sans mouvement depuis 14 jours | 16 |
+| Âge du plus vieux ticket en cours | 34.9 j |
+| Tickets sans mouvement depuis 14 jours | 17 |
 | Délai médian avant la première relecture | 6.2 j |
 | PR fusionnées relues par une autre personne | 5 % |
 
@@ -71,7 +71,8 @@ Chaque point est la fin prévue du MVP calculée cette semaine-là (reste divis�
 | 2026-11-26 | 109 | 26 | 83 | 4.0 | 2027-04-21 | 1 | 0 | 100 % |
 | 2026-12-03 | 114 | 33 | 81 | 6.3 | 2027-03-03 | 3 | 7 | 96 % |
 | 2026-12-10 | 114 | 72 | 42 | 15.3 | 2026-12-30 | 25 | 39 | 100 % |
-| 2026-12-11 | 115 | 78 | 37 | 17.3 | 2026-12-26 | 1 | 6 | 100 % |
+| 2026-12-17 | 115 | 78 | 37 | 17.3 | 2027-01-01 | 1 | 6 | 100 % |
+| 2026-12-18 | 115 | 81 | 34 | 18.3 | 2026-12-31 | 3 | 9 | 100 % |
 
 ## Limites connues
 
