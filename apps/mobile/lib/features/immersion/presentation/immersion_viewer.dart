@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:design_tokens/design_tokens.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../../../core/icones/icone.dart';
@@ -24,7 +25,11 @@ class ImmersionViewer extends StatefulWidget {
     this.sourceRef,
     this.attribution,
     this.scale,
+    this.web = kIsWeb,
   });
+
+  /// Vrai dans un navigateur ; remplaçable dans un test.
+  final bool web;
 
   final Uri modelRef;
   final Uri? sourceRef;

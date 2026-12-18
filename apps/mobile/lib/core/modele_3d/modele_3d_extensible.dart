@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:design_tokens/design_tokens.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
@@ -36,7 +37,11 @@ class Modele3dExtensible extends StatefulWidget {
     this.attribution,
     this.sourceRef,
     this.echelle,
+    this.web = kIsWeb,
   });
+
+  /// Vrai dans un navigateur ; remplaçable dans un test.
+  final bool web;
 
   final Uri modele;
   final String titre;
