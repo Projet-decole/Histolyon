@@ -6,6 +6,9 @@ import 'package:flutter/material.dart';
 /// Plafond de la durée d'écriture, quelle que soit la longueur du récit.
 const dureeMaxRecit = Duration(seconds: 6);
 
+/// Fondu du reste du récit quand on l'affiche en entier (ébauche, #231).
+const dureeRevelation = Duration(milliseconds: 250);
+
 /// Une frappe : entre 2 et 8 lettres d'un coup. Le plus souvent en rafale,
 /// toutes les 5 à 12 ms ; parfois un à-coup de 40 à 90 ms, qui casse le
 /// rythme et le rend visible malgré la vitesse.
@@ -115,10 +118,10 @@ class RecitQuiSEcrit extends StatefulWidget {
   final VoidCallback? onTermine;
 
   @override
-  State<RecitQuiSEcrit> createState() => _RecitQuiSEcritState();
+  State<RecitQuiSEcrit> createState() => RecitQuiSEcritState();
 }
 
-class _RecitQuiSEcritState extends State<RecitQuiSEcrit>
+class RecitQuiSEcritState extends State<RecitQuiSEcrit>
     with SingleTickerProviderStateMixin {
   late final List<Duration> _plan = planDeFrappe(widget.paragraphes);
 
@@ -157,7 +160,10 @@ class _RecitQuiSEcritState extends State<RecitQuiSEcrit>
     super.dispose();
   }
 
-  void _toutAfficher() {
+  /// Vrai tant que le récit s'écrit (ébauche, #231).
+  bool get enEcriture => _plume.isAnimating;
+
+  void toutAfficher() {
     if (_plume.isAnimating) _plume.value = 1;
   }
 
@@ -181,7 +187,7 @@ class _RecitQuiSEcritState extends State<RecitQuiSEcrit>
     final encre = style.color ?? TOK_COLOR_TEXTE_PRINCIPAL;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: _toutAfficher,
+      onTap: toutAfficher,
       child: Semantics(
         label: widget.paragraphes.join('\n\n'),
         excludeSemantics: true,
