@@ -4,7 +4,7 @@ type: document
 titre: "Icônes : table identifiant, nom Lucide, écrans"
 statut: mvp
 liens:
-  decisions: [DEC-11, DEC-80, DEC-113]
+  decisions: [DEC-11, DEC-80, DEC-113, DEC-121]
   questions: [QO-809]
 anciens_ids: [ICON-CAT-CLASSIQUE, ICON-CAT-ANECDOTE, ICON-CAT-MUSEE-INSTITUTION, ICON-CAT-PERSONNE, ICON-CAT-EVENEMENT, ICON-CAT-LIEU-DISPARU, ICON-CAT-VIE-QUOTIDIENNE, ICON-CAT-ARCHITECTURE, ICON-CAT-NATURE-GEOGRAPHIE, ICON-CAT-PATRIMOINE-VIVANT, ICON-CAT-GASTRONOMIE, ICON-UI-RETOUR, ICON-UI-FERMETURE, ICON-UI-LIEU, ICON-UI-CALENDRIER, ICON-UI-SUCCES, ICON-UI-ERREUR, ICON-UI-INFO, ICON-UI-CHARGEMENT, ICON-UI-OFFLINE, ICON-UI-SECTION-CARTE, ICON-UI-SECTION-PARCOURS, ICON-UI-SECTION-PROFIL, ICON-UI-LIEN-EXTERNE, ICON-UI-DUREE, ICON-UI-DISTANCE, ICON-UI-ETAPES, ICON-UI-CHECK]
 sources:
@@ -110,6 +110,9 @@ Lucide `circle-user-round`. Navigation (SRF-S3) ; voir QO-809.
 
 ## ICN-UI-AGRANDIR — Agrandir
 Lucide `maximize-2`. Bouton en bas à droite de la vignette 3D de la consultation d’un pin : ouvre la visionneuse plein écran (DEC-117). Couleur `TOK-COLOR-TEXTE-PRINCIPAL`, dans la pastille parchemin foncé.
+
+## ICN-UI-DEROULER — Dérouler
+Lucide `chevron-down`. Flèche discrète en bas de la consultation d’un pin, pendant que le récit s’écrit : l’affiche en entier (DEC-121). Couleur `TOK-COLOR-TEXTE-PRINCIPAL`, dans la pastille parchemin foncé.
 
 ## ICN-UI-LIEN-EXTERNE — Lien externe
 Lucide `external-link`, couleur `TOK-COLOR-FONCTIONNEL-INFO`. Petit signe à côté d’un lien texte qui ouvre une page hors de l’app.

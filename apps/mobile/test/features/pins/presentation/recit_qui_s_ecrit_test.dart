@@ -58,6 +58,26 @@ int _visibles(WidgetTester tester) {
   return n;
 }
 
+/// Opacités des lettres pas encore tapées (vide : tout est écrit).
+List<double> _opacitesDuReste(WidgetTester tester) {
+  final opacites = <double>[];
+  for (final rt in tester.widgetList<RichText>(
+    find.descendant(
+      of: find.byType(RecitQuiSEcrit),
+      matching: find.byType(RichText),
+    ),
+  )) {
+    rt.text.visitChildren((span) {
+      final a = span.style?.color?.a;
+      if (span is TextSpan && span.text != null && a != null && a < 1) {
+        opacites.add(a);
+      }
+      return true;
+    });
+  }
+  return opacites;
+}
+
 void main() {
   testWidgets("le récit s'écrit peu à peu, puis en entier", (tester) async {
     final fins = await _monter(tester);
@@ -85,18 +105,85 @@ void main() {
     expect(tester.getSize(find.byType(RecitQuiSEcrit)), avant);
   });
 
-  testWidgets('un toucher affiche tout le récit', (tester) async {
+  testWidgets('un toucher affiche tout le récit, en fondu (DEC-121)', (
+    tester,
+  ) async {
     final fins = await _monter(tester);
     await tester.pump(const Duration(milliseconds: 50));
 
     await tester.tap(find.byType(RecitQuiSEcrit));
     await tester.pump();
+    await tester.pump(dureeRevelation ~/ 2);
 
-    for (final p in _paragraphes) {
-      expect(find.text(p), findsOneWidget);
-    }
+    // À mi-chemin, le reste du texte est à demi visible : pas de saut.
+    final opacites = _opacitesDuReste(tester);
+    expect(opacites, isNotEmpty);
+    expect(opacites.every((a) => a > 0 && a < 1), isTrue);
+    expect(fins, isEmpty);
+
+    await tester.pump(dureeRevelation);
+    expect(_opacitesDuReste(tester), isEmpty);
     expect(fins, ['fin']);
   });
+
+  testWidgets('toutAfficher() affiche tout le récit, en fondu', (tester) async {
+    final cle = GlobalKey<RecitQuiSEcritState>();
+    final fins = <String>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RecitQuiSEcrit(
+            key: cle,
+            paragraphes: _paragraphes,
+            style: TOK_TYPO_BODY_LG,
+            onTermine: () => fins.add('fin'),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(cle.currentState!.enEcriture, isTrue);
+
+    cle.currentState!.toutAfficher();
+    await tester.pump();
+    await tester.pump(dureeRevelation);
+    await tester.pump(const Duration(milliseconds: 20));
+
+    expect(fins, ['fin']);
+    expect(cle.currentState!.enEcriture, isFalse);
+  });
+
+  testWidgets(
+    'faire défiler la page pendant l’écriture affiche tout le récit (DEC-121)',
+    (tester) async {
+      final fins = <String>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ListView(
+              children: [
+                RecitQuiSEcrit(
+                  paragraphes: List.filled(8, _paragraphes.first),
+                  style: TOK_TYPO_BODY_LG,
+                  onTermine: () => fins.add('fin'),
+                ),
+                const SizedBox(height: 2000),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+
+      await tester.drag(find.byType(ListView), const Offset(0, -200));
+      await tester.pump();
+      await tester.pump(dureeRevelation);
+      await tester.pump(const Duration(milliseconds: 20));
+
+      // Bien avant la fin de l'écriture (plusieurs secondes).
+      expect(fins, ['fin']);
+    },
+  );
 
   testWidgets("en mouvement réduit, le récit s'affiche d'un coup", (
     tester,

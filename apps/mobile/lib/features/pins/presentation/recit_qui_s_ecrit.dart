@@ -6,6 +6,11 @@ import 'package:flutter/material.dart';
 /// Plafond de la durée d'écriture, quelle que soit la longueur du récit.
 const dureeMaxRecit = Duration(seconds: 6);
 
+/// Fondu du reste du récit quand on l'affiche en entier (DEC-121) :
+/// TOK-DUR-STANDARD, TOK-CRV-EASE-OUT.
+const dureeRevelation = Duration(milliseconds: 250);
+const _courbeRevelation = Cubic(0, 0, 0.2, 1);
+
 /// Une frappe : entre 2 et 8 lettres d'un coup. Le plus souvent en rafale,
 /// toutes les 5 à 12 ms ; parfois un à-coup de 40 à 90 ms, qui casse le
 /// rythme et le rend visible malgré la vitesse.
@@ -92,16 +97,20 @@ List<Duration> planDeFrappe(List<String> paragraphes) {
   ];
 }
 
-/// Le récit d'un pin, tapé sous les yeux du lecteur (#204, #211).
+/// Le récit d'un pin, tapé sous les yeux du lecteur (#204, #211, DEC-121).
 ///
 /// Le texte entier est mis en page dès le départ, les lettres pas encore
 /// tapées restent transparentes : rien ne bouge pendant l'écriture. Les
 /// lettres arrivent d'un coup, par petits groupes, en rafales coupées
 /// d'à-coups, avec des pauses à la ponctuation. Pas de curseur : seules les
 /// lettres apparaissent.
-/// Un toucher affiche tout. Le lecteur d'écran lit le texte complet dès
-/// l'ouverture ; en mouvement réduit (MOUVEMENT.md R4), le récit s'affiche
-/// d'un coup. [onTermine] est appelé une fois le récit entièrement écrit.
+///
+/// Un toucher du texte, [RecitQuiSEcritState.toutAfficher] (la flèche de la
+/// fiche) ou un défilement de la page qui le porte affichent tout : le reste
+/// du texte apparaît en fondu, jamais d'un saut. Le lecteur d'écran lit le
+/// texte complet dès l'ouverture ; en mouvement réduit (MOUVEMENT.md R4), le
+/// récit s'affiche d'un coup. [onTermine] est appelé une seule fois, quand
+/// le récit est entièrement visible.
 class RecitQuiSEcrit extends StatefulWidget {
   const RecitQuiSEcrit({
     super.key,
@@ -115,11 +124,11 @@ class RecitQuiSEcrit extends StatefulWidget {
   final VoidCallback? onTermine;
 
   @override
-  State<RecitQuiSEcrit> createState() => _RecitQuiSEcritState();
+  State<RecitQuiSEcrit> createState() => RecitQuiSEcritState();
 }
 
-class _RecitQuiSEcritState extends State<RecitQuiSEcrit>
-    with SingleTickerProviderStateMixin {
+class RecitQuiSEcritState extends State<RecitQuiSEcrit>
+    with TickerProviderStateMixin {
   late final List<Duration> _plan = planDeFrappe(widget.paragraphes);
 
   late final AnimationController _plume = AnimationController(
@@ -127,38 +136,89 @@ class _RecitQuiSEcritState extends State<RecitQuiSEcrit>
     duration:
         (_plan.isEmpty ? Duration.zero : _plan.last) +
         const Duration(milliseconds: 1),
-  )..addStatusListener(_fin);
+  );
 
+  /// Fondu du reste du texte, quand on demande tout le récit.
+  late final AnimationController _revelation = AnimationController(
+    vsync: this,
+    duration: dureeRevelation,
+  );
+
+  /// Lettres déjà tapées quand le fondu a commencé.
+  int? _figees;
   bool _demarre = false;
+  bool _termine = false;
 
-  void _fin(AnimationStatus statut) {
-    if (statut == AnimationStatus.completed) widget.onTermine?.call();
-  }
+  /// La page qui défile autour du récit, et sa position au départ.
+  ScrollPosition? _page;
+  double? _departPage;
+
+  /// Vrai tant que le récit n'est pas entièrement visible.
+  bool get enEcriture => !_termine;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _suivrePage(Scrollable.maybeOf(context)?.position);
     if (_demarre) return;
     _demarre = true;
     final reduit = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (reduit) {
       _plume.value = 1;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) widget.onTermine?.call();
-      });
+      // Après l'image : la fiche se reconstruit quand le récit est écrit.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _terminer());
     } else {
-      _plume.forward();
+      _plume
+        ..addStatusListener(_finAnimation)
+        ..forward();
     }
+  }
+
+  /// Un défilement de la page pendant l'écriture affiche tout le récit :
+  /// on ne laisse jamais une page vide sous le texte en cours (DEC-121).
+  void _suivrePage(ScrollPosition? page) {
+    if (page == _page) return;
+    _page?.removeListener(_surDefilement);
+    _page?.isScrollingNotifier.removeListener(_surDefilement);
+    _page = page;
+    _departPage = page != null && page.hasPixels ? page.pixels : null;
+    page?.addListener(_surDefilement);
+    page?.isScrollingNotifier.addListener(_surDefilement);
+  }
+
+  void _surDefilement() {
+    final page = _page;
+    if (_termine || page == null) return;
+    final bouge = page.hasPixels && page.pixels != (_departPage ?? page.pixels);
+    if (bouge || page.isScrollingNotifier.value) toutAfficher();
   }
 
   @override
   void dispose() {
+    _suivrePage(null);
     _plume.dispose();
+    _revelation.dispose();
     super.dispose();
   }
 
-  void _toutAfficher() {
-    if (_plume.isAnimating) _plume.value = 1;
+  /// Affiche tout le récit : le reste du texte apparaît en fondu.
+  void toutAfficher() {
+    if (_termine || _figees != null) return;
+    _plume.stop();
+    setState(() => _figees = _tapees(_plume.duration! * _plume.value));
+    _revelation
+      ..addStatusListener(_finAnimation)
+      ..forward();
+  }
+
+  void _finAnimation(AnimationStatus statut) {
+    if (statut == AnimationStatus.completed) _terminer();
+  }
+
+  void _terminer() {
+    if (_termine || !mounted) return;
+    setState(() => _termine = true);
+    widget.onTermine?.call();
   }
 
   /// Lettres tapées à l'instant [t] : celles dont l'instant est passé.
@@ -181,23 +241,24 @@ class _RecitQuiSEcritState extends State<RecitQuiSEcrit>
     final encre = style.color ?? TOK_COLOR_TEXTE_PRINCIPAL;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: _toutAfficher,
+      onTap: toutAfficher,
       child: Semantics(
         label: widget.paragraphes.join('\n\n'),
         excludeSemantics: true,
         child: AnimatedBuilder(
-          animation: _plume,
+          animation: Listenable.merge([_plume, _revelation]),
           builder: (context, _) {
-            final ecrits = _plume.value >= 1
+            final ecrits = _termine || _plume.value >= 1
                 ? _plan.length
-                : _tapees(_plume.duration! * _plume.value);
+                : _figees ?? _tapees(_plume.duration! * _plume.value);
+            final reste = _courbeRevelation.transform(_revelation.value);
             final enfants = <Widget>[];
             var avant = 0;
             for (final p in widget.paragraphes) {
               enfants.add(
                 Padding(
                   padding: const EdgeInsets.only(bottom: TOK_SPACE_LG),
-                  child: _paragraphe(p, ecrits - avant, style, encre),
+                  child: _paragraphe(p, ecrits - avant, style, encre, reste),
                 ),
               );
               avant += p.length;
@@ -213,8 +274,14 @@ class _RecitQuiSEcritState extends State<RecitQuiSEcrit>
   }
 
   /// Un paragraphe dont les [visibles] premiers caractères sont tapés
-  /// (négatif : il n'est pas commencé).
-  Widget _paragraphe(String p, int visibles, TextStyle style, Color encre) {
+  /// (négatif : il n'est pas commencé) ; le reste a l'opacité [reste].
+  Widget _paragraphe(
+    String p,
+    int visibles,
+    TextStyle style,
+    Color encre,
+    double reste,
+  ) {
     if (visibles >= p.length) return Text(p, style: style);
     final n = math.max(visibles, 0);
     return Text.rich(
@@ -224,7 +291,9 @@ class _RecitQuiSEcritState extends State<RecitQuiSEcrit>
           if (n > 0) TextSpan(text: p.substring(0, n)),
           TextSpan(
             text: p.substring(n),
-            style: style.copyWith(color: encre.withValues(alpha: 0)),
+            style: style.copyWith(
+              color: encre.withValues(alpha: encre.a * reste),
+            ),
           ),
         ],
       ),

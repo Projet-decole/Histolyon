@@ -113,9 +113,47 @@ class _Fiche extends StatefulWidget {
 
 class _FicheState extends State<_Fiche> {
   bool _recitEcrit = false;
+  final _recit = GlobalKey<RecitQuiSEcritState>();
 
   @override
   Widget build(BuildContext context) {
+    final reduit = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return Stack(
+      children: [
+        _contenu(),
+        // DEC-121 : pendant l'écriture, une flèche discrète, en bas, affiche
+        // tout le récit ; elle s'efface avec la fin de l'écriture.
+        if (!reduit)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: TOK_SPACE_LG,
+            child: SafeArea(
+              top: false,
+              child: Center(
+                child: IgnorePointer(
+                  ignoring: _recitEcrit,
+                  child: AnimatedOpacity(
+                    opacity: _recitEcrit ? 0 : 1,
+                    duration: const Duration(
+                      milliseconds: 150,
+                    ), // TOK-DUR-COURT
+                    curve: const Cubic(0.4, 0, 1, 1), // TOK-CRV-EASE-IN
+                    child: IconButton(
+                      tooltip: 'Afficher tout le récit',
+                      onPressed: () => _recit.currentState?.toutAfficher(),
+                      icon: const PastilleIcone(Icone.uiDerouler),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _contenu() {
     final fiche = widget.fiche;
     final pin = fiche.pin;
     return ListView(
@@ -139,8 +177,10 @@ class _FicheState extends State<_Fiche> {
         ),
         const SizedBox(height: TOK_SPACE_XL),
         // Récit : pas de libellé de section, le récit est l'écran. Il
-        // s'écrit sous les yeux du lecteur (#204).
+        // s'écrit sous les yeux du lecteur (#204) ; la flèche, un toucher
+        // ou un défilement l'affichent en entier (DEC-121).
         RecitQuiSEcrit(
+          key: _recit,
           paragraphes: _paragraphes(pin.narration),
           style: TOK_TYPO_BODY_LG,
           onTermine: () => setState(() => _recitEcrit = true),

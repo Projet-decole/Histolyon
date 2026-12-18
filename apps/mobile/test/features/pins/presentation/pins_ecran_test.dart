@@ -333,6 +333,107 @@ void main() {
       expect(find.byKey(const Key('vignette-3d')), findsOneWidget);
     });
   });
+
+  group('récit qui s’écrit (DEC-121)', () {
+    const fleche = 'Afficher tout le récit';
+
+    /// Ouvre la fiche sans attendre la fin de l'écriture.
+    Future<void> ouvrir(WidgetTester tester, {bool reduit = false}) async {
+      final routeur = GoRouter(
+        initialLocation: '/pin/pin-a',
+        routes: [
+          GoRoute(
+            path: RouteNames.pinPath,
+            name: RouteNames.pin,
+            builder: (_, state) =>
+                PinEcran(slug: state.pathParameters['slug']!),
+          ),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            pinsRepositoryProvider.overrideWithValue(
+              RepositoryFactice(
+                Ok(
+                  pinFactice(
+                    postNarratif: const [
+                      EncartContenu(
+                        type: 'le_saviez_vous',
+                        texte: 'Lyon compte des centaines de traboules.',
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+          child: MediaQuery(
+            data: MediaQueryData(disableAnimations: reduit),
+            child: MaterialApp.router(routerConfig: routeur),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    double opaciteEncarts(WidgetTester tester) => tester
+        .widget<AnimatedOpacity>(
+          find.ancestor(
+            of: find.text('Sources'),
+            matching: find.byType(AnimatedOpacity),
+          ),
+        )
+        .opacity;
+
+    testWidgets('pendant l’écriture, une flèche discrète est en bas', (
+      tester,
+    ) async {
+      await ouvrir(tester);
+
+      final bouton = find.byTooltip(fleche);
+      expect(bouton.hitTestable(), findsOneWidget);
+      final ecran = tester.view.physicalSize / tester.view.devicePixelRatio;
+      final centre = tester.getCenter(bouton);
+      expect(centre.dx, closeTo(ecran.width / 2, 1));
+      expect(centre.dy, greaterThan(ecran.height * 0.8));
+      expect(opaciteEncarts(tester), 0);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('la flèche affiche tout le récit, puis s’efface', (
+      tester,
+    ) async {
+      await ouvrir(tester);
+
+      await tester.tap(find.byTooltip(fleche));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(opaciteEncarts(tester), 1);
+      await tester.pumpAndSettle();
+      expect(find.byTooltip(fleche).hitTestable(), findsNothing);
+    });
+
+    testWidgets('faire défiler la fiche affiche tout le récit', (tester) async {
+      await ouvrir(tester);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -100));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(opaciteEncarts(tester), 1);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('en mouvement réduit, pas de flèche', (tester) async {
+      await ouvrir(tester, reduit: true);
+      await tester.pumpAndSettle();
+
+      expect(find.byTooltip(fleche), findsNothing);
+    });
+  });
 }
 
 /// Nombre de moteurs 3D factices créés : un seul tant que le modèle n'est
