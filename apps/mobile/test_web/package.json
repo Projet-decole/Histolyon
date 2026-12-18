@@ -1,0 +1,13 @@
+{
+  "name": "histolyon-test-web",
+  "private": true,
+  "type": "module",
+  "description": "Parcours de bout en bout et mesure de fluidité de la version web (#232).",
+  "scripts": {
+    "parcours": "node parcours_web.mjs",
+    "fluidite": "node mesure_fluidite.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}
