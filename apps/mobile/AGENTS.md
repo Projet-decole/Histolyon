@@ -48,6 +48,7 @@ Guide détaillé : `docs/guides/ajouter-une-feature.md`. Tests de widget : `docs
 - Sur un téléphone Android branché en USB (débogage activé) : `flutter run --dart-define-from-file=../../env/local.json`. Dans Chrome : ajouter `-d chrome`. Tant qu'aucune feature ne lit Supabase, `melos run local` (Docker) n'est pas nécessaire.
 - `melos run app` (depuis la racine) : app dans le navigateur sur http://localhost:8080, pensé pour le devcontainer.
 - `flutter test` et `flutter analyze` pour ce seul package.
+- Test d'acceptation de bout en bout, sur le téléphone branché : `flutter test integration_test --dart-define-from-file=../../env/local.json` (détail dans `docs/guides/ecrire-un-test-de-widget.md`).
 
 ## Jamais
 
