@@ -32,6 +32,6 @@
 <circle cx="562.3" cy="147.6" r="3.5" fill="#1f6feb"/>
 <circle cx="606.9" cy="259.6" r="3.5" fill="#1f6feb"/>
 <circle cx="651.4" cy="256.0" r="3.5" fill="#1f6feb"/>
-<circle cx="696.0" cy="257.2" r="3.5" fill="#1f6feb"/>
-<polyline fill="none" stroke="#1f6feb" stroke-width="2.5" points="384.0,119.1 428.6,106.7 473.1,213.3 517.7,60.4 562.3,147.6 606.9,259.6 651.4,256.0 696.0,257.2"/>
+<circle cx="696.0" cy="255.2" r="3.5" fill="#1f6feb"/>
+<polyline fill="none" stroke="#1f6feb" stroke-width="2.5" points="384.0,119.1 428.6,106.7 473.1,213.3 517.7,60.4 562.3,147.6 606.9,259.6 651.4,256.0 696.0,255.2"/>
 </svg>

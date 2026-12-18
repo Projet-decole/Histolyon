@@ -2,10 +2,10 @@
   "date": "2026-12-18",
   "charge": {
     "J3 · Gel du MVP (21/01)": {
-      "total": 38,
+      "total": 40,
       "terminee": 9,
-      "restante": 29,
-      "ajoutee": 3
+      "restante": 31,
+      "ajoutee": 5
     },
     "J2 · Follow-up 3 (18/12)": {
       "total": 48,
@@ -36,13 +36,13 @@
   "date_prevue": {
     "J1 · Follow-up 2 (13/11)": "2026-12-18",
     "J2 · Follow-up 3 (18/12)": "2026-12-19",
-    "J3 · Gel du MVP (21/01)": "2026-12-30",
-    "J4 · Oral et rendu (05-07/02)": "2026-12-31",
+    "J3 · Gel du MVP (21/01)": "2026-12-31",
+    "J4 · Oral et rendu (05-07/02)": "2027-01-01",
     "S2 · Après le MVP": "2027-01-02"
   },
   "flux": {
     "cycle_median_j": 0.1486111111111111,
-    "age_max_en_cours_j": 34.927083333333336,
+    "age_max_en_cours_j": 35.081944444444446,
     "sans_mouvement_14j": 17,
     "delai_premiere_relecture_j": 6.173611111111111,
     "pr_relues_par_autre_pct": 5.263157894736842
@@ -54,7 +54,7 @@
       "integration": 1,
       "sql": 88
     },
-    "couverture_lib_pct": 90.93113482056256,
+    "couverture_lib_pct": 90.8341416100873,
     "ci_verte_4sem_pct": 99.45054945054946
   },
   "contenu": {

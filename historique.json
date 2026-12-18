@@ -155,11 +155,11 @@
   },
   {
     "date": "2026-12-18",
-    "perimetre": 115,
+    "perimetre": 117,
     "terminee": 81,
-    "restante": 34,
+    "restante": 36,
     "debit_3sem": 18.333333333333332,
-    "date_prevue": "2026-12-31",
+    "date_prevue": "2027-01-01",
     "pr_fusionnees_semaine": 3,
     "charge_terminee_semaine": 9,
     "ci_verte_semaine_pct": 100.0
