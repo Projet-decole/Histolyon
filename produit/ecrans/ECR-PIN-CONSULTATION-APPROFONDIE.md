@@ -10,7 +10,7 @@ liens:
   flux: [FLX-B2, FLX-B4]
   composants: [COMP-LAYOUT-CONSULTATION-PIN-APPROFONDIE, COMP-HEADER-RETOUR-TITRE, COMP-CHIP-CATEGORIE, COMP-CHIP-EPOQUE, COMP-ZONE-NARRATION, COMP-SAVIEZ-VOUS, COMP-CITATION, COMP-ZONE-SOURCES, COMP-BUTTON-SECONDARY, COMP-MESSAGE-EPHEMERE]
   entites: [ENT-PIN, ENT-CATEGORIE, ENT-EPOQUE, ENT-SOURCE, ENT-MEDIA]
-  decisions: [DEC-03, DEC-04, DEC-32, DEC-34]
+  decisions: [DEC-03, DEC-04, DEC-32, DEC-34, DEC-121]
 anciens_ids: [E-PIN-CONSULTATION-APPROFONDIE]
 sources:
   - conception/07-ecrans/pin/01-consultation-approfondie.yaml:14
@@ -35,7 +35,8 @@ De haut en bas, en un seul défilement :
 
 ## États
 - **chargement** — quand : ouverture ; on voit : structure et titre, indicateur « Chargement ».
-- **nominal** — quand : pin chargé ; on voit : tout ce qui précède.
+- **écriture du récit** — quand : ouverture ; on voit : en-tête, récit qui s’écrit, flèche vers le bas en bas de l’écran (DEC-121).
+- **nominal** — quand : récit écrit ; on voit : tout ce qui précède.
 - **sans modèle 3D** — le point d’accès 3D est absent.
 - **sans encart** — le récit enchaîne sur « Sources ».
 - **parcours actif** — « Étape suivante » en pied.
@@ -46,7 +47,8 @@ De haut en bas, en un seul défilement :
 - Retour → surface d’origine (aperçu ou carte, FLX-B2).
 - « Voir en 3D » → ECR-PIN-CONSULTATION-3D (FLX-B4).
 - « Étape suivante » → étape suivante du parcours (CAP-D3.5).
-- Défilement : lecture continue, médias chargés au fil du défilement.
+- Défilement : lecture continue, médias chargés au fil du défilement ; pendant l’écriture, il affiche tout le récit (DEC-121).
+- Flèche vers le bas, pendant l’écriture → tout le récit, en fondu (DEC-121).
 
 ## Libellés de l’écran
 Interface au vouvoiement (DEC-14), récit au tutoiement.
