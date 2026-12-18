@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/models/failure.dart';
 import 'package:mobile/features/carte/domain/frise_epoques.dart';
 import 'package:mobile/features/carte/domain/tuiles_carte.dart';
+import 'package:mobile/features/carte/presentation/au_dessus_de_la_carte.dart';
 import 'package:mobile/features/carte/presentation/carte_ecran.dart';
 import 'package:mobile/features/carte/presentation/fond_carte.dart';
 import 'package:mobile/features/carte/presentation/slider_epoques.dart';
@@ -66,6 +67,20 @@ void main() {
     final slider = tester.getRect(find.byType(SliderEpoques));
     expect(carte.contains(slider.topLeft), isTrue);
     expect(carte.contains(slider.bottomRight - const Offset(1, 1)), isTrue);
+  });
+
+  testWidgets('le slider est au-dessus de la carte, aussi sur le web (#230)', (
+    tester,
+  ) async {
+    await _monter(tester);
+
+    expect(
+      find.ancestor(
+        of: find.byType(SliderEpoques),
+        matching: find.byType(AuDessusDeLaCarte),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets("CF4 : l'attribution OpenStreetMap/Protomaps est visible", (
