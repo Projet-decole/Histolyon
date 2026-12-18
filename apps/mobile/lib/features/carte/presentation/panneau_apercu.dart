@@ -11,6 +11,7 @@ import '../../../core/navigation/bouton_retour.dart';
 import '../domain/pins_visibles.dart';
 import 'apercu_pin.dart';
 import 'attribution_carte.dart';
+import 'au_dessus_de_la_carte.dart';
 import 'mouvement.dart';
 
 /// Vitesse (points par seconde) au-delà de laquelle un lancer décide seul.
@@ -251,65 +252,76 @@ class _PanneauApercuState extends State<PanneauApercu>
                   alignment: Alignment.bottomCenter,
                   child: Transform.translate(
                     offset: Offset(0, descente),
-                    child: GestureDetector(
-                      onVerticalDragUpdate: _glisser,
-                      onVerticalDragEnd: _relacher,
-                      child: Semantics(
-                        onDismiss: widget.onFermer,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            // CF4 de CAP-D1.1 : attribution visible au-dessus
-                            // de l'aperçu ; elle s'efface quand il se déplie.
-                            ClipRect(
-                              child: Align(
-                                alignment: Alignment.bottomCenter,
-                                heightFactor: 1 - ouvert,
-                                child: Opacity(
-                                  opacity: (1 - ouvert * 3).clamp(0, 1),
-                                  child: const AttributionCarte(),
-                                ),
-                              ),
-                            ),
-                            _Feuille(
-                              hauteur: hauteur,
-                              ouvert: ouvert,
-                              enTete: ouvert > 0
-                                  ? _EnTetePartage(
-                                      pin: pin,
-                                      ouvert: ouvert,
-                                      yChips: _yChips,
-                                      yTitre: _yTitre,
-                                    )
-                                  : null,
-                              child: _Mesure(
-                                onTaille: (t) {
-                                  if ((t.height - _hauteurApercu).abs() > 0.5) {
-                                    setState(() => _hauteurApercu = t.height);
-                                  }
-                                },
-                                child: TweenAnimationBuilder<double>(
-                                  // R6 : le contenu d'un nouveau pin entre en
-                                  // fondu, sans refermer l'aperçu.
-                                  key: ValueKey(pin.slug),
-                                  tween: Tween(begin: 0, end: 1),
-                                  duration: dureeAdaptee(context, dureeCourte),
-                                  curve: courbeApparition,
-                                  builder: (context, opacite, enfant) =>
-                                      Opacity(opacity: opacite, child: enfant),
-                                  child: ApercuPin(
-                                    key: _cleContenu,
-                                    pin: pin,
-                                    depliement: ouvert,
-                                    cleChips: _cleChips,
-                                    cleTitre: _cleTitre,
-                                    onPoignee: _deplier,
-                                    onVoirRecit: _deplier,
+                    // Sur le web, la carte ne reçoit pas les gestes faits
+                    // sur la feuille (#230).
+                    child: AuDessusDeLaCarte(
+                      child: GestureDetector(
+                        onVerticalDragUpdate: _glisser,
+                        onVerticalDragEnd: _relacher,
+                        child: Semantics(
+                          onDismiss: widget.onFermer,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // CF4 de CAP-D1.1 : attribution visible au-dessus
+                              // de l'aperçu ; elle s'efface quand il se déplie.
+                              ClipRect(
+                                child: Align(
+                                  alignment: Alignment.bottomCenter,
+                                  heightFactor: 1 - ouvert,
+                                  child: Opacity(
+                                    opacity: (1 - ouvert * 3).clamp(0, 1),
+                                    child: const AttributionCarte(),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
+                              _Feuille(
+                                hauteur: hauteur,
+                                ouvert: ouvert,
+                                enTete: ouvert > 0
+                                    ? _EnTetePartage(
+                                        pin: pin,
+                                        ouvert: ouvert,
+                                        yChips: _yChips,
+                                        yTitre: _yTitre,
+                                      )
+                                    : null,
+                                child: _Mesure(
+                                  onTaille: (t) {
+                                    if ((t.height - _hauteurApercu).abs() >
+                                        0.5) {
+                                      setState(() => _hauteurApercu = t.height);
+                                    }
+                                  },
+                                  child: TweenAnimationBuilder<double>(
+                                    // R6 : le contenu d'un nouveau pin entre en
+                                    // fondu, sans refermer l'aperçu.
+                                    key: ValueKey(pin.slug),
+                                    tween: Tween(begin: 0, end: 1),
+                                    duration: dureeAdaptee(
+                                      context,
+                                      dureeCourte,
+                                    ),
+                                    curve: courbeApparition,
+                                    builder: (context, opacite, enfant) =>
+                                        Opacity(
+                                          opacity: opacite,
+                                          child: enfant,
+                                        ),
+                                    child: ApercuPin(
+                                      key: _cleContenu,
+                                      pin: pin,
+                                      depliement: ouvert,
+                                      cleChips: _cleChips,
+                                      cleTitre: _cleTitre,
+                                      onPoignee: _deplier,
+                                      onVoirRecit: _deplier,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

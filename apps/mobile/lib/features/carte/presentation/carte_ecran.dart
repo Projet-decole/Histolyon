@@ -8,6 +8,7 @@ import '../domain/frise_epoques.dart';
 import '../domain/pins_visibles.dart';
 import 'panneau_apercu.dart';
 import 'attribution_carte.dart';
+import 'au_dessus_de_la_carte.dart';
 import 'fond_carte.dart';
 import 'slider_epoques.dart';
 
@@ -39,20 +40,24 @@ class CarteEcran extends ConsumerWidget {
               alignment: Alignment.bottomCenter,
               child: SafeArea(
                 top: false,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    switch (frise) {
-                      AsyncData(:final value) => SliderEpoques(frise: value),
-                      AsyncError() => const Text(
-                        'Les époques sont indisponibles.',
-                      ),
-                      _ => const SizedBox.shrink(),
-                    },
-                    // CF4 : visible en permanence, même sans tuiles ni
-                    // époques.
-                    const AttributionCarte(),
-                  ],
+                // Sur le web, glisser le slider ne déplace plus la carte
+                // (#230).
+                child: AuDessusDeLaCarte(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      switch (frise) {
+                        AsyncData(:final value) => SliderEpoques(frise: value),
+                        AsyncError() => const Text(
+                          'Les époques sont indisponibles.',
+                        ),
+                        _ => const SizedBox.shrink(),
+                      },
+                      // CF4 : visible en permanence, même sans tuiles ni
+                      // époques.
+                      const AttributionCarte(),
+                    ],
+                  ),
                 ),
               ),
             ),
