@@ -111,6 +111,9 @@ void main() {
 
       // 4. Son aperçu s'ouvre, puis « Voir le récit » déplie sa fiche.
       await _attendre(tester, find.text('Voir le récit'));
+      // L'aperçu monte sur un ressort : on le laisse se poser avant de
+      // toucher, comme le ferait quelqu'un.
+      await _patienter(tester, const Duration(milliseconds: 1500));
       await tester.tap(find.text('Voir le récit'));
       await _attendre(tester, find.byType(PinEcran));
       await _attendre(tester, find.text('Chargement'), present: false);
