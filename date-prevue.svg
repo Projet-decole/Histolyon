@@ -16,22 +16,24 @@
 <line x1="72.0" y1="48.0" x2="696.0" y2="48.0" stroke="#d0d7de" stroke-width="1"/>
 <text x="66.0" y="48.0" dy="4" text-anchor="end" fill="#8c959f">2027-04-28</text>
 <text x="72.0" y="290.0" text-anchor="middle" fill="#8c959f">09-17</text>
-<text x="161.1" y="290.0" text-anchor="middle" fill="#8c959f">10-01</text>
-<text x="250.3" y="290.0" text-anchor="middle" fill="#8c959f">10-15</text>
-<text x="339.4" y="290.0" text-anchor="middle" fill="#8c959f">10-29</text>
-<text x="428.6" y="290.0" text-anchor="middle" fill="#8c959f">11-12</text>
-<text x="517.7" y="290.0" text-anchor="middle" fill="#8c959f">11-26</text>
-<text x="606.9" y="290.0" text-anchor="middle" fill="#8c959f">12-10</text>
-<text x="696.0" y="290.0" text-anchor="middle" fill="#8c959f">12-18</text>
+<text x="155.2" y="290.0" text-anchor="middle" fill="#8c959f">10-01</text>
+<text x="238.4" y="290.0" text-anchor="middle" fill="#8c959f">10-15</text>
+<text x="321.6" y="290.0" text-anchor="middle" fill="#8c959f">10-29</text>
+<text x="404.8" y="290.0" text-anchor="middle" fill="#8c959f">11-12</text>
+<text x="488.0" y="290.0" text-anchor="middle" fill="#8c959f">11-26</text>
+<text x="571.2" y="290.0" text-anchor="middle" fill="#8c959f">12-10</text>
+<text x="654.4" y="290.0" text-anchor="middle" fill="#8c959f">12-24</text>
+<text x="696.0" y="290.0" text-anchor="middle" fill="#8c959f">12-25</text>
 <line x1="72.0" y1="190.2" x2="696.0" y2="190.2" stroke="#d1801a" stroke-width="2" stroke-dasharray="6 4"/>
 <text x="696.0" y="190.2" dy="-6" text-anchor="end" fill="#d1801a">Échéance 2027-02-07</text>
-<circle cx="384.0" cy="119.1" r="3.5" fill="#1f6feb"/>
-<circle cx="428.6" cy="106.7" r="3.5" fill="#1f6feb"/>
-<circle cx="473.1" cy="213.3" r="3.5" fill="#1f6feb"/>
-<circle cx="517.7" cy="60.4" r="3.5" fill="#1f6feb"/>
-<circle cx="562.3" cy="147.6" r="3.5" fill="#1f6feb"/>
-<circle cx="606.9" cy="259.6" r="3.5" fill="#1f6feb"/>
-<circle cx="651.4" cy="256.0" r="3.5" fill="#1f6feb"/>
-<circle cx="696.0" cy="255.2" r="3.5" fill="#1f6feb"/>
-<polyline fill="none" stroke="#1f6feb" stroke-width="2.5" points="384.0,119.1 428.6,106.7 473.1,213.3 517.7,60.4 562.3,147.6 606.9,259.6 651.4,256.0 696.0,255.2"/>
+<circle cx="363.2" cy="119.1" r="3.5" fill="#1f6feb"/>
+<circle cx="404.8" cy="106.7" r="3.5" fill="#1f6feb"/>
+<circle cx="446.4" cy="213.3" r="3.5" fill="#1f6feb"/>
+<circle cx="488.0" cy="60.4" r="3.5" fill="#1f6feb"/>
+<circle cx="529.6" cy="147.6" r="3.5" fill="#1f6feb"/>
+<circle cx="571.2" cy="259.6" r="3.5" fill="#1f6feb"/>
+<circle cx="612.8" cy="256.0" r="3.5" fill="#1f6feb"/>
+<circle cx="654.4" cy="245.3" r="3.5" fill="#1f6feb"/>
+<circle cx="696.0" cy="239.1" r="3.5" fill="#1f6feb"/>
+<polyline fill="none" stroke="#1f6feb" stroke-width="2.5" points="363.2,119.1 404.8,106.7 446.4,213.3 488.0,60.4 529.6,147.6 571.2,259.6 612.8,256.0 654.4,245.3 696.0,239.1"/>
 </svg>
