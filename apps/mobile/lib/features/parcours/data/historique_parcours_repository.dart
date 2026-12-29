@@ -36,13 +36,29 @@ class HistoriqueParcoursRepository {
   Future<Result<void>> parcoursTermine(String parcoursId) =>
       _ecrire('parcours_termine', 'parcours', parcoursId);
 
+  /// Une écriture à la fois : deux gestes rapprochés gardent leur ordre.
+  Future<void> _file = Future.value();
+
   Future<Result<void>> _ecrire(
     String evenement,
     String typeDeCible,
     String cibleId,
+  ) {
+    final horodatage = _heure().toUtc();
+    final ecriture = _file.then(
+      (_) => _inserer(evenement, typeDeCible, cibleId, horodatage),
+    );
+    _file = ecriture;
+    return ecriture;
+  }
+
+  Future<Result<void>> _inserer(
+    String evenement,
+    String typeDeCible,
+    String cibleId,
+    DateTime horodatage,
   ) async {
     try {
-      final horodatage = _heure().toUtc();
       final profil = await ProfileRepository(_db).assurerProfilLocal();
       switch (profil) {
         case Err(:final failure):
@@ -69,6 +85,7 @@ class HistoriqueParcoursRepository {
   }
 }
 
-@riverpod
+/// Gardé en mémoire : c'est lui qui tient la file des écritures.
+@Riverpod(keepAlive: true)
 HistoriqueParcoursRepository historiqueParcoursRepository(Ref ref) =>
     HistoriqueParcoursRepository(ref.watch(appDatabaseProvider));

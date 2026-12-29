@@ -8,10 +8,13 @@ part of 'historique_parcours_repository.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Gardé en mémoire : c'est lui qui tient la file des écritures.
 
 @ProviderFor(historiqueParcoursRepository)
 final historiqueParcoursRepositoryProvider =
     HistoriqueParcoursRepositoryProvider._();
+
+/// Gardé en mémoire : c'est lui qui tient la file des écritures.
 
 final class HistoriqueParcoursRepositoryProvider
     extends
@@ -21,13 +24,14 @@ final class HistoriqueParcoursRepositoryProvider
           HistoriqueParcoursRepository
         >
     with $Provider<HistoriqueParcoursRepository> {
+  /// Gardé en mémoire : c'est lui qui tient la file des écritures.
   HistoriqueParcoursRepositoryProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'historiqueParcoursRepositoryProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -56,4 +60,4 @@ final class HistoriqueParcoursRepositoryProvider
 }
 
 String _$historiqueParcoursRepositoryHash() =>
-    r'7dcb5640ac537365f9f0f2b82496c705c4d1bfa9';
+    r'82655b41de6aa641d075cc92ec0c1f2de777ef9b';

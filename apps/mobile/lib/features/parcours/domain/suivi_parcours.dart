@@ -1,8 +1,11 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/session/session_providers.dart';
+import '../data/historique_parcours_repository.dart';
 import '../data/parcours_embarque_repository.dart';
 import 'progression.dart';
 
+export '../data/parcours_embarque_repository.dart' show Parcours, Etape;
 export 'progression.dart';
 
 part 'suivi_parcours.g.dart';
@@ -26,6 +29,9 @@ final class EnCours extends EtatParcours {
   final Parcours parcours;
   final Progression progression;
   final DateTime debut;
+
+  EnCours _avec(Progression progression) =>
+      EnCours(parcours: parcours, progression: progression, debut: debut);
 
   Etape get etape => parcours.etapes[progression.courante];
 }
@@ -58,24 +64,94 @@ final class Abandonne extends EtatParcours {
 @Riverpod(keepAlive: true)
 class SuiviParcours extends _$SuiviParcours {
   @override
-  EtatParcours build() => const JamaisCommence();
+  EtatParcours build() {
+    // Les providers de session s'effacent quand personne ne les écoute : le
+    // suivi, gardé en mémoire, les retient.
+    ref.listen(parcoursActifProvider, (_, _) {});
+    ref.listen(etapeCouranteProvider, (_, _) {});
+    return const JamaisCommence();
+  }
 
-  void demarrer(Parcours parcours) => throw UnimplementedError();
+  void demarrer(Parcours parcours) {
+    ref.read(parcoursActifProvider.notifier).definir(parcours.id);
+    _avancer(
+      EnCours(
+        parcours: parcours,
+        progression: Progression(total: parcours.etapes.length),
+        debut: DateTime.now(),
+      ),
+    );
+    ref
+        .read(historiqueParcoursRepositoryProvider)
+        .parcoursCommence(parcours.id);
+  }
 
   /// Étape vue dès l'ouverture de sa fiche, sans vérification (R4). Renvoie
   /// `true` si elle ne l'était pas encore.
-  bool ouvrir(int index) => throw UnimplementedError();
+  bool ouvrir(int index) {
+    final etat = state;
+    if (etat is! EnCours || etat.progression.vues.contains(index)) {
+      return false;
+    }
+    _avancer(etat._avec(etat.progression.voir(index)));
+    ref
+        .read(historiqueParcoursRepositoryProvider)
+        .etapeVue(etat.parcours.etapes[index].pinId);
+    return true;
+  }
 
   /// Au retour de la fiche d'une étape vue pour la première fois, la suivante
   /// devient courante (R5) ; après la dernière, le parcours se termine (R13).
-  void revenirDe(int index) => throw UnimplementedError();
+  void revenirDe(int index) => _passer(index);
 
-  void precedente() => throw UnimplementedError();
-  void suivante() => throw UnimplementedError();
+  void precedente() {
+    if (state case final EnCours etat) {
+      _avancer(
+        etat._avec(etat.progression.aller(etat.progression.courante - 1)),
+      );
+    }
+  }
+
+  void suivante() {
+    if (state case final EnCours etat) {
+      _avancer(
+        etat._avec(etat.progression.aller(etat.progression.courante + 1)),
+      );
+    }
+  }
 
   /// Passe à la suivante en laissant l'étape non vue (DEC-40) ; sur la
   /// dernière, termine le parcours.
-  void sauter() => throw UnimplementedError();
+  void sauter() {
+    if (state case final EnCours etat) _passer(etat.progression.courante);
+  }
 
-  void abandonner() => throw UnimplementedError();
+  void abandonner() {
+    if (state is! EnCours) return;
+    ref.read(parcoursActifProvider.notifier).definir(null);
+    state = const Abandonne();
+  }
+
+  /// Après l'étape [index] : la suivante, ou la fin.
+  void _passer(int index) {
+    final etat = state;
+    if (etat is! EnCours) return;
+    if (index < etat.progression.total - 1) {
+      return _avancer(etat._avec(etat.progression.aller(index + 1)));
+    }
+    ref.read(parcoursActifProvider.notifier).definir(null);
+    state = Termine(
+      parcours: etat.parcours,
+      vues: etat.progression.vues,
+      duree: DateTime.now().difference(etat.debut),
+    );
+    ref
+        .read(historiqueParcoursRepositoryProvider)
+        .parcoursTermine(etat.parcours.id);
+  }
+
+  void _avancer(EnCours etat) {
+    state = etat;
+    ref.read(etapeCouranteProvider.notifier).definir(etat.progression.courante);
+  }
 }

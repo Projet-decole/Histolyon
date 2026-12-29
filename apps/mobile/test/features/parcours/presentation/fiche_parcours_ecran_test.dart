@@ -1,9 +1,12 @@
+import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:mobile/app/theme.dart';
+import 'package:mobile/core/db/app_database.dart';
+import 'package:mobile/core/db/app_database_provider.dart';
 import 'package:mobile/core/models/failure.dart';
 import 'package:mobile/core/router/route_names.dart';
 import 'package:mobile/features/parcours/data/parcours_embarque_repository.dart';
@@ -22,6 +25,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final repository = RepositoryFactice(resultat ?? Ok(parcoursFactice()));
+    final db = AppDatabase.pour(NativeDatabase.memory());
+    addTearDown(db.close);
     final routeur = GoRouter(
       initialLocation: RouteNames.parcoursPath,
       routes: [
@@ -47,6 +52,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          appDatabaseProvider.overrideWithValue(db),
           parcoursEmbarqueRepositoryProvider.overrideWithValue(repository),
         ],
         child: MaterialApp.router(
@@ -149,12 +155,12 @@ void main() {
     expect(find.text('Approfondir').hitTestable(), findsOneWidget);
   });
 
-  testWidgets('« Démarrer ce parcours » ouvre la première étape', (
+  testWidgets('« Démarrer ce parcours » bascule sur la carte (CF4)', (
     tester,
   ) async {
     await afficher(tester);
     await toucher(tester, find.text('Démarrer ce parcours'));
-    expect(find.text('Fiche du pin terreaux'), findsOneWidget);
+    expect(find.text('La carte'), findsOneWidget);
   });
 
   testWidgets('sans durée ni distance, elles sont absentes', (tester) async {

@@ -19,17 +19,37 @@ final class Progression {
   final int plusLoin;
   final Set<int> vues;
 
-  bool get premiere => throw UnimplementedError();
-  bool get derniere => throw UnimplementedError();
+  bool get premiere => courante == 0;
+  bool get derniere => courante == total - 1;
 
   /// « Étape n sur Y ».
-  int get numero => throw UnimplementedError();
+  int get numero => courante + 1;
 
   /// Rend l'étape [index] courante, sans la marquer vue (DEC-09).
-  Progression aller(int index) => throw UnimplementedError();
+  Progression aller(int index) {
+    final cible = index.clamp(0, total - 1);
+    return Progression(
+      total: total,
+      courante: cible,
+      plusLoin: cible > plusLoin ? cible : plusLoin,
+      vues: vues,
+    );
+  }
 
   /// Marque l'étape [index] vue et la rend courante (R4).
-  Progression voir(int index) => throw UnimplementedError();
+  Progression voir(int index) {
+    final p = aller(index);
+    return Progression(
+      total: total,
+      courante: p.courante,
+      plusLoin: p.plusLoin,
+      vues: {...vues, p.courante},
+    );
+  }
 
-  StatutEtape statutDe(int index) => throw UnimplementedError();
+  StatutEtape statutDe(int index) {
+    if (index == courante) return StatutEtape.courante;
+    if (vues.contains(index)) return StatutEtape.vue;
+    return index < plusLoin ? StatutEtape.sautee : StatutEtape.aVenir;
+  }
 }
