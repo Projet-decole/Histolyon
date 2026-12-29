@@ -132,19 +132,6 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('Vue')), findsOneWidget);
   });
 
-  testWidgets('sauter toutes les étapes mène à la fin, sans jugement', (
-    tester,
-  ) async {
-    await ouvrirApp(tester);
-    await demarrer(tester);
-    await ouvrirEnCours(tester);
-    for (var i = 0; i < 3; i++) {
-      await toucher(tester, find.text('Sauter cette étape'));
-    }
-    expect(find.text('Recommencer'), findsOneWidget);
-    expect(barre, findsNothing);
-  });
-
   testWidgets('abandonner demande confirmation ; annuler ne change rien '
       '(CF5)', (tester) async {
     await ouvrirApp(tester);

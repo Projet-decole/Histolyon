@@ -21,3 +21,12 @@ String libelleDensite(Densite densite) => switch (densite) {
   Densite.intermediaire => 'Lecture moyenne',
   Densite.dense => 'Lecture dense',
 };
+
+/// « 3 étapes vues sur 5 » (DEC-09).
+String formaterVues(int vues, int total) => throw UnimplementedError();
+
+/// Temps passé, arrondi à la minute : « 1 h 05 », « Moins d’une minute ».
+String formaterTemps(Duration duree) => throw UnimplementedError();
+
+/// « 29 décembre 2026 ».
+String formaterDate(DateTime date) => throw UnimplementedError();

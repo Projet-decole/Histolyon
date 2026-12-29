@@ -11,6 +11,15 @@ part 'historique_parcours_repository.g.dart';
 
 const _log = AppLogger('parcours');
 
+/// La dernière fois que le parcours a été mené à son terme.
+final class FinPrecedente {
+  const FinPrecedente({required this.date, required this.etapesVues});
+
+  /// En heure locale.
+  final DateTime date;
+  final int etapesVues;
+}
+
 /// Écrit la vie d'un parcours dans l'historique local
 /// (ENT-HISTORIQUE-DE-VISITE) : il ne quitte jamais l'appareil (INV-06) et ne
 /// fait que s'allonger. Une étape sautée n'y laisse aucune trace (DEC-09).
@@ -35,6 +44,10 @@ class HistoriqueParcoursRepository {
 
   Future<Result<void>> parcoursTermine(String parcoursId) =>
       _ecrire('parcours_termine', 'parcours', parcoursId);
+
+  /// Relit la dernière fin du parcours, ou `null` s'il n'a jamais été terminé.
+  Future<Result<FinPrecedente?>> derniereFin(String parcoursId) =>
+      throw UnimplementedError();
 
   /// Une écriture à la fois : deux gestes rapprochés gardent leur ordre.
   Future<void> _file = Future.value();

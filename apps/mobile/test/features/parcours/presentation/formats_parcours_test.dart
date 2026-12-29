@@ -27,4 +27,21 @@ void main() {
       'Lecture dense',
     ]);
   });
+
+  test('étapes vues : le singulier jusqu’à 1', () {
+    expect(formaterVues(5, 5), '5 étapes vues sur 5');
+    expect(formaterVues(1, 5), '1 étape vue sur 5');
+    expect(formaterVues(0, 5), '0 étape vue sur 5');
+  });
+
+  test('temps passé, à la minute', () {
+    expect(formaterTemps(const Duration(seconds: 59)), 'Moins d’une minute');
+    expect(formaterTemps(const Duration(minutes: 1, seconds: 50)), '1 min');
+    expect(formaterTemps(const Duration(minutes: 65)), '1 h 05');
+  });
+
+  test('date en toutes lettres', () {
+    expect(formaterDate(DateTime(2026, 12, 29)), '29 décembre 2026');
+    expect(formaterDate(DateTime(2027, 2)), '1er février 2027');
+  });
 }
