@@ -20,6 +20,7 @@ class RepositoryFactice implements PinsRepository {
 }
 
 Pin pinFactice({
+  String categorie = 'Architecture',
   List<EncartContenu> postNarratif = const [],
   Modele3dContenu? modele3d,
   List<SourceContenu> sources = const [
@@ -35,7 +36,7 @@ Pin pinFactice({
   id: 'p1',
   slug: 'cour-des-voraces',
   titre: 'La Cour des Voraces',
-  categorie: 'Architecture',
+  categorie: categorie,
   categorieSlug: 'architecture',
   epoques: const ['xixe_siecle'],
   epoqueLibelles: const ['XIXe siècle'],
