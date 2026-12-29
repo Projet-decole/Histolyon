@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -90,6 +91,28 @@ void main() {
       expect(find.text('Voir en 3D'), findsNothing);
     },
   );
+
+  testWidgets('une catégorie longue en très grand texte passe à la ligne, '
+      'sans déborder', (tester) async {
+    // La vraie police : celle des tests est bien plus large.
+    await (FontLoader(
+      'Inter',
+    )..addFont(rootBundle.load('assets/fonts/Inter-Variable.ttf'))).load();
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _monter(
+      tester,
+      RepositoryFactice(
+        Ok(pinFactice(categorie: 'Patrimoine vivant et traditions')),
+      ),
+    );
+    expect(find.text('Patrimoine vivant et traditions'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('sans encart, le récit enchaîne sur les sources (R6 de D2.6)', (
     tester,
