@@ -254,7 +254,8 @@ class _Chip extends StatelessWidget {
             ),
             const SizedBox(width: TOK_SPACE_XS),
           ],
-          Text(libelle, style: TOK_TYPO_UI_MD),
+          // Un libellé long en grand texte passe à la ligne.
+          Flexible(child: Text(libelle, style: TOK_TYPO_UI_MD)),
         ],
       ),
     );
