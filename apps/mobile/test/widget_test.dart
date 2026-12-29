@@ -35,7 +35,10 @@ void main() {
     await tester.tap(find.text('Parcours'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Parcours — à venir'), findsOneWidget);
+    expect(
+      find.text('Des Terreaux à Fourvière, la ville qui recommence'),
+      findsOneWidget,
+    );
   });
 
   // Écrans plein écran : ouverts par pushNamed pour garder les onglets
