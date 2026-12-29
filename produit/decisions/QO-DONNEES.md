@@ -7,9 +7,6 @@ sources: [brief:lot1]
 derniere_verif: 2026-10-24
 ---
 
-## QO-601 — Quelle cible stocker pour une étape vue ?
-Pourquoi elle bloque : DEC-09 impose « X étapes vues sur Y », donc il faut retrouver les étapes vues d’un parcours. `historique_visite` n’accepte que `pin` ou `parcours` comme cible, sans colonne d’étape. Unité : ENT-HISTORIQUE-DE-VISITE. Source : `apps/mobile/lib/core/db/schema.drift:30` ; DEC-72.
-
 ## QO-602 — Liste définitive des catégories
 Pourquoi : 11 catégories sont seedées dans `content/categories/`, jamais validées par l’équipe éditoriale. Unité : ENT-CATEGORIE. Source : `conception/04-donnees/01-contenu.yaml:185`.
 

@@ -9,7 +9,7 @@ derniere_verif: 2026-10-24
 
 # Registre des questions ouvertes
 
-Une question figure ici seulement si elle bloque encore une unité. Le détail (pourquoi, unité concernée, source) est dans le fichier `decisions/QO-<groupe>.md`. 48 questions.
+Une question figure ici seulement si elle bloque encore une unité. Le détail (pourquoi, unité concernée, source) est dans le fichier `decisions/QO-<groupe>.md`. 47 questions.
 
 | id | question | fichier |
 |---|---|---|
@@ -54,7 +54,6 @@ Une question figure ici seulement si elle bloque encore une unité. Le détail (
 | QO-808 | Quelle est la borne de fin du XXIe siècle ? | groupe DESIGN |
 | QO-809 | Que montre la section Profil au MVP ? | groupe DESIGN |
 | QO-810 | Quelle frame Figma sert de référence au parcours en cours ? | groupe DESIGN |
-| QO-601 | Quelle cible stocker pour une étape vue ? | groupe DONNEES |
 | QO-602 | Liste définitive des catégories | groupe DONNEES |
 | QO-603 | Sources des pins réels | groupe DONNEES |
 | QO-604 | Liste initiale des badges | groupe DONNEES |
