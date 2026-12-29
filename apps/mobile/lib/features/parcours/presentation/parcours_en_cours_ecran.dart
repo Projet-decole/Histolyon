@@ -1,5 +1,6 @@
 import 'package:design_tokens/design_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -19,12 +20,18 @@ class ParcoursEnCoursEcran extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final etat = ref.watch(suiviParcoursProvider);
     if (etat is! EnCours) {
-      // Terminé, abandonné, ou lien direct sans parcours : retour à la fiche.
+      // Terminé : le bilan. Abandonné, ou lien direct sans parcours : la fiche.
       // Seulement si l'onglet est à l'écran : abandonner depuis la carte ne
       // doit pas en faire sortir.
       if (TickerMode.valuesOf(context).enabled) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (context.mounted) context.goNamed(RouteNames.parcours);
+          if (!context.mounted) return;
+          if (etat is Termine) {
+            HapticFeedback.heavyImpact(); // TOK-HAP-NET
+            context.goNamed(RouteNames.parcoursFin);
+          } else {
+            context.goNamed(RouteNames.parcours);
+          }
         });
       }
       return const Scaffold();
@@ -123,12 +130,12 @@ class _EnCours extends ConsumerWidget {
     SuiviParcours suivi,
     int index,
   ) async {
-    final premiereFois = suivi.ouvrir(index);
+    final avancer = suivi.ouvrir(index);
     await context.pushNamed<void>(
       RouteNames.pin,
       pathParameters: {'slug': etat.parcours.etapes[index].pinSlug},
     );
-    if (premiereFois) suivi.revenirDe(index);
+    if (avancer) suivi.revenirDe(index);
   }
 }
 

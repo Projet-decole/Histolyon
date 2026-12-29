@@ -23,10 +23,28 @@ String libelleDensite(Densite densite) => switch (densite) {
 };
 
 /// « 3 étapes vues sur 5 » (DEC-09).
-String formaterVues(int vues, int total) => throw UnimplementedError();
+String formaterVues(int vues, int total) =>
+    vues > 1 ? '$vues étapes vues sur $total' : '$vues étape vue sur $total';
 
 /// Temps passé, arrondi à la minute : « 1 h 05 », « Moins d’une minute ».
-String formaterTemps(Duration duree) => throw UnimplementedError();
+String formaterTemps(Duration duree) =>
+    duree.inMinutes < 1 ? 'Moins d’une minute' : formaterDuree(duree.inMinutes);
 
 /// « 29 décembre 2026 ».
-String formaterDate(DateTime date) => throw UnimplementedError();
+String formaterDate(DateTime date) =>
+    '${date.day == 1 ? '1er' : date.day} ${_mois[date.month - 1]} ${date.year}';
+
+const _mois = [
+  'janvier',
+  'février',
+  'mars',
+  'avril',
+  'mai',
+  'juin',
+  'juillet',
+  'août',
+  'septembre',
+  'octobre',
+  'novembre',
+  'décembre',
+];

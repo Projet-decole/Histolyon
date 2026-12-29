@@ -144,7 +144,9 @@ void main() {
 
   testWidgets('au retour du dernier récit, la fin s’ouvre (CF1) ; elle '
       'rouvre un pin et reste là', (tester) async {
-    await ouvrirApp(tester, reel: true);
+    // Petit texte : la police de test, très large, fait déborder la pastille
+    // « Patrimoine vivant et traditions » de la fiche du pin.
+    await ouvrirApp(tester, reel: true, texte: 0.5);
     await toucher(tester, find.text('Parcours'));
     await toucher(tester, find.text('Démarrer ce parcours'));
     await toucher(tester, find.textContaining('Étape 1 sur 5 ·'));

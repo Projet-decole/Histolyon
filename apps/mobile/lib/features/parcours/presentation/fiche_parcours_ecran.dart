@@ -130,20 +130,37 @@ class _ActionPrincipale extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final etat = ref.watch(suiviParcoursProvider);
+    final fin = ref.watch(derniereFinProvider(parcours.id)).value;
     if (etat is EnCours) {
       return FilledButton(
         onPressed: () => context.goNamed(RouteNames.parcoursEnCours),
         child: const Text('Reprendre'),
       );
     }
-    return FilledButton(
+    final action = FilledButton(
       onPressed: () {
         ref.read(suiviParcoursProvider.notifier).demarrer(parcours);
         context.goNamed(RouteNames.carte);
       },
       child: Text(
-        etat is JamaisCommence ? 'Démarrer ce parcours' : 'Recommencer',
+        etat is JamaisCommence && fin == null
+            ? 'Démarrer ce parcours'
+            : 'Recommencer',
       ),
+    );
+    if (fin == null) return action;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Terminé le ${formaterDate(fin.date)} · '
+          '${formaterVues(fin.etapesVues, parcours.etapes.length)}',
+          textAlign: TextAlign.center,
+          style: TOK_TYPO_UI_SM.copyWith(color: TOK_COLOR_TEXTE_SECONDAIRE),
+        ),
+        const SizedBox(height: TOK_SPACE_SM),
+        action,
+      ],
     );
   }
 }

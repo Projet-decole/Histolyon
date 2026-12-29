@@ -1,7 +1,9 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/router/route_names.dart';
 import 'fiche_parcours_ecran.dart';
+import 'fin_parcours_ecran.dart';
 import 'parcours_en_cours_ecran.dart';
 
 /// Routes exportées par la feature `parcours`. Seul `app/router.dart` les
@@ -16,6 +18,19 @@ final List<RouteBase> parcoursRoutes = [
         path: RouteNames.parcoursEnCoursPath,
         name: RouteNames.parcoursEnCours,
         builder: (context, state) => const ParcoursEnCoursEcran(),
+      ),
+      GoRoute(
+        path: RouteNames.parcoursFinPath,
+        name: RouteNames.parcoursFin,
+        pageBuilder: (context, state) => CustomTransitionPage(
+          key: state.pageKey,
+          transitionDuration: dureeFin(context),
+          transitionsBuilder: (context, animation, _, child) => FadeTransition(
+            opacity: animation.drive(CurveTween(curve: courbeFin)),
+            child: child,
+          ),
+          child: const FinParcoursEcran(),
+        ),
       ),
     ],
   ),
