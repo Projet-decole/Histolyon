@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 ///
 /// Écran provisoire posé par le squelette : à remplacer par la vraie
 /// implémentation (voir l'issue GitHub de la feature).
-class ParcoursEcran extends StatelessWidget {
-  const ParcoursEcran({super.key});
+class FicheParcoursEcran extends StatelessWidget {
+  const FicheParcoursEcran({super.key});
 
   @override
   Widget build(BuildContext context) {
