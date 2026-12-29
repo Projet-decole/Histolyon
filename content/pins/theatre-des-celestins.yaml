@@ -4,16 +4,13 @@
 #
 # Points relevés à la mise au format, laissés ouverts après la relecture
 # (à reprendre par un correctif si besoin, en priorité) :
-# - deux dates d'incendie se contredisent dans la fiche : l'article du
-#   Progrès est daté du lundi 3 avril 1871, la gravure de la presse
-#   illustrée parle de la nuit du 25 au 26 mai 1881. Deux incendies, ou
-#   une erreur de date ? Le récit suit l'article et présente la gravure
-#   comme un second incendie, sous réserve ;
-# - l'article dit « la nuit dernière » et « après la représentation de
-#   samedi soir » dans un numéro du lundi : vérifier le jour exact ;
-# - la référence exacte de la gravure (titre, journal, date) ;
+# - (réglé le 29/12/2026) les deux dates sont deux incendies distincts :
+#   nuit du 1er au 2 avril 1871, puis nuit du 25 au 26 mai 1880. La fiche
+#   datait la gravure de 1881, année de la réouverture (18 octobre) ; sa
+#   légende ne porte pas d'année (Archives de Lyon) ;
+# - le journal qui a publié la gravure et sa date de parution ;
 # - époque : la fiche disait « Époque contemporaine », qui n'existe pas
-#   dans la frise (DEC-111) ; 1871 comme 1881 relèvent du XIXe siècle ;
+#   dans la frise (DEC-111) ; 1871 comme 1880 relèvent du XIXe siècle ;
 # - les coordonnées (place des Célestins).
 id: 2e8f1a4b-9c6d-4b3e-b5a2-7f0c1d9e8a63
 slug: theatre-des-celestins
@@ -26,6 +23,7 @@ epoques:
 sources:
   - le-progres-1871-incendie-des-celestins
   - gravure-incendie-des-celestins
+  - archives-lyon-theatre-des-celestins
 
 localisation:
   lat: 45.7600
@@ -59,7 +57,7 @@ contenu_narratif:
     fontaine des Jacobins, participe à sa reconstruction. Le feu revient
     pourtant : une gravure de la presse illustrée montre encore les
     ruines de la salle après un incendie, dans la nuit du 25 au 26 mai
-    1881.
+    1880.
 
     Ce soir encore, la salle se videra vers minuit, comme ce samedi-là.
     La façade, elle, sera toujours là.

@@ -248,6 +248,15 @@
       "description": "Projet de la façade sud du palais du Commerce par son architecte. Établit l'architecte, la période du chantier et le parti de la façade."
     },
     {
+      "id": "8f143235-a817-41cf-9920-76c7d3eb0349",
+      "slug": "archives-lyon-theatre-des-celestins",
+      "type": "page_web",
+      "reference": "« Théâtre des Célestins », page des Archives de Lyon",
+      "credit": "Archives de Lyon",
+      "lien": "https://www.archives-lyon.fr/pages/theatre_celestins",
+      "description": "Chronologie du théâtre : incendies du 1er au 2 avril 1871 et du 25 au 26 mai 1880, reconstructions par Gaspard André, réouvertures du 1er août 1877 et du 18 octobre 1881."
+    },
+    {
       "id": "5a1f0c72-8e3b-4d6a-b2c9-7e4f1a9d3b08",
       "slug": "bml-silvestre-place-des-terreaux",
       "type": "archive",
@@ -259,9 +268,9 @@
       "id": "7e1b3d5f-8a2c-4d6e-a9b1-5c3e7f9a1b26",
       "slug": "gravure-incendie-des-celestins",
       "type": "archive",
-      "reference": "« Incendie du théâtre des Célestins, dans la nuit du 25 au 26 mai 1881. Les ruines de la salle », gravure, presse illustrée française, 1881",
-      "credit": "Presse illustrée française, 1881 (titre du journal à préciser)",
-      "description": "Vue des ruines de la salle après l'incendie de mai 1881. Établit un incendie en 1881, distinct ou non de celui de 1871 (à vérifier)."
+      "reference": "« Lyon. Incendie du théâtre des Célestins, dans la nuit du 25 au 26 mai. Les ruines de la salle », gravure, dessin de M. Kauffmann d'après le croquis de M. Sainte-Marie, presse illustrée française, 1880",
+      "credit": "Dessin de M. Kauffmann, presse illustrée française, 1880 (titre du journal à préciser)",
+      "description": "Vue des ruines de la salle après l'incendie de mai 1880, distinct de celui de 1871. La légende ne porte pas d'année : elle vient des Archives de Lyon."
     },
     {
       "id": "4c7a9e1b-3d5f-4a8c-9b2e-6f1d3a5c7e90",
@@ -468,7 +477,8 @@
       ],
       "sources": [
         "le-progres-1871-incendie-des-celestins",
-        "gravure-incendie-des-celestins"
+        "gravure-incendie-des-celestins",
+        "archives-lyon-theatre-des-celestins"
       ],
       "localisation": {
         "lat": 45.76,
@@ -476,7 +486,7 @@
       },
       "contenu_narratif": {
         "teaser": "Une nuit, le théâtre brûle jusqu’aux murs. Le lendemain, Le Progrès écrit : « le théâtre des Célestins n’existe plus ».",
-        "narration": "La façade claire du théâtre ferme la place des Célestins. Elle a l’air\nlà depuis toujours. Pourtant, une nuit de 1871, il n’en restait\npresque rien.\n\nLe spectacle du samedi soir vient de finir, la salle s’est vidée. Peu\naprès, vers minuit, le feu se déclare. Au matin, Le Progrès, le\nquotidien de Lyon, raconte la scène : un incendie a « entièrement\ndétruit ce théâtre », dont il ne reste que les quatre murs et des\ndébris fumants. Le journaliste frémit à l’idée de ce qui serait\narrivé si la salle avait été pleine.\n\nAutour, c’est la panique. Les habitants des maisons voisines\ndéménagent en hâte, et leurs meubles s’entassent dans la rue. Des\nvoleurs tentent d’en profiter : on en arrête cinq ou six sur le fait.\nIl n’y a pas de mort, mais au moins huit blessés. Rien, ou presque, de\nla salle n’a pu être sauvé, et les artistes sont durement éprouvés. La ville,\npropriétaire du théâtre, est couverte par son assurance.\n\nLe théâtre renaît, et l’architecte Gaspard André, celui de la\nfontaine des Jacobins, participe à sa reconstruction. Le feu revient\npourtant : une gravure de la presse illustrée montre encore les\nruines de la salle après un incendie, dans la nuit du 25 au 26 mai\n1881.\n\nCe soir encore, la salle se videra vers minuit, comme ce samedi-là.\nLa façade, elle, sera toujours là.\n",
+        "narration": "La façade claire du théâtre ferme la place des Célestins. Elle a l’air\nlà depuis toujours. Pourtant, une nuit de 1871, il n’en restait\npresque rien.\n\nLe spectacle du samedi soir vient de finir, la salle s’est vidée. Peu\naprès, vers minuit, le feu se déclare. Au matin, Le Progrès, le\nquotidien de Lyon, raconte la scène : un incendie a « entièrement\ndétruit ce théâtre », dont il ne reste que les quatre murs et des\ndébris fumants. Le journaliste frémit à l’idée de ce qui serait\narrivé si la salle avait été pleine.\n\nAutour, c’est la panique. Les habitants des maisons voisines\ndéménagent en hâte, et leurs meubles s’entassent dans la rue. Des\nvoleurs tentent d’en profiter : on en arrête cinq ou six sur le fait.\nIl n’y a pas de mort, mais au moins huit blessés. Rien, ou presque, de\nla salle n’a pu être sauvé, et les artistes sont durement éprouvés. La ville,\npropriétaire du théâtre, est couverte par son assurance.\n\nLe théâtre renaît, et l’architecte Gaspard André, celui de la\nfontaine des Jacobins, participe à sa reconstruction. Le feu revient\npourtant : une gravure de la presse illustrée montre encore les\nruines de la salle après un incendie, dans la nuit du 25 au 26 mai\n1880.\n\nCe soir encore, la salle se videra vers minuit, comme ce samedi-là.\nLa façade, elle, sera toujours là.\n",
         "post_narratif": [
           {
             "type": "le_saviez_vous",
