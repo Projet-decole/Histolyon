@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 
@@ -10,6 +11,15 @@ import '../../../core/profile/profile_repository.dart';
 part 'historique_parcours_repository.g.dart';
 
 const _log = AppLogger('parcours');
+
+/// La dernière fois que le parcours a été mené à son terme.
+final class FinPrecedente {
+  const FinPrecedente({required this.date, required this.etapesVues});
+
+  /// En heure locale.
+  final DateTime date;
+  final int etapesVues;
+}
 
 /// Écrit la vie d'un parcours dans l'historique local
 /// (ENT-HISTORIQUE-DE-VISITE) : il ne quitte jamais l'appareil (INV-06) et ne
@@ -35,6 +45,40 @@ class HistoriqueParcoursRepository {
 
   Future<Result<void>> parcoursTermine(String parcoursId) =>
       _ecrire('parcours_termine', 'parcours', parcoursId);
+
+  /// Relit la dernière fin du parcours, ou `null` s'il n'a jamais été terminé.
+  ///
+  /// Les lignes se lisent dans l'ordre d'écriture : l'historique ne fait que
+  /// s'allonger, et l'horloge du téléphone peut reculer.
+  Future<Result<FinPrecedente?>> derniereFin(String parcoursId) async {
+    await _file;
+    try {
+      final lignes = await (_db.select(
+        _db.historiqueVisite,
+      )..orderBy([(l) => OrderingTerm(expression: l.rowId)])).get();
+      final fin = lignes.lastIndexWhere(
+        (l) => l.typeEvenement == 'parcours_termine' && l.cibleId == parcoursId,
+      );
+      if (fin < 0) return const Ok(null);
+      final passage = lignes
+          .take(fin)
+          .toList()
+          .reversed
+          .takeWhile((l) => l.typeEvenement != 'parcours_engage');
+      return Ok(
+        FinPrecedente(
+          date: lignes[fin].horodatage.toLocal(),
+          etapesVues: {
+            for (final l in passage)
+              if (l.typeEvenement == 'etape_visitee') l.cibleId,
+          }.length,
+        ),
+      );
+    } catch (e, pile) {
+      _log.erreur('lecture de l’historique', e, pile);
+      return const Err(InconnueFailure('Historique indisponible'));
+    }
+  }
 
   /// Une écriture à la fois : deux gestes rapprochés gardent leur ordre.
   Future<void> _file = Future.value();

@@ -162,4 +162,15 @@ void main() {
     expect(courante(), 0);
     expect((etat() as EnCours).progression.vues, {0});
   });
+
+  test('la dernière étape déjà vue, rouverte, mène encore à la fin', () {
+    suivi()
+      ..demarrer(parcoursFactice())
+      ..ouvrir(2);
+    // Le récit a été quitté sans revenir au parcours : il reste en cours.
+    expect(etat(), isA<EnCours>());
+    expect(suivi().ouvrir(2), isTrue);
+    suivi().revenirDe(2);
+    expect((etat() as Termine).vues, {2});
+  });
 }

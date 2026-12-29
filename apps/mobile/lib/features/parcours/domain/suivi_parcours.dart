@@ -1,14 +1,32 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/models/failure.dart';
 import '../../../core/session/session_providers.dart';
 import '../data/historique_parcours_repository.dart';
 import '../data/parcours_embarque_repository.dart';
 import 'progression.dart';
 
 export '../data/parcours_embarque_repository.dart' show Parcours, Etape;
+export '../data/historique_parcours_repository.dart' show FinPrecedente;
 export 'progression.dart';
 
 part 'suivi_parcours.g.dart';
+
+/// La dernière fin du parcours, rappelée sur sa fiche (CAP-D3.3). Relue de
+/// l'historique local, donc connue aussi après une fermeture de l'app. Une
+/// lecture en échec ne montre aucun rappel.
+@riverpod
+Future<FinPrecedente?> derniereFin(Ref ref, String parcoursId) async {
+  // Une fin qui vient d'arriver change la réponse.
+  ref.watch(suiviParcoursProvider);
+  final fin = await ref
+      .watch(historiqueParcoursRepositoryProvider)
+      .derniereFin(parcoursId);
+  return switch (fin) {
+    Ok(:final value) => value,
+    Err() => null,
+  };
+}
 
 /// Ce que devient le parcours du MVP pendant la session.
 sealed class EtatParcours {
@@ -87,11 +105,13 @@ class SuiviParcours extends _$SuiviParcours {
   }
 
   /// Étape vue dès l'ouverture de sa fiche, sans vérification (R4). Renvoie
-  /// `true` si elle ne l'était pas encore.
+  /// `true` si le parcours doit avancer au retour : l'étape n'était pas encore
+  /// vue, ou c'est la dernière, qui mène toujours à la fin.
   bool ouvrir(int index) {
     final etat = state;
-    if (etat is! EnCours || etat.progression.vues.contains(index)) {
-      return false;
+    if (etat is! EnCours) return false;
+    if (etat.progression.vues.contains(index)) {
+      return index == etat.progression.total - 1;
     }
     _avancer(etat._avec(etat.progression.voir(index)));
     ref
