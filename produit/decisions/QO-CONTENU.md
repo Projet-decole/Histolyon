@@ -16,9 +16,6 @@ Bloque : la rédaction d’un `post_narratif` de type citation. Le gabarit d’o
 ## QO-903 — Sources du pin réel : générales, à compléter
 Bloque : la publication de `cour-des-voraces`. Ses trois sources sont des références générales (deux articles Wikipédia, le musée Gadagne), sans cote d’archive ; les fichiers de sources le disent. INV-04 n’exige qu’une source, mais Mme Martin (DOC-VISION) attend des sources crédibles. Quelles sources archivistiques ou académiques ajouter, et qui valide ? Unité : DOC-GABARIT-PIN. Source : content/sources/wikipedia-cour-des-voraces.yaml:1.
 
-## QO-904 — Format de fichier et chargement d’un parcours
-Bloque : l’écriture du parcours de 7 à 10 pins. Il n’existe ni `content/parcours/`, ni lecture des parcours et des étapes dans `tools/seed.dart`, ni schéma de contenu pour les étapes. Quelle forme de fichier (le squelette de DOC-GABARIT-PARCOURS est une proposition alignée sur le schéma SQL) et qui écrit le chargement ? Unité : DOC-GABARIT-PARCOURS. Source : content/schema/parcours.schema.json:1 ; tools/seed.dart:94.
-
 ## QO-905 — Usage de `transition_depuis_precedente`
 Bloque : la rédaction des étapes. Le schéma a ce champ ; la source d’origine l’exclut de son périmètre (« transitions narratives entre étapes… réservées éditorial ») sans règle. Garde-t-on le champ au MVP ou seulement l’introduction d’étape ? Unité : DOC-GABARIT-PARCOURS. Source : conception/08-contenu/03-template-parcours.yaml:37 ; supabase/migrations/20260925120000_schema_complet.sql:244.
 

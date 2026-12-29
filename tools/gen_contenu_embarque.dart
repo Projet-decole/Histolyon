@@ -1,6 +1,6 @@
 // Génère l'instantané de contenu embarqué dans l'app (DEC-04) depuis
-// `content/` : époques, périodes, catégories, sources et pins éditoriaux. `content/demo/`
-// n'est jamais embarqué.
+// `content/` : époques, périodes, catégories, sources, pins et
+// parcours éditoriaux. `content/demo/` n'est jamais embarqué.
 //
 // Usage :
 //   dart run tools/gen_contenu_embarque.dart             écrit le fichier
@@ -23,6 +23,7 @@ const _dossiers = {
   'categories': 'categories',
   'sources': 'sources',
   'pins': 'pins',
+  'parcours': 'parcours',
 };
 
 Future<void> main(List<String> args) async {
@@ -81,6 +82,14 @@ String _genererJson(Directory content) {
       for (final e in epoques)
         if (e['periode'] == p['slug']) e['slug'],
     ];
+  }
+  // Les étapes d'un parcours, dans l'ordre de leur position.
+  for (final p in sortie['parcours']! as List<Map<String, Object?>>) {
+    (p['etapes']! as List).sort(
+      (a, b) => ((a as Map)['position'] as int).compareTo(
+        (b as Map)['position'] as int,
+      ),
+    );
   }
   return '${const JsonEncoder.withIndent('  ').convert(sortie)}\n';
 }
