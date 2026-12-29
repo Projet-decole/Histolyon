@@ -111,6 +111,27 @@ ordre: 1
     },
   );
 
+  test('embarque les parcours avec leurs étapes en ordre (#105)', () async {
+    ecrire('content/parcours/p.yaml', '''
+id: par1
+slug: parcours-fictif
+titre: Parcours fictif
+epoques: [a_epoque]
+etapes:
+  - {position: 2, pin: pin-b}
+  - {position: 1, pin: pin-a}
+''');
+    expect(await executer([], racine: racine), 0);
+    final json = jsonDecode(sortie().readAsStringSync()) as Map;
+
+    final parcours = (json['parcours'] as List).single as Map;
+    expect(parcours['slug'], 'parcours-fictif');
+    expect((parcours['etapes'] as List).map((e) => (e as Map)['pin']), [
+      'pin-a',
+      'pin-b',
+    ]);
+  });
+
   group('découpage en périodes incohérent (DEC-112)', () {
     void epoque(String slug, int ordre, String? periode) => ecrire(
       'content/epoques/$slug.yaml',

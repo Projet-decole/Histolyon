@@ -11,6 +11,8 @@
 //   uniquement, Story 5.4), reste à sa valeur par défaut ('brouillon').
 // - `provenance` : fixé par le seed lui-même ('editorial' pour tout
 //   contenu de content/, Story 5.4), pas par l'auteur du YAML.
+// - `retours_actifs` : vaut `true` par défaut en base, sert aux retours de la
+//   communauté (second semestre).
 
 import 'dart:convert';
 import 'dart:io';
@@ -22,6 +24,7 @@ const _champsExemptesDuRequired = {
   'updated_at',
   'statut',
   'provenance',
+  'retours_actifs',
 };
 
 /// Colonne DB (clé étrangère directe) -> nom du champ tel qu'un auteur de
@@ -55,9 +58,21 @@ const _champLocalisation = 'localisation';
 /// licence d'un modèle tiers impose de créditer son auteur.
 const _champModele3d = 'modele_3d';
 
+/// `etapes` : les étapes ordonnées d'un parcours (#105). En base, c'est la
+/// table `etape`. Validées avec les pins et les époques qu'elles citent, dans
+/// [_validerParcours].
+const _champEtapes = 'etapes';
+
+const _clesEtape = {
+  'position',
+  'pin',
+  'introduction',
+  'transition_depuis_precedente',
+};
+
 /// `content/<dossier>` -> `content/schema/<table>.schema.json`. Un dossier
-/// de contenu peut ne pas exister encore (ex. `parcours`, Epic 5 pas
-/// terminé) — ignoré silencieusement plutôt qu'une erreur.
+/// de contenu peut ne pas exister encore — ignoré silencieusement plutôt
+/// qu'une erreur.
 const _dossiersDeContenu = {
   'epoques': 'epoque',
   'periodes': 'periode',
@@ -95,6 +110,7 @@ int evaluerValidationContent({
   }
 
   final violations = <Violation>[];
+  final documents = <String, Map<String, YamlMap>>{};
   for (final entry in _dossiersDeContenu.entries) {
     final dossierContenu = Directory('content/${entry.key}');
     if (!dossierContenu.existsSync()) continue;
@@ -130,8 +146,12 @@ int evaluerValidationContent({
         continue;
       }
       violations.addAll(_validerContreSchema(fichier.path, document, schema));
+      if (document is YamlMap) {
+        (documents[entry.key] ??= {})[fichier.path] = document;
+      }
     }
   }
+  violations.addAll(_validerParcours(documents));
 
   if (violations.isNotEmpty) {
     stderr.writeln(
@@ -145,6 +165,99 @@ int evaluerValidationContent({
 
   stdout.writeln('tools/validate_content: tous les fichiers valident.');
   return 0;
+}
+
+/// Ce que le schéma ne dit pas d'un parcours éditorial : teaser et conclusion
+/// présents, au moins deux étapes aux positions consécutives, des pins et des
+/// époques qui existent, et des époques qui sont exactement celles des pins.
+List<Violation> _validerParcours(Map<String, Map<String, YamlMap>> documents) {
+  final epoquesConnues = {
+    for (final e in (documents['epoques'] ?? const {}).values) e['slug'],
+  };
+  final epoquesParPin = {
+    for (final p in (documents['pins'] ?? const {}).values)
+      p['slug']: p['epoques'],
+  };
+
+  final violations = <Violation>[];
+  for (final MapEntry(key: chemin, value: parcours)
+      in (documents['parcours'] ?? const <String, YamlMap>{}).entries) {
+    void refuser(String message) => violations.add(Violation(chemin, message));
+
+    for (final champ in ['teaser_narratif', 'conclusion_narrative']) {
+      final texte = parcours[champ];
+      if (texte is! String || texte.trim().isEmpty) {
+        refuser("'$champ' est obligatoire pour un parcours éditorial.");
+      }
+    }
+    for (final champ in ['duree_estimee_minutes', 'distance_estimee_metres']) {
+      final mesure = parcours[champ];
+      if (mesure is int && mesure <= 0) {
+        refuser("'$champ' doit être strictement positif.");
+      }
+    }
+
+    final epoques = parcours['epoques'];
+    if (epoques is! YamlList || epoques.isEmpty) {
+      refuser('au moins une époque est attendue.');
+    } else {
+      for (final e in epoques.where((e) => !epoquesConnues.contains(e))) {
+        refuser("époque inconnue : '$e'.");
+      }
+    }
+
+    final etapes = parcours[_champEtapes];
+    if (etapes is! YamlList || etapes.length < 2) {
+      refuser("'$_champEtapes' : une liste d'au moins deux étapes attendue.");
+      continue;
+    }
+    final epoquesDesPins = <Object?>{};
+    for (final (i, etape) in etapes.indexed) {
+      final position = i + 1;
+      if (etape is! YamlMap) {
+        refuser('étape $position : un objet est attendu.');
+        continue;
+      }
+      if (etape['position'] != position) {
+        refuser(
+          "étape $position : 'position' vaut ${etape['position']}, les étapes "
+          "s'écrivent dans l'ordre, sans trou.",
+        );
+      }
+      for (final cle in etape.keys.where((k) => !_clesEtape.contains(k))) {
+        refuser("étape $position : champ inconnu '$cle'.");
+      }
+      for (final champ in ['introduction', 'transition_depuis_precedente']) {
+        final texte = etape[champ];
+        if (etape.containsKey(champ) &&
+            (texte is! String || texte.trim().isEmpty)) {
+          refuser("étape $position : '$champ' doit être un texte.");
+        }
+      }
+      if (i == 0 && etape.containsKey('transition_depuis_precedente')) {
+        refuser("étape 1 : pas de transition, rien ne la précède.");
+      }
+      final pin = etape['pin'];
+      if (!epoquesParPin.containsKey(pin)) {
+        refuser("étape $position : pin inconnu '$pin'.");
+        continue;
+      }
+      if (epoquesParPin[pin] case final YamlList liste) {
+        epoquesDesPins.addAll(liste);
+      }
+    }
+    if (epoques is YamlList) {
+      final manquantes = epoquesDesPins.difference(epoques.toSet());
+      final enTrop = epoques.toSet().difference(epoquesDesPins);
+      if (manquantes.isNotEmpty || enTrop.isNotEmpty) {
+        refuser(
+          'les époques doivent être celles des pins : '
+          '${epoquesDesPins.join(', ')}.',
+        );
+      }
+    }
+  }
+  return violations;
 }
 
 List<Violation> _validerContreSchema(
@@ -192,6 +305,9 @@ List<Violation> _validerContreSchema(
       }
       continue;
     }
+
+    // Propre aux parcours : ailleurs, c'est un champ inconnu.
+    if (nomChamp == _champEtapes && schema['title'] == 'parcours') continue;
 
     if (nomChamp == _champMedias) {
       final valeur = document[cle];

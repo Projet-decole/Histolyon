@@ -485,5 +485,49 @@
         ]
       }
     }
+  ],
+  "parcours": [
+    {
+      "id": "f7151a41-98bd-45fb-89cb-1b5f986778fa",
+      "slug": "des-terreaux-a-fourviere",
+      "titre": "Des Terreaux à Fourvière, la ville qui recommence",
+      "signature_editoriale": "Une histoire signée HistoLyon",
+      "epoques": [
+        "epoque_moderne",
+        "xixe_siecle"
+      ],
+      "densite": "legere",
+      "duree_estimee_minutes": 40,
+      "distance_estimee_metres": 2600,
+      "teaser_narratif": "À Lyon, un lieu a rarement une seule vie. Un fossé devient une place, une salle de spectacle repart de ses cendres, une fête manquée fait naître une tradition. Tu pars des Terreaux, tu descends la Presqu’île de place en place, puis tu traverses la Saône et tu montes vers Fourvière. Garde un peu de souffle pour la colline : c’est la dernière étape, et la plus haute.",
+      "conclusion_narrative": "Te voilà avec quelques histoires de plus en poche. Une place, un palais, une fontaine, un théâtre, une statue : derrière chaque façade, il y a eu un chantier, un accident ou un contretemps. La prochaine fois que tu passes devant l’une d’elles, tu sauras ce qu’il y avait avant.",
+      "etapes": [
+        {
+          "position": 1,
+          "pin": "place-des-terreaux",
+          "introduction": "Tout commence au ras du sol. Avant de regarder les façades, regarde sous tes pieds."
+        },
+        {
+          "position": 2,
+          "pin": "palais-de-la-bourse",
+          "introduction": "Tu changes de siècle en quelques rues. Ici, la ville ne se défend plus : elle se montre."
+        },
+        {
+          "position": 3,
+          "pin": "fontaine-des-jacobins",
+          "introduction": "Après le commerce, les artistes. Prends le temps de faire le tour du bassin."
+        },
+        {
+          "position": 4,
+          "pin": "theatre-des-celestins",
+          "introduction": "La place est à deux pas, et tu y retrouves un nom croisé à la fontaine."
+        },
+        {
+          "position": 5,
+          "pin": "fourviere-8-decembre",
+          "introduction": "Il faut maintenant traverser la Saône et monter. En haut, quelqu’un regarde la ville depuis longtemps."
+        }
+      ]
+    }
   ]
 }

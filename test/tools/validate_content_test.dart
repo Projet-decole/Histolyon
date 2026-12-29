@@ -419,4 +419,143 @@ periode: $periode
       );
     });
   });
+
+  group('parcours : époques, étapes et pins (#105)', () {
+    late Directory tempDir;
+    late Directory cwdOrigine;
+
+    void ecrire(String chemin, String texte) =>
+        File('${tempDir.path}/content/$chemin')
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync(texte);
+
+    setUp(() {
+      cwdOrigine = Directory.current;
+      final schema = File('content/schema/parcours.schema.json')
+          .readAsStringSync();
+      tempDir = Directory.systemTemp.createTempSync('validate_content_test_');
+      // Le vrai schéma : le format testé est celui que la base attend.
+      ecrire('schema/parcours.schema.json', schema);
+      ecrire(
+        'schema/pin.schema.json',
+        '{"required": [], "properties": '
+            '{"slug": {"type": "string"}}}',
+      );
+      ecrire(
+        'schema/epoque.schema.json',
+        '{"required": [], "properties": '
+            '{"slug": {"type": "string"}}}',
+      );
+      for (final e in ['epoque_a', 'epoque_b']) {
+        ecrire('epoques/$e.yaml', 'slug: $e\n');
+      }
+      ecrire('pins/un.yaml', 'slug: pin-un\nepoques: [epoque_a]\n');
+      ecrire('pins/deux.yaml', 'slug: pin-deux\nepoques: [epoque_b]\n');
+      Directory.current = tempDir;
+    });
+
+    tearDown(() {
+      Directory.current = cwdOrigine;
+      tempDir.deleteSync(recursive: true);
+    });
+
+    const deuxEtapes = '''
+  - position: 1
+    pin: pin-un
+    introduction: Une introduction.
+  - position: 2
+    pin: pin-deux
+    transition_depuis_precedente: Une transition.''';
+
+    int valider({
+      String etapes = deuxEtapes,
+      String epoques = '[epoque_a, epoque_b]',
+      String recits =
+          'teaser_narratif: Un teaser.\n'
+          'conclusion_narrative: Une conclusion.',
+      String mesures = 'duree_estimee_minutes: 40',
+    }) {
+      ecrire('parcours/p.yaml', '''
+id: 969de5f0-ae71-4869-ac48-fbff8134d677
+slug: demo
+titre: Demo
+densite: legere
+$recits
+$mesures
+epoques: $epoques
+etapes:
+$etapes
+''');
+      return evaluerValidationContent(contentExiste: true, schemaExiste: true);
+    }
+
+    test('un parcours complet valide (0)', () => expect(valider(), 0));
+
+    test('un pin inexistant -> refus (1)', () {
+      expect(valider(etapes: deuxEtapes.replaceAll('pin-deux', 'absent')), 1);
+    });
+
+    test('une seule étape -> refus (1)', () {
+      expect(
+        valider(
+          etapes: '  - position: 1\n    pin: pin-un',
+          epoques: '[epoque_a]',
+        ),
+        1,
+      );
+    });
+
+    test('des étapes absentes ou mal formées -> refus (1)', () {
+      expect(valider(etapes: '  pin: pin-un'), 1);
+      expect(valider(etapes: '  - pin-un\n  - pin-deux'), 1);
+    });
+
+    test('des positions trouées ou en double -> refus (1)', () {
+      for (final position in ['1', '3']) {
+        expect(
+          valider(
+            etapes: deuxEtapes.replaceAll('position: 2', 'position: $position'),
+          ),
+          1,
+          reason: 'position $position',
+        );
+      }
+    });
+
+    test('une clé d’étape inconnue -> refus (1)', () {
+      expect(valider(etapes: '$deuxEtapes\n    note_personnelle: Non.'), 1);
+    });
+
+    test('une transition sur la première étape -> refus (1)', () {
+      expect(
+        valider(
+          etapes: deuxEtapes.replaceAll(
+            'introduction:',
+            'transition_depuis_precedente:',
+          ),
+        ),
+        1,
+      );
+    });
+
+    test('une époque inconnue ou une liste vide -> refus (1)', () {
+      expect(valider(epoques: '[epoque_a, epoque_b, absente]'), 1);
+      expect(valider(epoques: '[]'), 1);
+    });
+
+    test('les époques sont celles des pins -> sinon refus (1)', () {
+      expect(valider(epoques: '[epoque_a]'), 1);
+      expect(valider(etapes: deuxEtapes.replaceAll('pin-deux', 'pin-un')), 1);
+    });
+
+    test('teaser et conclusion sont obligatoires -> sinon refus (1)', () {
+      expect(valider(recits: 'teaser_narratif: Un teaser.'), 1);
+      expect(valider(recits: 'conclusion_narrative: Une conclusion.'), 1);
+    });
+
+    test('durée et distance sont strictement positives', () {
+      expect(valider(mesures: 'duree_estimee_minutes: 0'), 1);
+      expect(valider(mesures: 'distance_estimee_metres: -5'), 1);
+    });
+  });
 }

@@ -70,6 +70,37 @@ void main() {
     expect(contenu.pins.last.postNarratif, isEmpty);
   });
 
+  test('depuisJson lit un parcours et ses étapes (#105)', () {
+    // Un instantané sans parcours reste lisible.
+    expect(ContenuEmbarque.depuisJson(_json).parcours, isEmpty);
+
+    final json = jsonDecode(_json) as Map<String, dynamic>;
+    json['parcours'] = [
+      {
+        'id': 'par1',
+        'slug': 'parcours-fictif',
+        'titre': 'Parcours fictif',
+        'epoques': ['a_epoque'],
+        'densite': 'legere',
+        'teaser_narratif': 'Un teaser.',
+        'conclusion_narrative': 'Une conclusion.',
+        'duree_estimee_minutes': 40,
+        'etapes': [
+          {'position': 1, 'pin': 'pin-fictif', 'introduction': 'Une intro.'},
+          {'position': 2, 'pin': 'pin-sans-lieu'},
+        ],
+      },
+    ];
+    final p = ContenuEmbarque.depuisJson(jsonEncode(json)).parcours.single;
+
+    expect(p.titre, 'Parcours fictif');
+    expect(p.dureeMinutes, 40);
+    expect(p.distanceMetres, isNull);
+    expect(p.etapes.map((e) => e.pin), ['pin-fictif', 'pin-sans-lieu']);
+    expect(p.etapes.first.introduction, 'Une intro.');
+    expect(p.etapes.last.introduction, isNull);
+  });
+
   test('charger lit le fichier via le bundle', () async {
     final chargeur = ChargeurContenu(bundle: _BundleFactice(_json));
     final contenu = await chargeur.charger();
@@ -86,6 +117,17 @@ void main() {
     final contenu = await ChargeurContenu().charger();
     expect(contenu.pins.map((p) => p.slug), contains('cour-des-voraces'));
     expect(contenu.epoques, isNotEmpty);
+
+    // Le parcours du MVP passe par la fontaine, celle de la vue 3D.
+    final parcours = contenu.parcours.single;
+    expect(
+      parcours.etapes.map((e) => e.pin),
+      contains('fontaine-des-jacobins'),
+    );
+    expect(
+      contenu.pins.map((p) => p.slug),
+      containsAll(parcours.etapes.map((e) => e.pin)),
+    );
   });
 
   test('un fichier absent ou illisible lève ContenuIndisponible', () async {

@@ -3,8 +3,7 @@ id: DEC-90
 type: decision
 titre: "Parcours : pas de description courte stockée, la description de la fiche est teaser_narratif"
 statut: mvp
-liens:
-  questions: [QO-904]
+liens: {}
 anciens_ids: []
 sources:
   - conception/08-contenu/03-template-parcours.yaml:48

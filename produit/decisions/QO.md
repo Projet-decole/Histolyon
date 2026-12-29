@@ -9,7 +9,7 @@ derniere_verif: 2026-10-24
 
 # Registre des questions ouvertes
 
-Une question figure ici seulement si elle bloque encore une unité. Le détail (pourquoi, unité concernée, source) est dans le fichier `decisions/QO-<groupe>.md`. 49 questions.
+Une question figure ici seulement si elle bloque encore une unité. Le détail (pourquoi, unité concernée, source) est dans le fichier `decisions/QO-<groupe>.md`. 48 questions.
 
 | id | question | fichier |
 |---|---|---|
@@ -29,7 +29,6 @@ Une question figure ici seulement si elle bloque encore une unité. Le détail (
 | QO-901 | Longueur réelle du teaser | groupe CONTENU |
 | QO-902 | Forme YAML d’une citation historique | groupe CONTENU |
 | QO-903 | Sources du pin réel : générales, à compléter | groupe CONTENU |
-| QO-904 | Format de fichier et chargement d’un parcours | groupe CONTENU |
 | QO-905 | Usage de `transition_depuis_precedente` | groupe CONTENU |
 | QO-906 | « Mes parcours » dans le dialogue d’abandon | groupe CONTENU |
 | QO-907 | Écran « Parcours » (liste) et vues de catalogue | groupe CONTENU |

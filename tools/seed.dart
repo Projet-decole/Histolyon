@@ -5,7 +5,7 @@ import 'package:yaml/yaml.dart';
 
 import 'src/connexion_supabase.dart';
 
-// Story 5.4 (AD-7) : charge content/{categories,periodes,epoques,sources,pins}/*.yaml
+// Story 5.4 (AD-7) : charge content/{categories,periodes,epoques,sources,pins,parcours}/*.yaml
 // en base Supabase locale — upsert idempotent par slug, ne touche jamais
 // `statut` (AD-6 : transitions de cycle de vie par RPC uniquement), force
 // toujours `provenance: editorial` (seul contenu géré par ce script).
@@ -42,6 +42,7 @@ Future<void> main() async {
   final epoques = _chargerParSlug('content/epoques');
   final sources = _chargerParSlug('content/sources');
   final pins = _chargerParSlug('content/pins');
+  final parcours = _chargerParSlug('content/parcours');
 
   for (final categorie in categories.values) {
     await _essayer(
@@ -188,6 +189,65 @@ Future<void> main() async {
   }
   stdout.writeln('tools/seed : ${pins.length} pin(s).');
 
+  // Époques et pins cités existent : validate_content.dart l'a vérifié.
+  for (final p in parcours.values) {
+    final slug = p['slug'];
+    final parcoursId = p['id'] as String;
+    final parcoursOk = await _essayer(
+      "parcours '$slug'",
+      () => db.upsert('parcours', {
+        'id': parcoursId,
+        'slug': slug,
+        'titre': p['titre'],
+        'provenance': 'editorial',
+        'teaser_narratif': p['teaser_narratif'],
+        'conclusion_narrative': p['conclusion_narrative'],
+        'signature_editoriale': p['signature_editoriale'],
+        'duree_estimee_minutes': p['duree_estimee_minutes'],
+        'distance_estimee_metres': p['distance_estimee_metres'],
+        'densite': p['densite'],
+      }, onConflict: 'slug'),
+    );
+    if (!parcoursOk) continue;
+
+    if (await _essayer(
+      "purge parcours_epoque de '$slug'",
+      () => db.delete('parcours_epoque', 'parcours_id=eq.$parcoursId'),
+    )) {
+      for (final slugEpoque in p['epoques'] as List) {
+        await _essayer(
+          "parcours_epoque '$slug' -> '$slugEpoque'",
+          () => db.upsert('parcours_epoque', {
+            'parcours_id': parcoursId,
+            'epoque_id': epoques[slugEpoque]['id'],
+          }, onConflict: 'parcours_id,epoque_id'),
+        );
+      }
+    }
+
+    // Les étapes sont remplacées à chaque seed : en retirer ou en déplacer
+    // une dans le YAML ne laisse pas de reste en base.
+    if (await _essayer(
+      "purge etape de '$slug'",
+      () => db.delete('etape', 'parcours_id=eq.$parcoursId'),
+    )) {
+      for (final etape in p['etapes'] as List) {
+        await _essayer(
+          "etape ${etape['position']} de '$slug'",
+          () => db.upsert('etape', {
+            'parcours_id': parcoursId,
+            'position': etape['position'],
+            'pin_id': pins[etape['pin']]['id'],
+            'introduction': etape['introduction'],
+            'transition_depuis_precedente':
+                etape['transition_depuis_precedente'],
+          }),
+        );
+      }
+    }
+  }
+  stdout.writeln('tools/seed : ${parcours.length} parcours.');
+
   db.close();
   if (exitCode == 0) stdout.writeln('tools/seed : terminé.');
 }
@@ -251,9 +311,10 @@ class _Postgrest {
   Future<void> upsert(
     String table,
     Map<String, dynamic> ligne, {
-    required String onConflict,
+    String? onConflict,
   }) async {
-    final uri = Uri.parse('$_url/rest/v1/$table?on_conflict=$onConflict');
+    final cible = onConflict == null ? '' : '?on_conflict=$onConflict';
+    final uri = Uri.parse('$_url/rest/v1/$table$cible');
     final corpsOctets = utf8.encode(jsonEncode(ligne));
     final request = await _client.postUrl(uri);
     request.headers

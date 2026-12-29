@@ -245,6 +245,82 @@ final class PinContenu {
   final Modele3dContenu? modele3d;
 }
 
+/// Une étape d'un parcours : un pin, et le liant propre au parcours.
+final class EtapeContenu {
+  const EtapeContenu({
+    required this.position,
+    required this.pin,
+    this.introduction,
+    this.transitionDepuisPrecedente,
+  });
+
+  factory EtapeContenu.depuisJson(Map<String, dynamic> j) => EtapeContenu(
+    position: j['position'] as int,
+    pin: j['pin'] as String,
+    introduction: j['introduction'] as String?,
+    transitionDepuisPrecedente: j['transition_depuis_precedente'] as String?,
+  );
+
+  /// À partir de 1, sans trou.
+  final int position;
+
+  /// Slug du pin.
+  final String pin;
+  final String? introduction;
+  final String? transitionDepuisPrecedente;
+}
+
+final class ParcoursContenu {
+  const ParcoursContenu({
+    required this.id,
+    required this.slug,
+    required this.titre,
+    required this.epoques,
+    required this.densite,
+    required this.teaser,
+    required this.conclusion,
+    required this.etapes,
+    this.signature,
+    this.dureeMinutes,
+    this.distanceMetres,
+  });
+
+  factory ParcoursContenu.depuisJson(Map<String, dynamic> j) => ParcoursContenu(
+    id: j['id'] as String,
+    slug: j['slug'] as String,
+    titre: j['titre'] as String,
+    epoques: List<String>.from(j['epoques'] as List),
+    densite: j['densite'] as String,
+    teaser: j['teaser_narratif'] as String,
+    conclusion: j['conclusion_narrative'] as String?,
+    signature: j['signature_editoriale'] as String?,
+    dureeMinutes: j['duree_estimee_minutes'] as int?,
+    distanceMetres: j['distance_estimee_metres'] as int?,
+    etapes: [
+      for (final e in j['etapes'] as List)
+        EtapeContenu.depuisJson(e as Map<String, dynamic>),
+    ],
+  );
+
+  final String id;
+  final String slug;
+  final String titre;
+
+  /// Slugs des époques traversées.
+  final List<String> epoques;
+
+  /// `legere`, `intermediaire` ou `dense`.
+  final String densite;
+  final String teaser;
+  final String? conclusion;
+  final String? signature;
+  final int? dureeMinutes;
+  final int? distanceMetres;
+
+  /// Dans l'ordre du parcours.
+  final List<EtapeContenu> etapes;
+}
+
 /// L'instantané complet : ce que l'app sait de Lyon au MVP.
 final class ContenuEmbarque {
   const ContenuEmbarque({
@@ -253,6 +329,7 @@ final class ContenuEmbarque {
     required this.categories,
     required this.sources,
     required this.pins,
+    this.parcours = const [],
   });
 
   factory ContenuEmbarque.depuisJson(String texte) {
@@ -268,6 +345,9 @@ final class ContenuEmbarque {
       categories: liste('categories', CategorieContenu.depuisJson),
       sources: liste('sources', SourceContenu.depuisJson),
       pins: liste('pins', PinContenu.depuisJson),
+      parcours: j.containsKey('parcours')
+          ? liste('parcours', ParcoursContenu.depuisJson)
+          : const [],
     );
   }
 
@@ -278,6 +358,9 @@ final class ContenuEmbarque {
   final List<CategorieContenu> categories;
   final List<SourceContenu> sources;
   final List<PinContenu> pins;
+
+  /// Un seul au MVP (DEC-13).
+  final List<ParcoursContenu> parcours;
 }
 
 /// Lit l'instantané embarqué dans les ressources de l'app. Seul le chargeur

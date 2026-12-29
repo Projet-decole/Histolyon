@@ -6,7 +6,7 @@ statut: mvp
 liens:
   decisions: [DEC-02, DEC-03, DEC-05, DEC-07, DEC-09, DEC-13, DEC-14, DEC-90]
   invariants: [INV-01, INV-04]
-  questions: [QO-904, QO-905]
+  questions: [QO-905]
 anciens_ids: []
 sources:
   - conception/08-contenu/03-template-parcours.yaml:48
@@ -30,7 +30,7 @@ Au MVP, un seul parcours éditorial de 7 à 10 pins (DEC-13), vécu en pas à pa
 
 ## Champs
 
-Il n’existe pas encore de fichier `content/parcours/` ni de chargement par `tools/seed.dart` (QO-904). Les champs ci-dessous suivent le schéma réel (`content/schema/parcours.schema.json`, table `etape`).
+Un parcours est un fichier `content/parcours/<slug>.yaml`, contrôlé par `tools/validate_content.dart`, embarqué dans l’app et chargé en base par `tools/seed.dart`. Les champs ci-dessous suivent le schéma réel (`content/schema/parcours.schema.json`, table `etape`).
 
 | Champ | Voix | Longueur | Contrainte |
 |---|---|---|---|
@@ -57,8 +57,10 @@ Pas de description courte stockée : le schéma n’a pas de colonne pour elle (
 ## Squelette annoté (à remplir, rien n’est inventé)
 
 ```yaml
+id: <uuid v4 neuf>
 slug: <slug-du-parcours>
 titre: "<fil annoncé, pas une zone>"
+epoques: [<slug-d-epoque>]  # exactement celles des pins des étapes
 signature_editoriale: "<équipe>"
 duree_estimee_minutes: <entier>
 distance_estimee_metres: <entier>
@@ -86,7 +88,7 @@ Annotation : l’ordre des étapes suit une logique lisible (par exemple une jou
 
 ## État du contenu disponible
 
-`content/pins/` ne contient qu’un pin réel : `cour-des-voraces` (XIXe siècle). Il faut donc rédiger et faire valider six à neuf pins de plus avant d’écrire le parcours. Aucun titre ni texte de parcours n’est proposé ici. Les exemples de titre et de description de la source (« Sept traboules… ») illustrent le ton, pas un contenu à publier.
+Le parcours `des-terreaux-a-fourviere` commence avec cinq étapes, celles dont le pin est publié. L’atelier en prévoit huit : Bellecour, le Théâtre gallo-romain et Saint-Jean s’y ajoutent quand leur pin est publié. La cible reste de 7 à 10 étapes (DEC-13).
 
 ## Fin de parcours
 
