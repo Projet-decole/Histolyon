@@ -141,6 +141,14 @@ void main() {
     expect(find.text('Cent soixante-douze fenêtres.'), findsNothing);
   });
 
+  testWidgets('l’aperçu de la dernière étape remonte à l’écran', (
+    tester,
+  ) async {
+    await afficher(tester);
+    await toucher(tester, find.text('La fontaine des Jacobins'));
+    expect(find.text('Approfondir').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('« Démarrer ce parcours » ouvre la première étape', (
     tester,
   ) async {
@@ -181,6 +189,7 @@ void main() {
 
   testWidgets('grand texte sur petit écran : rien ne déborde', (tester) async {
     await afficher(tester, ecran: const Size(320, 640), texte: 2);
+    await tester.scrollUntilVisible(find.text('La place des Terreaux'), 200);
     await toucher(tester, find.text('La place des Terreaux'));
     expect(tester.takeException(), isNull);
   });

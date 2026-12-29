@@ -2,9 +2,12 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/contenu/chargeur_contenu.dart';
 import '../../../core/contenu/chargeur_contenu_provider.dart';
+import '../../../core/log/app_logger.dart';
 import '../../../core/models/failure.dart';
 
 part 'parcours_embarque_repository.g.dart';
+
+const _log = AppLogger('parcours');
 
 /// Une étape telle que la feature la lit : le pin y est déjà résolu.
 final class Etape {
@@ -74,10 +77,66 @@ final class Parcours {
 class ParcoursEmbarqueRepository {
   ParcoursEmbarqueRepository(this._chargeur);
 
-  // ignore: unused_field
   final ChargeurContenu _chargeur;
 
-  Future<Result<Parcours>> parcours() => throw UnimplementedError();
+  /// Un parcours qui cite un pin, une catégorie ou une époque inconnus est
+  /// refusé en entier : `validate_content.dart` l'interdit déjà, et une étape
+  /// manquante fausserait « Étape n sur Y ».
+  Future<Result<Parcours>> parcours() async {
+    try {
+      final contenu = await _chargeur.charger();
+      final p = contenu.parcours.firstOrNull;
+      if (p == null) {
+        return const Err(ValidationFailure('Aucun parcours dans le contenu'));
+      }
+      final pins = {for (final x in contenu.pins) x.slug: x};
+      final categories = {
+        for (final c in contenu.categories) c.slug: c.libelle,
+      };
+      final epoques = {for (final e in contenu.epoques) e.slug: e.libelle};
+      return Ok(
+        Parcours(
+          id: p.id,
+          slug: p.slug,
+          titre: p.titre,
+          teaser: p.teaser,
+          densite: Densite.values.byName(p.densite),
+          epoques: [
+            for (final e in contenu.epoques)
+              if (p.epoques.contains(e.slug)) e.libelle,
+          ],
+          conclusion: p.conclusion,
+          signature: p.signature,
+          dureeMinutes: p.dureeMinutes,
+          distanceMetres: p.distanceMetres,
+          etapes: [
+            for (final e in p.etapes)
+              _etape(e, pins[e.pin]!, categories, epoques),
+          ],
+        ),
+      );
+    } catch (e, pile) {
+      _log.erreur('lecture du parcours', e, pile);
+      return Err(InconnueFailure('$e'));
+    }
+  }
+
+  Etape _etape(
+    EtapeContenu e,
+    PinContenu pin,
+    Map<String, String> categories,
+    Map<String, String> epoques,
+  ) => Etape(
+    position: e.position,
+    pinId: pin.id,
+    pinSlug: pin.slug,
+    titre: pin.titre,
+    categorie: categories[pin.categorie]!,
+    categorieSlug: pin.categorie,
+    epoque: epoques[pin.epoques.first]!,
+    teaser: pin.teaser,
+    introduction: e.introduction,
+  );
 }
 
 @riverpod

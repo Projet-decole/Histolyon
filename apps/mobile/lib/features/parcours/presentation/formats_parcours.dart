@@ -1,10 +1,23 @@
 import '../domain/fiche_parcours.dart';
 
 /// « 40 min », « 1 h », « 1 h 05 ».
-String formaterDuree(int minutes) => throw UnimplementedError();
+String formaterDuree(int minutes) {
+  final h = minutes ~/ 60;
+  final min = minutes % 60;
+  if (h == 0) return '$min min';
+  return min == 0 ? '$h h' : '$h h ${'$min'.padLeft(2, '0')}';
+}
 
 /// « 600 m », « 2,6 km ».
-String formaterDistance(int metres) => throw UnimplementedError();
+String formaterDistance(int metres) {
+  if (metres < 1000) return '$metres m';
+  final km = (metres / 1000).toStringAsFixed(1);
+  return '${km.replaceFirst(RegExp(r'\.0$'), '').replaceFirst('.', ',')} km';
+}
 
 /// « Lecture légère », « Lecture moyenne », « Lecture dense » (MICROCOPY M9).
-String libelleDensite(Densite densite) => throw UnimplementedError();
+String libelleDensite(Densite densite) => switch (densite) {
+  Densite.legere => 'Lecture légère',
+  Densite.intermediaire => 'Lecture moyenne',
+  Densite.dense => 'Lecture dense',
+};
