@@ -7,30 +7,42 @@ import '../core/icones/icone.dart';
 /// principales (Carte, Parcours, Profil). L'ordre des destinations suit
 /// l'ordre des branches dans `router.dart`.
 class Coquille extends StatelessWidget {
-  const Coquille({super.key, required this.shell});
+  const Coquille({super.key, required this.shell, required this.barre});
 
   final StatefulNavigationShell shell;
+
+  /// Barre du parcours en cours, au-dessus des onglets ; vide hors parcours.
+  /// Elle vient de sa feature, que seul `router.dart` importe.
+  final Widget barre;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: shell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: shell.currentIndex,
-        onDestinationSelected: (index) =>
-            shell.goBranch(index, initialLocation: index == shell.currentIndex),
-        destinations: const [
-          NavigationDestination(
-            icon: IconeApp(Icone.uiSectionCarte),
-            label: 'Carte',
-          ),
-          NavigationDestination(
-            icon: IconeApp(Icone.uiSectionParcours),
-            label: 'Parcours',
-          ),
-          NavigationDestination(
-            icon: IconeApp(Icone.uiSectionProfil),
-            label: 'Profil',
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          barre,
+          NavigationBar(
+            selectedIndex: shell.currentIndex,
+            onDestinationSelected: (index) => shell.goBranch(
+              index,
+              initialLocation: index == shell.currentIndex,
+            ),
+            destinations: const [
+              NavigationDestination(
+                icon: IconeApp(Icone.uiSectionCarte),
+                label: 'Carte',
+              ),
+              NavigationDestination(
+                icon: IconeApp(Icone.uiSectionParcours),
+                label: 'Parcours',
+              ),
+              NavigationDestination(
+                icon: IconeApp(Icone.uiSectionProfil),
+                label: 'Profil',
+              ),
+            ],
           ),
         ],
       ),

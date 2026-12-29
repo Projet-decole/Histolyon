@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../core/router/route_names.dart';
 import '../features/carte/presentation/carte_routes.dart';
 import '../features/immersion/presentation/immersion_routes.dart';
+import '../features/parcours/presentation/barre_parcours.dart';
 import '../features/parcours/presentation/parcours_routes.dart';
 import '../features/pins/presentation/pins_routes.dart';
 import '../features/profil/presentation/profil_routes.dart';
@@ -22,7 +23,8 @@ GoRouter appRouter(Ref ref) {
     routes: [
       // Les trois onglets, chacun avec sa propre pile de navigation.
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => Coquille(shell: shell),
+        builder: (context, state, shell) =>
+            Coquille(shell: shell, barre: const BarreParcours()),
         branches: [
           StatefulShellBranch(routes: carteRoutes),
           StatefulShellBranch(routes: parcoursRoutes),

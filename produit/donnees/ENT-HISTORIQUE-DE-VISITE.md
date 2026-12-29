@@ -33,7 +33,7 @@ Trace locale de ce que l’utilisateur a consulté ou parcouru, pour retrouver u
 | score_quiz | entier | non | hors MVP |
 
 ## Relations
-Appartient à un profil ; vise un pin ou un parcours (une étape selon la source, voir DEC-72).
+Appartient à un profil ; vise un pin ou un parcours (pour une étape vue, le pin de l’étape, DEC-72).
 
 ## Cycle de vie
 Append-only : une entrée n’est jamais modifiée, seul l’effacement (une entrée ou tout) la supprime. Une visite répétée crée une nouvelle entrée.

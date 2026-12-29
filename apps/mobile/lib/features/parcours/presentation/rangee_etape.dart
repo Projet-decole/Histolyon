@@ -1,7 +1,9 @@
 import 'package:design_tokens/design_tokens.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/icones/icone.dart';
 import '../domain/fiche_parcours.dart';
+import '../domain/progression.dart';
 
 /// Diamètre du numéro d'étape.
 const _tailleNumero = TOK_SPACE_XL + TOK_SPACE_XS;
@@ -13,6 +15,7 @@ class RangeeEtape extends StatelessWidget {
     required this.etape,
     required this.onTap,
     this.deplie,
+    this.statut,
   });
 
   final Etape etape;
@@ -20,6 +23,9 @@ class RangeeEtape extends StatelessWidget {
 
   /// Annoncé par le lecteur d'écran quand la rangée ouvre un aperçu.
   final bool? deplie;
+
+  /// État de l'étape dans le parcours en cours ; aucun dans la fiche.
+  final StatutEtape? statut;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -52,12 +58,40 @@ class RangeeEtape extends StatelessWidget {
                   ],
                 ),
               ),
+              if (statut case final statut?) ...[
+                const SizedBox(width: TOK_SPACE_SM),
+                _Statut(statut),
+              ],
             ],
           ),
         ),
       ),
     ),
   );
+}
+
+/// Les quatre états d'une étape (CAP-D3.5 R8) : une coche verte ou un mot,
+/// jamais la couleur seule.
+class _Statut extends StatelessWidget {
+  const _Statut(this.statut);
+
+  final StatutEtape statut;
+
+  @override
+  Widget build(BuildContext context) => switch (statut) {
+    StatutEtape.vue => const IconeApp(
+      Icone.uiCheck,
+      taille: TailleIcone.md,
+      couleur: TOK_COLOR_FONCTIONNEL_SUCCES,
+      libelle: 'Vue',
+    ),
+    StatutEtape.courante => _mot('En cours', TOK_COLOR_PRIMARY_FONCE),
+    StatutEtape.aVenir => _mot('À venir', TOK_COLOR_TEXTE_SECONDAIRE),
+    StatutEtape.sautee => _mot('Sautée', TOK_COLOR_TEXTE_SECONDAIRE),
+  };
+
+  Widget _mot(String mot, Color couleur) =>
+      Text(mot, style: TOK_TYPO_UI_SM.copyWith(color: couleur));
 }
 
 /// COMP-BADGE-NOMBRE : le numéro d'une étape dans un disque terracotta.

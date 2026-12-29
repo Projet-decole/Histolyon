@@ -62,7 +62,7 @@ Les rédacteurs ont consigné leurs contradictions en DEC-20 et suivants (plages
 
 ## À regarder en priorité
 1. `decisions/DEC-40.md`, `DEC-50.md`, `DEC-20.md` : trois choix de produit pris par défaut prudent (saut d’étape, 3D sans AR, un seul style de carte).
-2. Questions ouvertes qui bloquent l’implémentation : QO-401 / QO-203 (le modèle 3D est-il embarqué ? conflit avec la règle « jamais de `.glb` dans le dépôt »), QO-601 (cible d’une étape vue dans Drift), QO-105 (époque par défaut), QO-301 (reprise après fermeture).
+2. Questions ouvertes qui bloquent l’implémentation : QO-401 / QO-203 (le modèle 3D est-il embarqué ? conflit avec la règle « jamais de `.glb` dans le dépôt »), la cible d’une étape vue dans Drift (tranchée depuis, DEC-72), QO-105 (époque par défaut), QO-301 (reprise après fermeture).
 3. Bornes d’époques (`design/CARTE.md`, DEC-08) : reprises de `content/epoques/*.yaml`, « à valider par l’historienne ». Le libellé de `antiquite_romaine` est « Antiquité ».
 4. Les packs de CAP-D3.5, CAP-D2.1, CAP-D2.5 sont à 7,3–7,8 k : surveiller `ctx check`.
 5. `ENT-MEDIA` et `ENT-BADGE` en `s2` alors que le brief les listait dans le périmètre : à confirmer. Les droits du modèle 3D de la fontaine des Jacobins sont réglés : licence CC BY 4.0, attribution affichée (DEC-117).

@@ -7,6 +7,7 @@ import '../../../core/icones/icone.dart';
 import '../../../core/navigation/bouton_retour.dart';
 import '../../../core/router/route_names.dart';
 import '../domain/fiche_parcours.dart';
+import '../domain/suivi_parcours.dart';
 import 'formats_parcours.dart';
 import 'puce.dart';
 import 'rangee_etape.dart';
@@ -112,14 +113,39 @@ class _Fiche extends StatelessWidget {
         padding: const EdgeInsets.all(TOK_SPACE_LG),
         child: SizedBox(
           width: double.infinity,
-          child: FilledButton(
-            onPressed: () => _ouvrirPin(context, parcours.etapes.first),
-            child: const Text('Démarrer ce parcours'),
-          ),
+          child: _ActionPrincipale(parcours),
         ),
       ),
     ],
   );
+}
+
+/// Une seule action, sans choix de mode (R8, DEC-05). Démarrer bascule sur la
+/// carte, sans écran intermédiaire (CAP-D3.4 R2).
+class _ActionPrincipale extends ConsumerWidget {
+  const _ActionPrincipale(this.parcours);
+
+  final Parcours parcours;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final etat = ref.watch(suiviParcoursProvider);
+    if (etat is EnCours) {
+      return FilledButton(
+        onPressed: () => context.goNamed(RouteNames.parcoursEnCours),
+        child: const Text('Reprendre'),
+      );
+    }
+    return FilledButton(
+      onPressed: () {
+        ref.read(suiviParcoursProvider.notifier).demarrer(parcours);
+        context.goNamed(RouteNames.carte);
+      },
+      child: Text(
+        etat is JamaisCommence ? 'Démarrer ce parcours' : 'Recommencer',
+      ),
+    );
+  }
 }
 
 Future<void> _ouvrirPin(BuildContext context, Etape etape) => context

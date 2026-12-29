@@ -12,6 +12,9 @@ abstract final class RouteNames {
   static const String cartePath = '/';
   static const String parcours = 'parcours';
   static const String parcoursPath = '/parcours';
+  // Sous la fiche du parcours, dans le même onglet.
+  static const String parcoursEnCours = 'parcours-en-cours';
+  static const String parcoursEnCoursPath = 'en-cours';
   static const String profil = 'profil';
   static const String profilPath = '/profil';
 
