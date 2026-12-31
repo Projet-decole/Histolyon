@@ -298,7 +298,7 @@ class _SliderEpoquesState extends ConsumerState<SliderEpoques>
       ),
       decoration: BoxDecoration(
         color: TOK_COLOR_BLANC_NARRATIF,
-        borderRadius: BorderRadius.circular(TOK_RADIUS_LG),
+        borderRadius: BorderRadius.circular(TOK_RADIUS_XXL),
         boxShadow: const [TOK_SHADOW_MD],
       ),
       child: Column(

@@ -116,11 +116,15 @@ class RecitQuiSEcrit extends StatefulWidget {
     super.key,
     required this.paragraphes,
     required this.style,
+    this.styleOuverture,
     this.onTermine,
   });
 
   final List<String> paragraphes;
   final TextStyle style;
+
+  /// Style du premier paragraphe ; [style] par défaut.
+  final TextStyle? styleOuverture;
   final VoidCallback? onTermine;
 
   @override
@@ -254,11 +258,19 @@ class RecitQuiSEcritState extends State<RecitQuiSEcrit>
             final reste = _courbeRevelation.transform(_revelation.value);
             final enfants = <Widget>[];
             var avant = 0;
-            for (final p in widget.paragraphes) {
+            final ouverture = DefaultTextStyle.of(context).style
+                .merge(widget.styleOuverture ?? widget.style);
+            for (final (i, p) in widget.paragraphes.indexed) {
               enfants.add(
                 Padding(
                   padding: const EdgeInsets.only(bottom: TOK_SPACE_LG),
-                  child: _paragraphe(p, ecrits - avant, style, encre, reste),
+                  child: _paragraphe(
+                    p,
+                    ecrits - avant,
+                    i == 0 ? ouverture : style,
+                    encre,
+                    reste,
+                  ),
                 ),
               );
               avant += p.length;

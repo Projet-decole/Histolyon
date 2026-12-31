@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/carte_dessinee/page_sur_carte.dart';
 import '../../../core/router/route_names.dart';
 import '../domain/suivi_parcours.dart';
 import 'formats_parcours.dart';
-import 'puce.dart';
 import 'rangee_etape.dart';
 import 'vignette_trace.dart';
 
@@ -35,9 +35,12 @@ class FinParcoursEcran extends ConsumerWidget {
       }
       return const Scaffold();
     }
-    return Scaffold(body: SafeArea(child: _Bilan(etat)));
+    return Scaffold(body: _Bilan(etat));
   }
 }
+
+/// Part de l'écran prise par la carte du parcours.
+const _partCarte = 0.28;
 
 class _Bilan extends StatelessWidget {
   const _Bilan(this.etat);
@@ -48,119 +51,53 @@ class _Bilan extends StatelessWidget {
   Widget build(BuildContext context) {
     final Termine(:parcours, :lues) = etat;
     final total = parcours.etapes.length;
-    // Traversées pour de vrai : celles des étapes lues.
-    final epoquesLues = {for (final i in lues) parcours.etapes[i].epoque};
-    final epoques = parcours.epoques.where(epoquesLues.contains);
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        TOK_SPACE_LG,
-        TOK_SPACE_XL,
-        TOK_SPACE_LG,
-        TOK_SPACE_XL,
+    final discret = TOK_TYPO_UI_MD.copyWith(color: TOK_COLOR_TEXTE_SECONDAIRE);
+    return PageSurCarte(
+      part: _partCarte,
+      retour: false,
+      ouverture: VignetteTrace(
+        parcours: parcours,
+        lues: lues,
+        avancement: total - 1,
+        marges: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
       ),
-      children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(TOK_RADIUS_LG),
-          child: AspectRatio(
-            aspectRatio: 16 / 9,
-            child: VignetteTrace(
-              parcours: parcours,
-              lues: lues,
-              avancement: total - 1,
-            ),
-          ),
-        ),
-        const SizedBox(height: TOK_SPACE_LG),
+      action: FilledButton(
+        onPressed: () {
+          // L'onglet Parcours retrouve sa liste, pas un vieux bilan.
+          context.goNamed(RouteNames.parcours);
+          context.goNamed(RouteNames.carte);
+        },
+        child: const Text('Retour à la carte'),
+      ),
+      enfants: [
+        Text(parcours.titre, style: discret),
+        const SizedBox(height: TOK_SPACE_XS),
         Semantics(
           header: true,
           child: Text(
             lues.length == total ? 'Parcours achevé' : 'Fin du parcours',
-            textAlign: TextAlign.center,
-            style: TOK_TYPO_DISPLAY_LG,
+            style: TOK_TYPO_DISPLAY_XL,
           ),
         ),
-        const SizedBox(height: TOK_SPACE_SM),
-        Text(
-          parcours.titre,
-          textAlign: TextAlign.center,
-          style: TOK_TYPO_DISPLAY_SM,
-        ),
+        const SizedBox(height: TOK_SPACE_XS),
+        Text(formaterLues(lues.length, total), style: discret),
         if (parcours.conclusion case final conclusion?) ...[
-          const SizedBox(height: TOK_SPACE_XL),
-          _MotDeLaFin(conclusion),
-        ],
-        const SizedBox(height: TOK_SPACE_XL),
-        Text('En chemin', style: TOK_TYPO_DISPLAY_SM),
-        const SizedBox(height: TOK_SPACE_SM),
-        Text(formaterLues(lues.length, total), style: TOK_TYPO_UI_LG),
-        if (epoques.isNotEmpty) ...[
-          const SizedBox(height: TOK_SPACE_MD),
-          const _Libelle('Époques traversées'),
-          const SizedBox(height: TOK_SPACE_XS),
-          Wrap(
-            spacing: TOK_SPACE_SM,
-            runSpacing: TOK_SPACE_SM,
-            children: [for (final e in epoques) Puce(e)],
-          ),
+          const SizedBox(height: TOK_SPACE_LG),
+          Text(conclusion, style: TOK_TYPO_BODY_LG),
         ],
         const SizedBox(height: TOK_SPACE_LG),
-        const Divider(),
         for (final (i, e) in parcours.etapes.indexed)
           RangeeEtape(
             etape: e,
             // Une étape non lue n'est pas cochée, et rien ne la montre du doigt.
             lue: lues.contains(i),
+            suivie: i < total - 1,
             onTap: () => context.pushNamed<void>(
               RouteNames.pin,
               pathParameters: {'slug': e.pinSlug},
             ),
           ),
-        const Divider(),
-        const SizedBox(height: TOK_SPACE_MD),
-        FilledButton(
-          onPressed: () {
-            // L'onglet Parcours retrouve sa liste, pas un vieux bilan.
-            context.goNamed(RouteNames.parcours);
-            context.goNamed(RouteNames.carte);
-          },
-          child: const Text('Retour à la carte'),
-        ),
       ],
     );
   }
-}
-
-class _MotDeLaFin extends StatelessWidget {
-  const _MotDeLaFin(this.conclusion);
-
-  final String conclusion;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(TOK_SPACE_LG),
-    decoration: BoxDecoration(
-      color: TOK_COLOR_FOND_SECONDAIRE,
-      borderRadius: BorderRadius.circular(TOK_RADIUS_MD),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Le mot de la fin', style: TOK_TYPO_DISPLAY_SM),
-        const SizedBox(height: TOK_SPACE_SM),
-        Text(conclusion, style: TOK_TYPO_BODY_LG),
-      ],
-    ),
-  );
-}
-
-class _Libelle extends StatelessWidget {
-  const _Libelle(this.texte);
-
-  final String texte;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    texte,
-    style: TOK_TYPO_UI_SM.copyWith(color: TOK_COLOR_TEXTE_SECONDAIRE),
-  );
 }

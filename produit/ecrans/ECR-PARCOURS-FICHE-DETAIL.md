@@ -26,7 +26,7 @@ Permet de décider de démarrer l’unique parcours du MVP. Présente le teaser,
 
 ## Composition
 De haut en bas, :
-1. **En-tête narratif** : carte du parcours bord à bord, bouton retour posé dessus (COMP-BUTTON-BACK), titre, métadonnées, teaser narratif. La marque « Officiel » est réservée (DEC-124).
+1. **En-tête narratif** : carte du parcours bord à bord, bouton retour posé dessus (COMP-BUTTON-BACK), titre, métadonnées, teaser narratif (quatre lignes, puis « Lire la suite », pour laisser voir les étapes). La marque « Officiel » est réservée (DEC-124).
 2. **Métadonnées** : durée estimée, distance et nombre d’étapes, sur une ligne.
 3. **Liste des étapes** : une rangée par étape (COMP-ITEM-LISTE-ETAPE) avec position, titre du pin, époque ; un pointillé relie les étapes.
 4. **Aperçu d’étape** : zone interne à la fiche, affichée au tap sur une étape (COMP-APERCU-RAPIDE-PIN) : titre, teaser du pin, introduction d’étape si elle existe, accès à la consultation approfondie.

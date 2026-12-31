@@ -195,18 +195,6 @@ class _FavorisVides extends StatelessWidget {
             const SizedBox(height: TOK_SPACE_LG),
             OutlinedButton(
               onPressed: () => context.goNamed(RouteNames.carte),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: TOK_COLOR_PRIMARY,
-                side: const BorderSide(color: TOK_COLOR_PRIMARY),
-                textStyle: TOK_TYPO_UI_LG,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: TOK_SPACE_XL,
-                  vertical: TOK_SPACE_MD,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(TOK_RADIUS_MD),
-                ),
-              ),
               child: const Text('Explorer la carte'),
             ),
           ],

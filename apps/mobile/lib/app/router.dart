@@ -37,6 +37,7 @@ GoRouter appRouter(Ref ref) {
       ),
       // Écrans plein écran, au-dessus des onglets.
       ...pinsRoutes(
+        ouverture: (slug, sinon) => OuvertureEtape(slug: slug, sinon: sinon),
         enTete: (slug) => EnTeteEtape(slug: slug),
         suite: (slug) => SuiteEtape(slug: slug),
       ),

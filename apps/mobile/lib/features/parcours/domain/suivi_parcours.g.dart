@@ -147,7 +147,7 @@ final class SuiviParcoursProvider
   }
 }
 
-String _$suiviParcoursHash() => r'b12ca5e34f05d416cb697e60ae7a02b887596588';
+String _$suiviParcoursHash() => r'9ef00d35f2ea802cc22995ba462fddaeae3b8b86';
 
 /// Fait vivre le parcours en pas à pas manuel (CAP-D3.4, CAP-D3.5, DEC-123).
 /// Il tient à jour `parcoursActif` et `etapeCourante` de la session et place le

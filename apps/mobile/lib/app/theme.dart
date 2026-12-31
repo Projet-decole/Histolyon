@@ -43,9 +43,12 @@ ThemeData construireTheme() {
 
   final texte = _texte();
   const formeBouton = RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(TOK_RADIUS_MD)),
+    borderRadius: BorderRadius.all(Radius.circular(TOK_RADIUS_XL)),
   );
-  const tailleBouton = Size(TOK_SPACE_XXXL, TOK_SPACE_XXXL);
+  // Boutons d'action : 56 dp de haut, libellé en graisse 600 (DEC-124).
+  const tailleBouton = Size(TOK_SPACE_XXXL, TOK_SPACE_XXXL + TOK_SPACE_SM);
+  const tailleIcone = Size(TOK_SPACE_XXXL, TOK_SPACE_XXXL);
+  final libelleBouton = TOK_TYPO_UI_LG.copyWith(fontWeight: FontWeight.w600);
   const margeBouton = EdgeInsets.symmetric(horizontal: TOK_SPACE_LG);
 
   return ThemeData(
@@ -119,7 +122,7 @@ ThemeData construireTheme() {
         minimumSize: const WidgetStatePropertyAll(tailleBouton),
         padding: const WidgetStatePropertyAll(margeBouton),
         shape: const WidgetStatePropertyAll(formeBouton),
-        textStyle: WidgetStatePropertyAll(TOK_TYPO_UI_LG),
+        textStyle: WidgetStatePropertyAll(libelleBouton),
         elevation: const WidgetStatePropertyAll(0),
         backgroundColor: WidgetStateProperty.resolveWith(
           (etats) => etats.contains(WidgetState.disabled)
@@ -137,7 +140,7 @@ ThemeData construireTheme() {
         minimumSize: const WidgetStatePropertyAll(tailleBouton),
         padding: const WidgetStatePropertyAll(margeBouton),
         shape: const WidgetStatePropertyAll(formeBouton),
-        textStyle: WidgetStatePropertyAll(TOK_TYPO_UI_LG),
+        textStyle: WidgetStatePropertyAll(libelleBouton),
         foregroundColor: WidgetStateProperty.resolveWith(
           (etats) => _couleurTexte(etats),
         ),
@@ -155,7 +158,7 @@ ThemeData construireTheme() {
         minimumSize: const WidgetStatePropertyAll(tailleBouton),
         padding: const WidgetStatePropertyAll(margeBouton),
         shape: const WidgetStatePropertyAll(formeBouton),
-        textStyle: WidgetStatePropertyAll(TOK_TYPO_UI_LG),
+        textStyle: WidgetStatePropertyAll(libelleBouton),
         foregroundColor: WidgetStateProperty.resolveWith(
           (etats) => _couleurTexte(etats),
         ),
@@ -166,7 +169,7 @@ ThemeData construireTheme() {
     // Boutons ronds (retour, fermer) : disque parchemin foncé, icône encre.
     iconButtonTheme: IconButtonThemeData(
       style: ButtonStyle(
-        minimumSize: const WidgetStatePropertyAll(tailleBouton),
+        minimumSize: const WidgetStatePropertyAll(tailleIcone),
         foregroundColor: const WidgetStatePropertyAll(
           TOK_COLOR_TEXTE_PRINCIPAL,
         ),
@@ -191,7 +194,7 @@ ThemeData construireTheme() {
       showCheckmark: false,
     ),
 
-    // Feuilles du bas (planche « shell ») : parchemin, poignée, coins de 12.
+    // Feuilles du bas (planche « shell ») : parchemin, poignée, coins de 24.
     bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: TOK_COLOR_FOND_PRINCIPAL,
       surfaceTintColor: Colors.transparent,
@@ -200,7 +203,7 @@ ThemeData construireTheme() {
       dragHandleColor: TOK_COLOR_TEXTE_TERTIAIRE,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(TOK_RADIUS_LG),
+          top: Radius.circular(TOK_RADIUS_XXXL),
         ),
       ),
     ),
@@ -211,7 +214,7 @@ ThemeData construireTheme() {
       surfaceTintColor: Colors.transparent,
       barrierColor: TOK_COLOR_OVERLAY_SOMBRE,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(TOK_RADIUS_LG)),
+        borderRadius: BorderRadius.all(Radius.circular(TOK_RADIUS_XXL)),
       ),
       titleTextStyle: TOK_TYPO_DISPLAY_MD.copyWith(
         color: TOK_COLOR_TEXTE_PRINCIPAL,
@@ -232,7 +235,7 @@ ThemeData construireTheme() {
       actionTextColor: TOK_COLOR_PRIMARY,
       elevation: 2,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(TOK_RADIUS_MD)),
+        borderRadius: BorderRadius.all(Radius.circular(TOK_RADIUS_LG)),
       ),
     ),
 
@@ -242,7 +245,7 @@ ThemeData construireTheme() {
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(TOK_RADIUS_LG)),
+        borderRadius: BorderRadius.all(Radius.circular(TOK_RADIUS_XXL)),
       ),
     ),
     listTileTheme: ListTileThemeData(
@@ -274,7 +277,7 @@ Color _couleurContour(Set<WidgetState> etats) =>
     ? TOK_COLOR_PRIMARY_FONCE
     : TOK_COLOR_PRIMARY;
 
-/// Les 12 tokens typographiques rangés dans les rôles de Material : titres en
+/// Les tokens typographiques rangés dans les rôles de Material : titres en
 /// Playfair, interface en Inter (TOKENS.md, « Échelle typographique »).
 TextTheme _texte() {
   TextStyle encre(TextStyle s) => s.copyWith(color: TOK_COLOR_TEXTE_PRINCIPAL);

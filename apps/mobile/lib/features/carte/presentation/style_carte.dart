@@ -3,11 +3,16 @@ import 'dart:convert';
 import 'package:design_tokens/design_tokens.dart';
 import 'package:flutter/painting.dart';
 
-import 'attribution_carte.dart';
+import '../../../core/carte_dessinee/carte_dessinee.dart' show texteAttribution;
 
 /// Couleur d'un token au format du style MapLibre (`#rrggbb`).
 String _hex(Color c) =>
     '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+
+/// [c] posé à l'opacité [alpha] sur le parchemin, en couleur pleine : là où deux
+/// polygones des tuiles se recouvrent, une transparence ferait une tache.
+Color _surParchemin(Color c, double alpha) =>
+    Color.alphaBlend(c.withValues(alpha: alpha), TOK_COLOR_FOND_PRINCIPAL);
 
 /// Nom affiché : le nom français s'il existe, sinon le nom local.
 const _nom = [
@@ -117,8 +122,7 @@ String styleCarte(({String tuiles, String glyphes}) sources) => jsonEncode({
       'source': 'protomaps',
       'source-layer': 'water',
       'paint': {
-        'fill-color': _hex(TOK_COLOR_FONCTIONNEL_INFO),
-        'fill-opacity': 0.32,
+        'fill-color': _hex(_surParchemin(TOK_COLOR_FONCTIONNEL_INFO, 0.32)),
       },
     },
     // Masque du sol : l'extrait de tuiles contient des polygones d'eau mal
@@ -145,8 +149,7 @@ String styleCarte(({String tuiles, String glyphes}) sources) => jsonEncode({
         false,
       ],
       'paint': {
-        'fill-color': _hex(TOK_COLOR_FONCTIONNEL_SUCCES),
-        'fill-opacity': 0.22,
+        'fill-color': _hex(_surParchemin(TOK_COLOR_FONCTIONNEL_SUCCES, 0.22)),
       },
     },
     {
@@ -229,7 +232,7 @@ String styleCarte(({String tuiles, String glyphes}) sources) => jsonEncode({
         'text-halo-width': 1.5,
       },
     },
-    // Noms de quartiers, en capitales espacées comme sur la maquette.
+    // Noms de quartiers, en bas de casse (DEC-124).
     {
       'id': 'noms-quartiers',
       'type': 'symbol',
@@ -267,8 +270,6 @@ String styleCarte(({String tuiles, String glyphes}) sources) => jsonEncode({
           16,
           14,
         ],
-        'text-transform': 'uppercase',
-        'text-letter-spacing': 0.12,
         'text-max-width': 8,
         // De l'air autour de chaque nom : MapLibre tait ceux qui se
         // gêneraient.

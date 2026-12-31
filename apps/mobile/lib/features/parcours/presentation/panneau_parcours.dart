@@ -22,7 +22,7 @@ const _vitesseLancer = 600.0;
 
 /// Part de la hauteur disponible que le panneau peut occuper : on voit
 /// toujours un peu de carte.
-const _partMaximale = 0.8;
+const _partMaximale = 0.87;
 
 /// Le parcours en cours, posé en bas de la carte (DEC-123,
 /// ECR-PARCOURS-EN-COURS-TERRAIN) : l'étape courante et une seule action.
@@ -104,7 +104,7 @@ class _PanneauParcoursState extends ConsumerState<PanneauParcours>
           decoration: const BoxDecoration(
             color: TOK_COLOR_BLANC_NARRATIF,
             borderRadius: BorderRadius.vertical(
-              top: Radius.circular(TOK_RADIUS_LG),
+              top: Radius.circular(TOK_RADIUS_XXXL),
             ),
             boxShadow: [TOK_SHADOW_MD],
           ),
@@ -184,10 +184,13 @@ class _Poignee extends StatelessWidget {
         child: Center(
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: TOK_COLOR_TEXTE_SECONDAIRE,
+              color: TOK_COLOR_TEXTE_TERTIAIRE,
               borderRadius: BorderRadius.all(Radius.circular(TOK_RADIUS_PILL)),
             ),
-            child: SizedBox(width: TOK_SPACE_XXL, height: TOK_SPACE_XS),
+            child: SizedBox(
+              width: TOK_SPACE_XXL + TOK_SPACE_XS,
+              height: TOK_SPACE_XS,
+            ),
           ),
         ),
       ),
@@ -253,7 +256,7 @@ class _EtapeCourante extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: TOK_SPACE_XS),
-              Text(etape.titre, style: TOK_TYPO_DISPLAY_MD),
+              Text(etape.titre, style: TOK_TYPO_DISPLAY_LG),
               if (etape.introduction case final introduction?) ...[
                 const SizedBox(height: TOK_SPACE_XS),
                 Text(
@@ -309,6 +312,7 @@ class _Etapes extends StatelessWidget {
             etape: e,
             lue: etat.progression.lues.contains(i),
             courante: i == etat.progression.courante,
+            suivie: i < etat.parcours.etapes.length - 1,
             onTap: () => onChoisir(i),
           ),
         const Divider(),

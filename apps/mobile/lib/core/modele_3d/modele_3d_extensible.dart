@@ -185,7 +185,7 @@ class _Modele3dExtensibleState extends State<Modele3dExtensible>
               aspectRatio: 1,
               child: ClipRRect(
                 key: _cleCarre,
-                borderRadius: BorderRadius.circular(TOK_RADIUS_LG),
+                borderRadius: BorderRadius.circular(TOK_RADIUS_XXL),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -262,7 +262,7 @@ class _Modele3dExtensibleState extends State<Modele3dExtensible>
             rect: cadre,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(
-                lerpDouble(TOK_RADIUS_LG, 0, t.clamp(0.0, 1.0))!,
+                lerpDouble(TOK_RADIUS_XXL, 0, t.clamp(0.0, 1.0))!,
               ),
               child: ColoredBox(
                 color: Color.lerp(

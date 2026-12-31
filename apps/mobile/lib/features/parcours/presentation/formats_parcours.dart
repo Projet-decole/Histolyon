@@ -15,7 +15,15 @@ String formaterDistance(int metres) {
   return '${km.replaceFirst(RegExp(r'\.0$'), '').replaceFirst('.', ',')} km';
 }
 
+/// « 40 min · 2,7 km · 5 étapes ».
+String formaterMesures(Parcours parcours) => [
+  if (parcours.dureeMinutes case final m?) formaterDuree(m),
+  if (parcours.distanceMetres case final m?) formaterDistance(m),
+  '${parcours.etapes.length} étapes',
+].join(' · ');
+
 /// « Lecture légère », « Lecture moyenne », « Lecture dense » (MICROCOPY M9).
+/// Affichée quand il y aura plusieurs parcours à comparer (DEC-124).
 String libelleDensite(Densite densite) => switch (densite) {
   Densite.legere => 'Lecture légère',
   Densite.intermediaire => 'Lecture moyenne',

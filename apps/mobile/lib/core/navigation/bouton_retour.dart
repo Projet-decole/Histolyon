@@ -5,9 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../icones/icone.dart';
 import '../router/route_names.dart';
 
-/// Bouton retour des écrans plein écran (planche « headers ») : pastille
-/// parchemin foncé, flèche Lucide. Il dépile l'écran ; ouvert par un lien
-/// direct, sans rien derrière, il ramène à la carte, pour qu'une sortie
+/// Bouton retour des écrans plein écran : disque blanc posé sur l'image
+/// d'ouverture (DEC-124), flèche Lucide. Il dépile l'écran ; ouvert par un
+/// lien direct, sans rien derrière, il ramène à la carte, pour qu'une sortie
 /// existe toujours (revue `apple-design`, DEC-113).
 class BoutonRetour extends StatelessWidget {
   const BoutonRetour({super.key});
@@ -15,7 +15,8 @@ class BoutonRetour extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     tooltip: 'Retour',
-    icon: const PastilleIcone(Icone.uiRetour),
+    padding: EdgeInsets.zero,
+    icon: const PastilleIcone.posee(Icone.uiRetour),
     onPressed: () =>
         context.canPop() ? context.pop() : context.goNamed(RouteNames.carte),
   );
@@ -29,17 +30,30 @@ class PastilleIcone extends StatelessWidget {
     this.icone, {
     super.key,
     this.fond = TOK_COLOR_FOND_SECONDAIRE,
-  });
+  }) : _posee = false;
+
+  /// Posée sur une image ou sur la carte : blanche, ombrée, toute la cible.
+  const PastilleIcone.posee(this.icone, {super.key})
+    : fond = TOK_COLOR_BLANC_NARRATIF,
+      _posee = true;
 
   final Icone icone;
   final Color fond;
+  final bool _posee;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: TOK_SPACE_XXL + TOK_SPACE_SM,
-    height: TOK_SPACE_XXL + TOK_SPACE_SM,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(color: fond, shape: BoxShape.circle),
-    child: IconeApp(icone, couleur: TOK_COLOR_TEXTE_PRINCIPAL),
-  );
+  Widget build(BuildContext context) {
+    final taille = _posee ? TOK_SPACE_XXXL : TOK_SPACE_XXL + TOK_SPACE_SM;
+    return Container(
+      width: taille,
+      height: taille,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: fond,
+        shape: BoxShape.circle,
+        boxShadow: _posee ? const [TOK_SHADOW_MD] : null,
+      ),
+      child: IconeApp(icone, couleur: TOK_COLOR_TEXTE_PRINCIPAL),
+    );
+  }
 }
