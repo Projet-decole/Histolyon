@@ -4,12 +4,14 @@ import 'package:design_tokens/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 
+import '../../../core/carte_dessinee/carte_dessinee.dart';
+import '../../../core/carte_dessinee/lieu_en_ouverture.dart';
+import '../../../core/carte_dessinee/page_sur_carte.dart';
 import '../../../core/icones/icone.dart';
 import '../../../core/navigation/bouton_retour.dart';
 
 import '../domain/pins_visibles.dart';
 import 'apercu_pin.dart';
-import 'attribution_carte.dart';
 import 'au_dessus_de_la_carte.dart';
 import 'mesure.dart';
 import 'mouvement.dart';
@@ -30,7 +32,7 @@ const _deplie = 1.0;
 /// vue développée ([onDeplier]).
 ///
 /// Le dépliement est une transition partagée (« smart animate ») : le titre
-/// et les chips glissent de leur place dans l'aperçu vers leur place exacte
+/// et la catégorie glissent de leur place dans l'aperçu vers leur place exacte
 /// dans la fiche, le titre passe de TOK-TYPO-DISPLAY-MD à DISPLAY-LG, la
 /// flèche de retour apparaît, la feuille perd ses coins et prend le
 /// parchemin. Déplié, le panneau est l'en-tête de la fiche : la fiche se pose
@@ -78,12 +80,12 @@ class _PanneauApercuState extends State<PanneauApercu>
   /// Hauteur disponible au-dessus de la barre de navigation.
   double _hauteurMax = 0;
 
-  /// Repères du titre et des chips dans l'aperçu, et leur place mesurée
+  /// Repères du titre et de la catégorie dans l'aperçu, et leur place mesurée
   /// (depuis le haut de la feuille), pour le dépliement partagé.
   final _cleContenu = GlobalKey();
-  final _cleChips = GlobalKey();
+  final _cleLigne = GlobalKey();
   final _cleTitre = GlobalKey();
-  double _yChips = 0;
+  double _yLigne = 0;
   double _yTitre = 0;
 
   void _mesurerEnTete() {
@@ -94,7 +96,7 @@ class _PanneauApercuState extends State<PanneauApercu>
       return rendu.localToGlobal(Offset.zero, ancestor: contenu).dy;
     }
 
-    _yChips = y(_cleChips) ?? _yChips;
+    _yLigne = y(_cleLigne) ?? _yLigne;
     _yTitre = y(_cleTitre) ?? _yTitre;
   }
 
@@ -275,7 +277,7 @@ class _PanneauApercuState extends State<PanneauApercu>
                                   heightFactor: 1 - ouvert,
                                   child: Opacity(
                                     opacity: (1 - ouvert * 3).clamp(0, 1),
-                                    child: const AttributionCarte(),
+                                    child: const MentionAttribution(),
                                   ),
                                 ),
                               ),
@@ -286,7 +288,7 @@ class _PanneauApercuState extends State<PanneauApercu>
                                     ? _EnTetePartage(
                                         pin: pin,
                                         ouvert: ouvert,
-                                        yChips: _yChips,
+                                        yLigne: _yLigne,
                                         yTitre: _yTitre,
                                       )
                                     : null,
@@ -317,7 +319,7 @@ class _PanneauApercuState extends State<PanneauApercu>
                                       pin: pin,
                                       mention: widget.mention,
                                       depliement: ouvert,
-                                      cleChips: _cleChips,
+                                      cleLigne: _cleLigne,
                                       cleTitre: _cleTitre,
                                       onPoignee: _deplier,
                                       onVoirRecit: _deplier,
@@ -370,7 +372,7 @@ class _Feuille extends StatelessWidget {
           ouvert,
         ),
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(lerpDouble(TOK_RADIUS_LG, 0, ouvert)!),
+          top: Radius.circular(lerpDouble(TOK_RADIUS_XXXL, 0, ouvert)!),
         ),
         boxShadow: const [TOK_SHADOW_MD],
       ),
@@ -391,21 +393,21 @@ class _Feuille extends StatelessWidget {
   );
 }
 
-/// Le titre, les chips et la flèche de retour pendant le dépliement : ils
-/// partent de leur place dans l'aperçu ([yTitre], [yChips]) et arrivent à
+/// Le titre, la catégorie et la flèche de retour pendant le dépliement : ils
+/// partent de leur place dans l'aperçu ([yTitre], [yLigne]) et arrivent à
 /// leur place exacte dans la fiche (sous la barre d'application, titre puis
-/// chips, comme `PinEcran`).
+/// catégorie, comme `PinEcran`).
 class _EnTetePartage extends StatelessWidget {
   const _EnTetePartage({
     required this.pin,
     required this.ouvert,
-    required this.yChips,
+    required this.yLigne,
     required this.yTitre,
   });
 
   final PinCarte pin;
   final double ouvert;
-  final double yChips;
+  final double yLigne;
   final double yTitre;
 
   @override
@@ -413,17 +415,38 @@ class _EnTetePartage extends StatelessWidget {
     builder: (context, contraintes) {
       final haut = MediaQuery.paddingOf(context).top;
       final largeur = contraintes.maxWidth - 2 * TOK_SPACE_LG;
-      // Dans la fiche : AppBar, puis la marge haute de sa liste.
-      final titreFiche = haut + kToolbarHeight + TOK_SPACE_SM;
+      // Dans la fiche : l'image d'ouverture, puis le titre.
+      final hauteurImage = hauteurOuverture(context, partOuvertureRecit);
+      final titreFiche = hauteurImage;
       final hauteurTitreFiche = (TextPainter(
         text: TextSpan(text: pin.titre, style: TOK_TYPO_DISPLAY_LG),
         textDirection: TextDirection.ltr,
         textScaler: MediaQuery.textScalerOf(context),
       )..layout(maxWidth: largeur)).height;
-      final chipsFiche = titreFiche + hauteurTitreFiche + TOK_SPACE_MD;
+      final ligneFiche = titreFiche + hauteurTitreFiche + TOK_SPACE_SM;
       final t = ouvert;
       return Stack(
         children: [
+          // L'image d'ouverture de la fiche paraît sur la fin du geste, déjà à
+          // sa place : la fiche se pose dessus sans que rien ne saute.
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: hauteurImage,
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: ((t - 0.6) / 0.4).clamp(0, 1),
+                child: SousLaFeuille(
+                  LieuEnOuverture(
+                    titre: pin.titre,
+                    lieu: (lat: pin.lat, lon: pin.lon),
+                    categorieSlug: pin.categorieSlug,
+                  ),
+                ),
+              ),
+            ),
+          ),
           Positioned(
             top: lerpDouble(yTitre, titreFiche, t),
             left: TOK_SPACE_LG,
@@ -438,23 +461,21 @@ class _EnTetePartage extends StatelessWidget {
             ),
           ),
           Positioned(
-            top: lerpDouble(yChips, chipsFiche, t),
+            top: lerpDouble(yLigne, ligneFiche, t),
             left: TOK_SPACE_LG,
             right: TOK_SPACE_LG,
-            child: ChipsPin(pin: pin),
+            child: LignePin(pin: pin),
           ),
           // La flèche de retour de la fiche apparaît sur le dernier quart du
           // geste, quand la feuille a presque atteint le haut : plus tôt,
           // elle chevaucherait le titre qui monte.
           Positioned(
-            top: haut,
-            left: 0,
-            width: kToolbarHeight,
-            height: kToolbarHeight,
+            top: haut + TOK_SPACE_SM,
+            left: TOK_SPACE_MD,
             child: IgnorePointer(
               child: Opacity(
                 opacity: ((t - 0.75) * 4).clamp(0, 1),
-                child: const Center(child: PastilleIcone(Icone.uiRetour)),
+                child: const PastilleIcone.posee(Icone.uiRetour),
               ),
             ),
           ),

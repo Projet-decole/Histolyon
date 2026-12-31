@@ -28,7 +28,7 @@ Aucun état interactif. Fait de longueur variable (une phrase à un court paragr
 - `fait` (1) : COMP-LIBELLE-TEXTE, au tutoiement narratif (DEC-14).
 
 ## Tokens
-Rayon TOK-RADIUS-MD (encart « Le saviez-vous » dans la zone narrative). Aucun autre token propre documenté.
+Rayon TOK-RADIUS-XXL (encart « Le saviez-vous » dans la zone narrative). Aucun autre token propre documenté.
 
 ## Interactions natives
 Aucune.

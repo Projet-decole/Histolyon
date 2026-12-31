@@ -30,6 +30,13 @@ const TextStyle TOK_TYPO_DISPLAY_SM = TextStyle(
   fontSize: 18,
   height: 1.35,
 );
+// Ajouté après l’export Figma (DEC-124) : voir ajouts.json.
+const TextStyle TOK_TYPO_BODY_XL = TextStyle(
+  fontFamily: 'Lora',
+  fontWeight: FontWeight.w400,
+  fontSize: 19,
+  height: 1.6,
+);
 const TextStyle TOK_TYPO_BODY_LG = TextStyle(
   fontFamily: 'Lora',
   fontWeight: FontWeight.w400,

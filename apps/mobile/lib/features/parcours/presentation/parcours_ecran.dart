@@ -7,7 +7,6 @@ import '../../../core/router/route_names.dart';
 import '../domain/catalogue_parcours.dart';
 import '../domain/suivi_parcours.dart';
 import 'erreur_parcours.dart';
-import 'formats_parcours.dart';
 import 'vignette_trace.dart';
 
 /// L'onglet Parcours (CAP-D3.2, DEC-123) : une carte par parcours publié, qui
@@ -80,60 +79,58 @@ class _CarteParcours extends ConsumerWidget {
     final enCours = etat is EnCours && etat.parcours.id == parcours.id
         ? etat.progression
         : null;
-    final mesures = [
-      if (parcours.dureeMinutes case final m?) formaterDuree(m),
-      if (parcours.distanceMetres case final m?) formaterDistance(m),
-      '${parcours.etapes.length} étapes',
-    ].join(' · ');
     return Semantics(
       button: true,
-      child: Card(
+      child: Container(
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          hoverColor: Colors.transparent,
-          highlightColor: TOK_COLOR_FOND_SECONDAIRE,
-          onTap: () => context.goNamed(
-            RouteNames.parcoursFiche,
-            pathParameters: {'slug': parcours.slug},
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AspectRatio(
-                aspectRatio: 16 / 9,
-                child: VignetteTrace(
-                  parcours: parcours,
-                  lues: enCours?.lues ?? const {},
-                  avancement: enCours?.courante.toDouble() ?? 0,
+        decoration: BoxDecoration(
+          color: TOK_COLOR_BLANC_NARRATIF,
+          borderRadius: BorderRadius.circular(TOK_RADIUS_XXL),
+          boxShadow: const [TOK_SHADOW_MD],
+        ),
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            hoverColor: Colors.transparent,
+            highlightColor: TOK_COLOR_FOND_SECONDAIRE,
+            onTap: () => context.goNamed(
+              RouteNames.parcoursFiche,
+              pathParameters: {'slug': parcours.slug},
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AspectRatio(
+                  aspectRatio: 4 / 3,
+                  child: VignetteTrace(
+                    parcours: parcours,
+                    lues: enCours?.lues ?? const {},
+                    avancement: enCours?.courante.toDouble() ?? 0,
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(TOK_SPACE_LG),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(parcours.titre, style: TOK_TYPO_DISPLAY_MD),
-                    const SizedBox(height: TOK_SPACE_SM),
-                    Text(
-                      mesures,
-                      style: TOK_TYPO_UI_MD.copyWith(
-                        color: TOK_COLOR_TEXTE_SECONDAIRE,
-                      ),
-                    ),
-                    if (enCours != null) ...[
+                Padding(
+                  padding: const EdgeInsets.all(TOK_SPACE_LG),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(parcours.titre, style: TOK_TYPO_DISPLAY_MD),
                       const SizedBox(height: TOK_SPACE_SM),
-                      Text(
-                        'En cours, étape ${enCours.numero} sur '
-                        '${enCours.total}',
-                        style: TOK_TYPO_UI_MD.copyWith(
-                          color: TOK_COLOR_PRIMARY_FONCE,
+                      LigneMesures(parcours),
+                      if (enCours != null) ...[
+                        const SizedBox(height: TOK_SPACE_SM),
+                        Text(
+                          'En cours, étape ${enCours.numero} sur '
+                          '${enCours.total}',
+                          style: TOK_TYPO_UI_MD.copyWith(
+                            color: TOK_COLOR_PRIMARY_FONCE,
+                          ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

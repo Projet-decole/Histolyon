@@ -35,7 +35,7 @@ void main() {
     expect(find.text('La ville qui recommence'), findsOneWidget);
     expect(find.text('3 histoires lues sur 3'), findsOneWidget);
     expect(find.text('Époque moderne'), findsOneWidget);
-    expect(find.text('XIXe siècle'), findsOneWidget);
+    expect(find.text('XIXe siècle'), findsNWidgets(2));
     expect(find.text('Tu sauras ce qu’il y avait avant.'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('Lue')), findsNWidgets(3));
     // La durée compterait le temps où l'app est fermée (DEC-123).
@@ -51,9 +51,9 @@ void main() {
     expect(find.text('Fin du parcours'), findsOneWidget);
     expect(find.text('1 histoire lue sur 3'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('Lue')), findsOneWidget);
-    // Seules les époques des étapes lues ont été traversées.
-    expect(find.text('XIXe siècle'), findsOneWidget);
-    expect(find.text('Époque moderne'), findsNothing);
+    // Les trois étapes restent là, avec leur époque : seule la lue est cochée.
+    expect(find.text('XIXe siècle'), findsNWidgets(2));
+    expect(find.text('Époque moderne'), findsOneWidget);
     for (final mot in ['incomplet', 'partiel', 'manqu', 'saut', 'échou']) {
       expect(find.textContaining(mot), findsNothing, reason: mot);
     }
@@ -64,7 +64,7 @@ void main() {
   ) async {
     await ouvrirApp(tester, db, parcours: parcoursFactice(conclusion: null));
     await terminer(tester, {0, 1});
-    expect(find.text('Le mot de la fin'), findsNothing);
+    expect(find.text('Tu sauras ce qu’il y avait avant.'), findsNothing);
   });
 
   testWidgets('au pied du dernier récit, « Terminer » ouvre la fin ; elle '

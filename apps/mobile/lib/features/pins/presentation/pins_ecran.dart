@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/carte_dessinee/lieu_en_ouverture.dart';
+import '../../../core/carte_dessinee/page_sur_carte.dart';
 import '../../../core/icones/icone.dart';
 import '../../../core/modele_3d/modele_3d_extensible.dart';
 import '../../../core/navigation/bouton_retour.dart';
@@ -10,17 +12,27 @@ import '../../../core/router/route_names.dart';
 import '../domain/fiche_pin.dart';
 import 'recit_qui_s_ecrit.dart';
 
+/// L'image d'ouverture du pin donné, ou `sinon` s'il n'y en a pas d'autre.
+typedef OuvertureDePin = Widget Function(String slug, Widget sinon);
+
 /// Consultation approfondie d'un pin (CAP-D2.5, ECR-PIN-CONSULTATION-APPROFONDIE),
 /// ouverte au-dessus des onglets : en-tête, récit, encarts, puis « Sources »,
 /// en un seul défilement (DEC-32).
 ///
-/// Pendant un parcours, [enTete] rappelle l'étape et [suite] mène à la
-/// suivante (R8). Ces deux emplacements sont remplis par `app/` : la fiche ne
+/// Pendant un parcours, [ouverture] montre l'étape et son chemin, [enTete]
+/// rappelle l'étape et [suite] mène à la suivante (R8). Ces emplacements sont remplis par `app/` : la fiche ne
 /// connaît pas la feature `parcours`.
 class PinEcran extends ConsumerStatefulWidget {
-  const PinEcran({super.key, required this.slug, this.enTete, this.suite});
+  const PinEcran({
+    super.key,
+    required this.slug,
+    this.ouverture,
+    this.enTete,
+    this.suite,
+  });
 
   final String slug;
+  final OuvertureDePin? ouverture;
   final Widget? enTete;
   final Widget? suite;
 
@@ -53,19 +65,33 @@ class _PinEcranState extends ConsumerState<PinEcran> {
     final fiche = ref.watch(fichePinProvider(widget.slug));
     if (fiche.value is FicheRetiree) _fermerPinRetire();
     return Scaffold(
-      appBar: AppBar(leading: const BoutonRetour(), title: widget.enTete),
       body: switch (fiche) {
         AsyncData(value: FicheDisponible() && final f) => _Fiche(
           f,
+          ouverture: widget.ouverture,
+          enTete: widget.enTete,
           suite: widget.suite,
         ),
-        AsyncError() => _Erreur(
-          onReessayer: () => ref.invalidate(fichePinProvider(widget.slug)),
+        AsyncError() => _AvecRetour(
+          _Erreur(
+            onReessayer: () => ref.invalidate(fichePinProvider(widget.slug)),
+          ),
         ),
-        _ => const _Chargement(),
+        _ => const _AvecRetour(_Chargement()),
       },
     );
   }
+}
+
+/// Un état sans récit : le retour reste possible.
+class _AvecRetour extends StatelessWidget {
+  const _AvecRetour(this.enfant);
+
+  final Widget enfant;
+
+  @override
+  Widget build(BuildContext context) =>
+      Stack(children: [enfant, const RetourFlottant()]);
 }
 
 class _Chargement extends StatelessWidget {
@@ -110,9 +136,11 @@ class _Erreur extends StatelessWidget {
 }
 
 class _Fiche extends StatefulWidget {
-  const _Fiche(this.fiche, {this.suite});
+  const _Fiche(this.fiche, {this.ouverture, this.enTete, this.suite});
 
   final FicheDisponible fiche;
+  final OuvertureDePin? ouverture;
+  final Widget? enTete;
   final Widget? suite;
 
   @override
@@ -164,26 +192,24 @@ class _FicheState extends State<_Fiche> {
   Widget _contenu() {
     final fiche = widget.fiche;
     final pin = fiche.pin;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        TOK_SPACE_LG,
-        TOK_SPACE_SM,
-        TOK_SPACE_LG,
-        TOK_SPACE_XXL,
-      ),
-      children: [
-        // En-tête : titre sans préfixe, catégorie, époque.
-        Text(pin.titre, style: TOK_TYPO_DISPLAY_LG),
-        const SizedBox(height: TOK_SPACE_MD),
-        Wrap(
-          spacing: TOK_SPACE_SM,
-          runSpacing: TOK_SPACE_SM,
-          children: [
-            _Chip(pin.categorie, icone: Icone.pourCategorie(pin.categorieSlug)),
-            for (final e in pin.epoqueLibelles) _Chip(e),
-          ],
+    return PageSurCarte(
+      part: partOuvertureRecit,
+      feuille: true,
+      ouverture: _ouverture(pin),
+      enfants: [
+        // En-tête : étape en cours, titre sans préfixe, catégorie, époque.
+        ?widget.enTete,
+        Semantics(
+          header: true,
+          child: Text(pin.titre, style: TOK_TYPO_DISPLAY_LG),
         ),
-        const SizedBox(height: TOK_SPACE_XL),
+        const SizedBox(height: TOK_SPACE_SM),
+        LigneLieu(
+          categorie: pin.categorie,
+          categorieSlug: pin.categorieSlug,
+          epoques: pin.epoqueLibelles,
+        ),
+        const SizedBox(height: TOK_SPACE_LG),
         // Récit : pas de libellé de section, le récit est l'écran. Il
         // s'écrit sous les yeux du lecteur (#204) ; la flèche, un toucher
         // ou un défilement l'affichent en entier (DEC-121).
@@ -191,6 +217,7 @@ class _FicheState extends State<_Fiche> {
           key: _recit,
           paragraphes: _paragraphes(pin.narration),
           style: TOK_TYPO_BODY_LG,
+          styleOuverture: TOK_TYPO_BODY_XL,
           onTermine: () => setState(() => _recitEcrit = true),
         ),
         // Encarts, « Voir en 3D » et sources viennent une fois le récit
@@ -224,50 +251,24 @@ class _FicheState extends State<_Fiche> {
     );
   }
 
+  /// Le lieu vu de près ; pas d'image pour un pin sans localisation.
+  Widget? _ouverture(Pin pin) {
+    final lieu = pin.localisation;
+    if (lieu == null) return null;
+    final sinon = LieuEnOuverture(
+      titre: pin.titre,
+      lieu: (lat: lieu.lat, lon: lieu.lon),
+      categorieSlug: pin.categorieSlug,
+    );
+    return widget.ouverture?.call(pin.slug, sinon) ?? sinon;
+  }
+
   /// Les paragraphes sont séparés par une ligne vide ; les retours à la ligne
   /// simples viennent du YAML et ne sont pas des coupures voulues.
   static List<String> _paragraphes(String texte) => [
     for (final p in texte.split(RegExp(r'\n\s*\n')))
       if (p.trim().isNotEmpty) p.trim().replaceAll(RegExp(r'\s*\n\s*'), ' '),
   ];
-}
-
-/// COMP-CHIP-CATEGORIE / COMP-CHIP-EPOQUE, en affichage seul au MVP.
-class _Chip extends StatelessWidget {
-  const _Chip(this.libelle, {this.icone});
-
-  final String libelle;
-
-  /// Icône de catégorie en 20 px (ICONES.md R2) ; aucune pour une époque.
-  final Icone? icone;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: TOK_SPACE_MD,
-        vertical: TOK_SPACE_XS,
-      ),
-      decoration: BoxDecoration(
-        color: TOK_COLOR_FOND_SECONDAIRE,
-        borderRadius: BorderRadius.circular(TOK_RADIUS_PILL),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icone case final icone?) ...[
-            IconeApp(
-              icone,
-              taille: TailleIcone.md,
-              couleur: TOK_COLOR_TEXTE_PRINCIPAL,
-            ),
-            const SizedBox(width: TOK_SPACE_XS),
-          ],
-          Text(libelle, style: TOK_TYPO_UI_MD),
-        ],
-      ),
-    );
-  }
 }
 
 /// COMP-SAVIEZ-VOUS : encart distinct du récit (CAP-D2.6 R2).
@@ -282,21 +283,12 @@ class _SaviezVous extends StatelessWidget {
       padding: const EdgeInsets.all(TOK_SPACE_LG),
       decoration: BoxDecoration(
         color: TOK_COLOR_FOND_SECONDAIRE,
-        borderRadius: BorderRadius.circular(TOK_RADIUS_MD),
+        borderRadius: BorderRadius.circular(TOK_RADIUS_XXL),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const IconeApp(
-                Icone.uiLeSaviezVous,
-                couleur: TOK_COLOR_TEXTE_SECONDAIRE,
-              ),
-              const SizedBox(width: TOK_SPACE_SM),
-              Text('Le saviez-vous', style: TOK_TYPO_UI_LG),
-            ],
-          ),
+          Text('Le saviez-vous', style: TOK_TYPO_DISPLAY_SM),
           const SizedBox(height: TOK_SPACE_SM),
           Text(fait, style: TOK_TYPO_BODY_MD),
         ],
@@ -336,8 +328,6 @@ class _Sources extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Divider(),
-        const SizedBox(height: TOK_SPACE_SM),
         Text('Sources', style: TOK_TYPO_DISPLAY_SM),
         const SizedBox(height: TOK_SPACE_SM),
         for (final s in sources)

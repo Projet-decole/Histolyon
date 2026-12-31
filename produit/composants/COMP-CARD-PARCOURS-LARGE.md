@@ -31,7 +31,7 @@ Carte de mise en avant d’un parcours : image, titre, description, badge de pro
 - `cta` (1) : COMP-BUTTON-PRIMARY, câblé par le parent (« Découvrir », « Lancer »).
 
 ## Tokens
-Rayon TOK-RADIUS-LG, marge TOK-SPACE-LG, ombre TOK-SHADOW-SM (défaut) puis TOK-SHADOW-MD (pressé), description TOK-TYPO-BODY-MD.
+Rayon TOK-RADIUS-XXL, marge TOK-SPACE-LG, ombre TOK-SHADOW-SM (défaut) puis TOK-SHADOW-MD (pressé), description TOK-TYPO-BODY-MD.
 
 ## Interactions natives
 Tap hors bouton : ouvre la fiche détail. Tap bouton : action principale. Lancer un parcours démarre le pas à pas manuel, sans choix de mode (DEC-05).

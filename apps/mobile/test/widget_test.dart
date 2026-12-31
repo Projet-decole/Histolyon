@@ -20,10 +20,7 @@ void main() {
     expect(find.byType(NavigationDestination), findsNWidgets(3));
     // Écran Carte (#98) : la carte et son attribution, plus le texte provisoire.
     expect(find.text('Carte — à venir'), findsNothing);
-    expect(
-      find.text('© OpenStreetMap contributors · Protomaps'),
-      findsOneWidget,
-    );
+    expect(find.text('© OpenStreetMap · Protomaps'), findsOneWidget);
   });
 
   testWidgets("toucher l'onglet Parcours affiche la surface Parcours", (

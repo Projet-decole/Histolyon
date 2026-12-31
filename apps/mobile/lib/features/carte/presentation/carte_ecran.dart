@@ -1,14 +1,15 @@
+import 'package:design_tokens/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/carte_dessinee/carte_dessinee.dart';
 import '../../../core/router/route_names.dart';
 import '../../../core/session/session_providers.dart';
 import '../domain/frise_epoques.dart';
 import '../domain/parcours_sur_carte.dart';
 import '../domain/pins_visibles.dart';
 import 'panneau_apercu.dart';
-import 'attribution_carte.dart';
 import 'au_dessus_de_la_carte.dart';
 import 'fond_carte.dart';
 import 'mesure.dart';
@@ -100,10 +101,14 @@ class _CarteEcranState extends ConsumerState<CarteEcran> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (parcours != null) _pastilleEpoque(sliderOuvert),
                         // CF4 : visible en permanence, même sans tuiles ni
                         // époques.
-                        if (parcours != null) const AttributionCarte(),
+                        if (parcours != null)
+                          const Align(
+                            alignment: Alignment.centerRight,
+                            heightFactor: 1,
+                            child: MentionAttribution(),
+                          ),
                         Flexible(
                           // Sur le web, glisser le slider ne déplace plus la
                           // carte (#230).
@@ -114,13 +119,27 @@ class _CarteEcranState extends ConsumerState<CarteEcran> {
                                       const SizedBox.shrink(),
                           ),
                         ),
-                        if (parcours == null) const AttributionCarte(),
+                        if (parcours == null)
+                          const Padding(
+                            padding: EdgeInsets.only(bottom: TOK_SPACE_XS),
+                            child: MentionAttribution(),
+                          ),
                       ],
                     ),
                   ),
                 ),
               ),
             ),
+            if (parcours != null)
+              Positioned(
+                top: MediaQuery.paddingOf(context).top + TOK_SPACE_SM,
+                right: TOK_SPACE_MD,
+                left: TOK_SPACE_MD,
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: _pastilleEpoque(sliderOuvert),
+                ),
+              ),
             // L'aperçu monte par-dessus le slider (CAP-D2.4).
             Positioned.fill(
               child: PanneauApercu(

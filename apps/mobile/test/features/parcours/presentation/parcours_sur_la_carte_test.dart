@@ -6,9 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mobile/core/db/app_database.dart';
+import 'package:mobile/core/carte_dessinee/lieu_en_ouverture.dart';
 import 'package:mobile/core/session/session_providers.dart';
 import 'package:mobile/features/carte/domain/parcours_sur_carte.dart';
 import 'package:mobile/features/carte/presentation/fond_carte.dart';
+import 'package:mobile/features/carte/presentation/pastille_epoque.dart';
 import 'package:mobile/features/carte/presentation/slider_epoques.dart';
 import 'package:mobile/features/parcours/presentation/panneau_parcours.dart';
 
@@ -174,7 +176,7 @@ void main() {
       'le panneau', (tester) async {
     await ouvrirApp(tester, db);
     await demarrer(tester);
-    await toucher(tester, find.text('Époque moderne'));
+    await toucher(tester, find.byType(PastilleEpoque));
     expect(find.byType(SliderEpoques), findsOneWidget);
     expect(find.text('Lire l’histoire'), findsNothing);
 
@@ -182,6 +184,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SliderEpoques), findsNothing);
     expect(find.text('Lire l’histoire').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('le récit d’une étape s’ouvre sur sa goutte numérotée et mène à '
+      'la suite', (tester) async {
+    await ouvrirApp(tester, db, reel: true, texte: 0.5);
+    await demarrer(tester, titre: _reel);
+    await toucher(tester, find.text('Lire l’histoire'));
+
+    expect(
+      find.bySemanticsLabel('Carte du lieu : La place des Terreaux'),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(LieuEnOuverture),
+        matching: find.text('1'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('La suite'), findsOneWidget);
+    expect(find.text('Le palais de la Bourse'), findsOneWidget);
   });
 
   testWidgets('arrêter demande confirmation, puis rend la carte', (

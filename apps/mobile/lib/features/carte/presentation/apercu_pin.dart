@@ -1,7 +1,7 @@
 import 'package:design_tokens/design_tokens.dart';
 import 'package:flutter/material.dart';
 
-import '../../../core/icones/icone.dart';
+import '../../../core/carte_dessinee/lieu_en_ouverture.dart';
 import '../domain/pins_visibles.dart';
 
 /// Contenu de l'aperçu rapide d'un pin (COMP-APERCU-RAPIDE-PIN, CAP-D2.4) :
@@ -17,7 +17,7 @@ class ApercuPin extends StatelessWidget {
     required this.onVoirRecit,
     this.mention,
     this.depliement = 0,
-    this.cleChips,
+    this.cleLigne,
     this.cleTitre,
   });
 
@@ -33,18 +33,18 @@ class ApercuPin extends StatelessWidget {
   final VoidCallback onVoirRecit;
 
   /// De 0 (aperçu) à 1 (déplié). Dès que le panneau se déplie, le titre et
-  /// les chips sont dessinés par le panneau, qui les fait glisser vers leur
+  /// la catégorie sont dessinés par le panneau, qui les fait glisser vers leur
   /// place dans la fiche : ici ils s'effacent, comme le teaser et le bouton.
   final double depliement;
 
-  /// Repères du panneau pour mesurer la place du titre et des chips.
-  final Key? cleChips;
+  /// Repères du panneau pour mesurer la place du titre et de la catégorie.
+  final Key? cleLigne;
   final Key? cleTitre;
 
   /// Teaser, bouton et poignée s'effacent sur la première moitié du geste.
   double get _fondu => (1 - depliement * 2).clamp(0, 1);
 
-  /// Titre et chips passent au panneau dès que le geste commence.
+  /// Titre et catégorie passent au panneau dès que le geste commence.
   double get _enTete => depliement > 0 ? 0 : 1;
 
   @override
@@ -67,16 +67,16 @@ class ApercuPin extends StatelessWidget {
             opacity: _fondu,
             child: _Poignee(onTap: onPoignee),
           ),
-          // Titre puis chips, dans l'ordre de la fiche : au dépliement, chacun
+          // Titre puis catégorie, dans l'ordre de la fiche : au dépliement, chacun
           // glisse droit vers sa place, sans croiser l'autre.
           Opacity(
             opacity: _enTete,
             child: Text(key: cleTitre, pin.titre, style: TOK_TYPO_DISPLAY_MD),
           ),
-          const SizedBox(height: TOK_SPACE_MD),
+          const SizedBox(height: TOK_SPACE_SM),
           Opacity(
             opacity: _enTete,
-            child: ChipsPin(key: cleChips, pin: pin),
+            child: LignePin(key: cleLigne, pin: pin),
           ),
           if (mention case final mention?) ...[
             const SizedBox(height: TOK_SPACE_MD),
@@ -138,10 +138,13 @@ class _Poignee extends StatelessWidget {
         child: Center(
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: TOK_COLOR_TEXTE_SECONDAIRE,
+              color: TOK_COLOR_TEXTE_TERTIAIRE,
               borderRadius: BorderRadius.all(Radius.circular(TOK_RADIUS_PILL)),
             ),
-            child: SizedBox(width: TOK_SPACE_XXL, height: TOK_SPACE_XS),
+            child: SizedBox(
+              width: TOK_SPACE_XXL + TOK_SPACE_XS,
+              height: TOK_SPACE_XS,
+            ),
           ),
         ),
       ),
@@ -149,56 +152,16 @@ class _Poignee extends StatelessWidget {
   );
 }
 
-/// Les chips d'un pin : catégorie avec son icône, puis ses époques, comme
-/// dans la fiche.
-class ChipsPin extends StatelessWidget {
-  const ChipsPin({super.key, required this.pin});
+/// La catégorie et les époques d'un pin, sur une ligne, comme dans la fiche.
+class LignePin extends StatelessWidget {
+  const LignePin({super.key, required this.pin});
 
   final PinCarte pin;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: TOK_SPACE_SM,
-    runSpacing: TOK_SPACE_SM,
-    children: [
-      _Chip(pin.categorie, icone: Icone.pourCategorie(pin.categorieSlug)),
-      for (final e in pin.epoqueLibelles) _Chip(e),
-    ],
-  );
-}
-
-/// COMP-CHIP-CATEGORIE / COMP-CHIP-EPOQUE, en affichage seul au MVP.
-class _Chip extends StatelessWidget {
-  const _Chip(this.libelle, {this.icone});
-
-  final String libelle;
-
-  /// Icône de catégorie en 20 px (ICONES.md R2) ; aucune pour une époque.
-  final Icone? icone;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(
-      horizontal: TOK_SPACE_MD,
-      vertical: TOK_SPACE_XS,
-    ),
-    decoration: BoxDecoration(
-      color: TOK_COLOR_FOND_SECONDAIRE,
-      borderRadius: BorderRadius.circular(TOK_RADIUS_PILL),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (icone case final icone?) ...[
-          IconeApp(
-            icone,
-            taille: TailleIcone.md,
-            couleur: TOK_COLOR_TEXTE_PRINCIPAL,
-          ),
-          const SizedBox(width: TOK_SPACE_XS),
-        ],
-        Text(libelle, style: TOK_TYPO_UI_MD),
-      ],
-    ),
+  Widget build(BuildContext context) => LigneLieu(
+    categorie: pin.categorie,
+    categorieSlug: pin.categorieSlug,
+    epoques: pin.epoqueLibelles,
   );
 }

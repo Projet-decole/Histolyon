@@ -30,7 +30,7 @@ Fiche d’aperçu d’un pin posée sur la carte, qui reste visible derrière. R
 - Voile : COMP-BACKDROP, posé derrière par l’écran.
 
 ## Tokens
-Rayon TOK-RADIUS-LG, ombre TOK-SHADOW-MD, titre TOK-TYPO-DISPLAY-MD, teaser TOK-TYPO-BODY-MD.
+Rayon TOK-RADIUS-XXXL (coins du haut), ombre TOK-SHADOW-MD, titre TOK-TYPO-DISPLAY-MD, teaser TOK-TYPO-BODY-MD.
 
 ## Interactions natives
 Tap sur le bouton : ouvre la consultation approfondie. Tap hors de la fiche : ferme l’aperçu (retour à la carte). Reste au-dessus de la surface persistante de parcours sans la masquer.

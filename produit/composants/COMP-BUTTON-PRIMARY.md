@@ -29,7 +29,7 @@ Cible de l’action principale d’une surface. Intention ouverte : l’écran o
 - `icone` (0..1) : COMP-ICONE, fonctionnelle.
 
 ## Tokens
-Fond TOK-COLOR-PRIMARY, pressé TOK-COLOR-PRIMARY-FONCE, libellé TOK-COLOR-BLANC-NARRATIF, rayon TOK-RADIUS-MD, espacement TOK-SPACE-SM. Désactivé : TOK-OPACITY-DESACTIVE avec fond et texte en TOK-COLOR-TEXTE-TERTIAIRE (contraste).
+Fond TOK-COLOR-PRIMARY, pressé TOK-COLOR-PRIMARY-FONCE, libellé TOK-COLOR-BLANC-NARRATIF, rayon TOK-RADIUS-XL, espacement TOK-SPACE-SM. Désactivé : TOK-OPACITY-DESACTIVE avec fond et texte en TOK-COLOR-TEXTE-TERTIAIRE (contraste).
 
 ## Interactions natives
 Tap : émet l’action au parent. Focus clavier : état focus.

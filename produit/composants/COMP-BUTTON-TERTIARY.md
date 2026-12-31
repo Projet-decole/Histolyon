@@ -28,7 +28,7 @@ Action légère, discrète, sans dominance visuelle. Intention ouverte : le pare
 - `icone` (0..1) : COMP-ICONE.
 
 ## Tokens
-Libellé TOK-TYPO-UI-LG, rayon TOK-RADIUS-MD, désactivé TOK-OPACITY-DESACTIVE.
+Libellé TOK-TYPO-UI-LG, rayon TOK-RADIUS-XL, désactivé TOK-OPACITY-DESACTIVE.
 
 ## Interactions natives
 Tap : émet l’action au parent.

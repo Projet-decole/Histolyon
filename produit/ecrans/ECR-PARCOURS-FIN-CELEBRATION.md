@@ -10,7 +10,7 @@ liens:
   flux: [FLX-C9]
   composants: [COMP-ITEM-LISTE-ETAPE, COMP-BUTTON-PRIMARY]
   entites: [ENT-PARCOURS, ENT-ETAPE, ENT-HISTORIQUE-DE-VISITE]
-  decisions: [DEC-05, DEC-09, DEC-14, DEC-123]
+  decisions: [DEC-05, DEC-09, DEC-14, DEC-123, DEC-124]
 anciens_ids: [E-PARCOURS-FIN-CELEBRATION]
 sources:
   - conception/07-ecrans/parcours/08-fin-celebration.yaml:16
@@ -26,11 +26,10 @@ Marque la fin du parcours par un moment dédié : phrase de clôture et récapit
 
 ## Composition
 De haut en bas :
-1. **Ouverture** : dessin du tracé avec les étapes lues, titre du parcours, mention de fin.
+1. **Ouverture** : carte du parcours bord à bord, tracé plein et étapes lues, titre du parcours, mention de fin, « X histoires lues sur Y ».
 2. **Conclusion narrative** : phrase de clôture, présente seulement si le parcours en porte une.
-3. **Récapitulatif « En chemin »** : « X histoires lues sur Y », époques traversées.
-4. **Étapes** (COMP-ITEM-LISTE-ETAPE) : coche sur les étapes vues ; tap pour rouvrir le pin.
-5. **Sortie** (COMP-BUTTON-PRIMARY) : « Retour à la carte ».
+3. **Étapes** (COMP-ITEM-LISTE-ETAPE) : époque de chacune, coche sur les étapes vues ; tap pour rouvrir le pin.
+4. **Sortie** (COMP-BUTTON-PRIMARY), toujours visible : « Retour à la carte ».
 
 ## États
 - **tout vu** — quand : X = Y ; on voit : « Parcours achevé », récapitulatif positif, conclusion si elle existe.
@@ -43,7 +42,7 @@ De haut en bas :
 - L’écran ne se ferme jamais seul (FLX-C9).
 
 ## Libellés de l’écran
-Mentions : « Parcours achevé » ; version partielle à adapter (QO-304). Récit (tutoiement, DEC-14) : « Tu as parcouru les {n} étapes du {nom_parcours}. Voici ce qu’on a vu ensemble. » ; partiel : « Tu as parcouru {n} étapes sur {total}. Le reste t’attend quand tu voudras. » Récapitulatif : « En chemin », « Époques traversées », compteur « {n} histoires lues sur {total} » (DEC-09, DEC-123). Sortie : « Retour à la carte ».
+Mentions : « Parcours achevé » ; version partielle à adapter (QO-304). Récit (tutoiement, DEC-14) : « Tu as parcouru les {n} étapes du {nom_parcours}. Voici ce qu’on a vu ensemble. » ; partiel : « Tu as parcouru {n} étapes sur {total}. Le reste t’attend quand tu voudras. » Compteur : « {n} histoires lues sur {total} » (DEC-09, DEC-123). Sortie : « Retour à la carte ».
 
 ## Hors MVP
 - « Partager une trace de ce parcours » (image partageable), « Partager le parcours », « Laisser un retour » (S2).

@@ -3,14 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/icones/icone.dart';
-import '../../../core/navigation/bouton_retour.dart';
+import '../../../core/carte_dessinee/page_sur_carte.dart';
 import '../../../core/router/route_names.dart';
 import '../domain/catalogue_parcours.dart';
 import '../domain/suivi_parcours.dart';
 import 'erreur_parcours.dart';
 import 'formats_parcours.dart';
-import 'puce.dart';
 import 'rangee_etape.dart';
 import 'vignette_trace.dart';
 
@@ -30,28 +28,45 @@ class FicheParcoursEcran extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final tous = ref.watch(catalogueParcoursProvider);
     return Scaffold(
-      appBar: AppBar(leading: const BoutonRetour()),
+      // La carte passe sous la barre d'état : pas de barre de titre.
       body: switch (tous) {
         AsyncData(:final value) => switch (value
             .where((p) => p.slug == slug)
             .firstOrNull) {
           final parcours? => _Fiche(parcours),
           // Un lien vers un parcours qui n'existe plus.
-          null => Center(
-            child: Text(
-              'Ce parcours n’est plus disponible.',
-              style: TOK_TYPO_UI_LG,
-            ),
+          null => _AvecRetour(
+            Text('Ce parcours n’est plus disponible.', style: TOK_TYPO_UI_LG),
           ),
         },
-        AsyncError() => ErreurParcours(
-          onReessayer: () => ref.invalidate(catalogueParcoursProvider),
+        AsyncError() => _AvecRetour(
+          ErreurParcours(
+            onReessayer: () => ref.invalidate(catalogueParcoursProvider),
+          ),
         ),
-        _ => const Center(child: CircularProgressIndicator()),
+        _ => const _AvecRetour(CircularProgressIndicator()),
       },
     );
   }
 }
+
+/// Un état sans parcours : le retour reste possible.
+class _AvecRetour extends StatelessWidget {
+  const _AvecRetour(this.enfant);
+
+  final Widget enfant;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Center(child: enfant),
+      const RetourFlottant(),
+    ],
+  );
+}
+
+/// Part de l'écran prise par la carte du parcours.
+const _partCarte = 0.32;
 
 class _Fiche extends StatelessWidget {
   const _Fiche(this.parcours);
@@ -59,69 +74,88 @@ class _Fiche extends StatelessWidget {
   final Parcours parcours;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Expanded(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            TOK_SPACE_LG,
-            TOK_SPACE_SM,
-            TOK_SPACE_LG,
-            TOK_SPACE_XL,
-          ),
+  Widget build(BuildContext context) => PageSurCarte(
+    part: _partCarte,
+    ouverture: VignetteTrace(
+      parcours: parcours,
+      marges: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+    ),
+    // Toujours visible, sous le contenu qui défile (R7).
+    action: _ActionPrincipale(parcours),
+    enfants: [
+      Semantics(
+        header: true,
+        child: Text(parcours.titre, style: TOK_TYPO_DISPLAY_LG),
+      ),
+      const SizedBox(height: TOK_SPACE_SM),
+      LigneMesures(parcours),
+      const SizedBox(height: TOK_SPACE_MD),
+      _Teaser(parcours.teaser),
+      const SizedBox(height: TOK_SPACE_SM),
+      _ListeEtapes(parcours.etapes),
+    ],
+  );
+}
+
+/// Lignes du teaser avant « Lire la suite » : les étapes se devinent dessous.
+const _lignesTeaser = 4;
+
+/// Le teaser, replié s'il est long pour que les étapes restent en vue.
+class _Teaser extends StatefulWidget {
+  const _Teaser(this.texte);
+
+  final String texte;
+
+  @override
+  State<_Teaser> createState() => _TeaserState();
+}
+
+class _TeaserState extends State<_Teaser> {
+  bool _entier = false;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, contraintes) {
+      final style = DefaultTextStyle.of(context).style.merge(TOK_TYPO_BODY_MD);
+      final mesure = TextPainter(
+        text: TextSpan(text: widget.texte, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: _lignesTeaser,
+      )..layout(maxWidth: contraintes.maxWidth);
+      final replie = mesure.didExceedMaxLines && !_entier;
+      mesure.dispose();
+      final reduit = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+      return AnimatedSize(
+        duration: reduit ? Duration.zero : _dureeStandard,
+        curve: _courbeApparition,
+        alignment: Alignment.topCenter,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(TOK_RADIUS_LG),
-              child: AspectRatio(
-                aspectRatio: 16 / 9,
-                child: VignetteTrace(parcours: parcours),
-              ),
+            Text(
+              widget.texte,
+              style: style,
+              maxLines: replie ? _lignesTeaser : null,
+              overflow: replie ? TextOverflow.ellipsis : null,
+              // Le lecteur d'écran lit toujours tout.
+              semanticsLabel: widget.texte,
             ),
-            const SizedBox(height: TOK_SPACE_LG),
-            Text(parcours.titre, style: TOK_TYPO_DISPLAY_LG),
-            const SizedBox(height: TOK_SPACE_MD),
-            Wrap(
-              spacing: TOK_SPACE_SM,
-              runSpacing: TOK_SPACE_SM,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                const Puce('Officiel', icone: Icone.uiSucces),
-                if (parcours.signature case final signature?)
-                  Text(
-                    signature,
-                    style: TOK_TYPO_UI_MD.copyWith(
-                      color: TOK_COLOR_TEXTE_SECONDAIRE,
-                    ),
+            if (replie)
+              TextButton(
+                style: const ButtonStyle(
+                  padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                  minimumSize: WidgetStatePropertyAll(
+                    Size(TOK_SPACE_XXXL, TOK_SPACE_XXXL),
                   ),
-              ],
-            ),
-            const SizedBox(height: TOK_SPACE_LG),
-            Text(parcours.teaser, style: TOK_TYPO_BODY_LG),
-            const SizedBox(height: TOK_SPACE_XL),
-            _Mesures(parcours),
-            const SizedBox(height: TOK_SPACE_XL),
-            Text('Époques traversées', style: TOK_TYPO_DISPLAY_SM),
-            const SizedBox(height: TOK_SPACE_SM),
-            Wrap(
-              spacing: TOK_SPACE_SM,
-              runSpacing: TOK_SPACE_SM,
-              children: [for (final e in parcours.epoques) Puce(e)],
-            ),
-            const SizedBox(height: TOK_SPACE_XL),
-            const Divider(),
-            _ListeEtapes(parcours.etapes),
+                ),
+                onPressed: () => setState(() => _entier = true),
+                child: const Text('Lire la suite'),
+              ),
           ],
         ),
-      ),
-      // Toujours visible, sous le contenu qui défile (R7).
-      Padding(
-        padding: const EdgeInsets.all(TOK_SPACE_LG),
-        child: SizedBox(
-          width: double.infinity,
-          child: _ActionPrincipale(parcours),
-        ),
-      ),
-    ],
+      );
+    },
   );
 }
 
@@ -173,68 +207,6 @@ class _ActionPrincipale extends ConsumerWidget {
 Future<void> _ouvrirPin(BuildContext context, Etape etape) => context
     .pushNamed<void>(RouteNames.pin, pathParameters: {'slug': etape.pinSlug});
 
-/// Durée, distance, nombre d'étapes et densité (R4). Une mesure que le
-/// contenu ne donne pas est absente.
-class _Mesures extends StatelessWidget {
-  const _Mesures(this.parcours);
-
-  final Parcours parcours;
-
-  @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: TOK_SPACE_XL,
-    runSpacing: TOK_SPACE_MD,
-    children: [
-      if (parcours.dureeMinutes case final minutes?)
-        _Mesure(Icone.uiDuree, formaterDuree(minutes), 'Durée estimée'),
-      if (parcours.distanceMetres case final metres?)
-        _Mesure(Icone.uiDistance, formaterDistance(metres), 'Distance'),
-      _Mesure(
-        Icone.uiEtapes,
-        '${parcours.etapes.length} étapes',
-        libelleDensite(parcours.densite),
-      ),
-    ],
-  );
-}
-
-class _Mesure extends StatelessWidget {
-  const _Mesure(this.icone, this.valeur, this.libelle);
-
-  final Icone icone;
-  final String valeur;
-  final String libelle;
-
-  @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        IconeApp(
-          icone,
-          taille: TailleIcone.md,
-          couleur: TOK_COLOR_TEXTE_SECONDAIRE,
-        ),
-        const SizedBox(width: TOK_SPACE_SM),
-        Flexible(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(valeur, style: TOK_TYPO_UI_LG),
-              Text(
-                libelle,
-                style: TOK_TYPO_UI_SM.copyWith(
-                  color: TOK_COLOR_TEXTE_SECONDAIRE,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
 /// Les étapes dans l'ordre ; en toucher une déplie son aperçu dans la fiche,
 /// un seul à la fois (R5, R6).
 class _ListeEtapes extends StatefulWidget {
@@ -273,6 +245,7 @@ class _ListeEtapesState extends State<_ListeEtapes> {
           RangeeEtape(
             etape: e,
             deplie: _depliee == e.position,
+            suivie: e != widget.etapes.last,
             onTap: () => setState(
               () => _depliee = _depliee == e.position ? null : e.position,
             ),
@@ -283,7 +256,13 @@ class _ListeEtapesState extends State<_ListeEtapes> {
             alignment: Alignment.topCenter,
             onEnd: () => _montrerApercu(duree),
             child: _depliee == e.position
-                ? _ApercuEtape(e, key: _apercu)
+                ? CustomPaint(
+                    key: _apercu,
+                    painter: e == widget.etapes.last
+                        ? null
+                        : const LienEtapes.continu(),
+                    child: _ApercuEtape(e),
+                  )
                 : const SizedBox(width: double.infinity),
           ),
         ],
@@ -295,17 +274,17 @@ class _ListeEtapesState extends State<_ListeEtapes> {
 /// Aperçu d'une étape : son introduction, le teaser du pin, et l'accès au
 /// récit. Le titre est déjà dans la rangée, juste au-dessus.
 class _ApercuEtape extends StatelessWidget {
-  const _ApercuEtape(this.etape, {super.key});
+  const _ApercuEtape(this.etape);
 
   final Etape etape;
 
   @override
   Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: TOK_SPACE_MD),
+    margin: const EdgeInsets.only(left: retraitEtape, bottom: TOK_SPACE_MD),
     padding: const EdgeInsets.all(TOK_SPACE_LG),
     decoration: BoxDecoration(
       color: TOK_COLOR_FOND_SECONDAIRE,
-      borderRadius: BorderRadius.circular(TOK_RADIUS_MD),
+      borderRadius: BorderRadius.circular(TOK_RADIUS_XXL),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,

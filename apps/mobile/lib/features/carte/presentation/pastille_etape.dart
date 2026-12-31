@@ -2,7 +2,7 @@ import 'package:design_tokens/design_tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import 'goutte_pin.dart';
+import '../../../core/carte_dessinee/goutte_pin.dart';
 import 'mouvement.dart';
 import 'pastille_pin.dart';
 

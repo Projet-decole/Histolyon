@@ -1,0 +1,14 @@
+{
+  "_role": "Tokens décidés après l'export Figma (DEC-124). Chacun nomme sa décision ; à retirer d'ici quand l'export Figma le porte.",
+  "radius": {
+    "TOK_RADIUS_XL": { "decision": "DEC-124", "valeur": 16 },
+    "TOK_RADIUS_XXL": { "decision": "DEC-124", "valeur": 20 },
+    "TOK_RADIUS_XXXL": { "decision": "DEC-124", "valeur": 24 }
+  },
+  "typography": {
+    "TOK_TYPO_BODY_XL": {
+      "decision": "DEC-124",
+      "valeur": { "fontFamily": "Lora", "fontWeight": 400, "fontSize": 19, "height": 1.6 }
+    }
+  }
+}

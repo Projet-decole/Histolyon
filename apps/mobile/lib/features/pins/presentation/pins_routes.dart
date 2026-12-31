@@ -14,7 +14,11 @@ typedef MorceauDePin = Widget Function(String slug);
 
 /// Routes exportées par la feature `pins`. Seul `app/router.dart` les
 /// assemble (AD-5). Ajouter ici les sous-routes de la feature.
-List<RouteBase> pinsRoutes({MorceauDePin? enTete, MorceauDePin? suite}) => [
+List<RouteBase> pinsRoutes({
+  OuvertureDePin? ouverture,
+  MorceauDePin? enTete,
+  MorceauDePin? suite,
+}) => [
   GoRoute(
     path: RouteNames.pinPath,
     name: RouteNames.pin,
@@ -26,6 +30,7 @@ List<RouteBase> pinsRoutes({MorceauDePin? enTete, MorceauDePin? suite}) => [
       reverseTransitionDuration: _dureeCourte,
       child: PinEcran(
         slug: state.pathParameters['slug']!,
+        ouverture: ouverture,
         enTete: enTete?.call(state.pathParameters['slug']!),
         suite: suite?.call(state.pathParameters['slug']!),
       ),

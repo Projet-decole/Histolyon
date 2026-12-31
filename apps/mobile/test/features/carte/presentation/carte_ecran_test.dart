@@ -20,7 +20,7 @@ const _frise = FriseEpoques(
   ],
 );
 
-const _attribution = '© OpenStreetMap contributors · Protomaps';
+const _attribution = '© OpenStreetMap · Protomaps';
 
 // Les tuiles sont en échec dans ces tests : MapLibre (vue native) ne
 // s'instancie pas dans un test de widget, et l'écran doit tenir sans elles.

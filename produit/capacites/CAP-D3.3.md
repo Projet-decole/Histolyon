@@ -11,7 +11,7 @@ liens:
   entites: [ENT-PARCOURS, ENT-ETAPE]
   invariants: [INV-08]
   composants: [COMP-ITEM-LISTE-ETAPE, COMP-BUTTON-PRIMARY]
-  decisions: [DEC-04, DEC-05, DEC-13, DEC-123]
+  decisions: [DEC-04, DEC-05, DEC-13, DEC-123, DEC-124]
   questions: []
 anciens_ids: [D3.3]
 sources:
@@ -35,9 +35,9 @@ Une personne qui ne connaît pas le parcours sait en quelques secondes s’il lu
 ## Règles
 R1. La fiche est une surface dédiée, jamais un aperçu superposé.
 R2. Elle s’ouvre depuis la liste des parcours ; le contenu vient de l’instantané embarqué (DEC-04).
-R3. L’en-tête présente le dessin du tracé et de ses étapes numérotées en image d’ouverture, le titre, le teaser narratif et la marque « Officiel » du parcours éditorial. Le teaser est obligatoire, court, au ton conteur.
-R4. Les métadonnées montrent la durée estimée, la distance estimée, le nombre d’étapes, les époques traversées (INV-08) et la densité du contenu en trois niveaux.
-R5. La liste des étapes est ordonnée : position, titre du pin, catégorie, époque. Un tap sur une étape ouvre son aperçu dans la fiche, sans la quitter.
+R3. L’en-tête présente la carte du parcours (tracé et étapes numérotées) en image d’ouverture, le titre et le teaser narratif. La marque « Officiel » du parcours éditorial est réservée : elle s’affiche dès que le public peut proposer des contenus, pour distinguer le fond historique vérifié (DEC-124). Le teaser est obligatoire, court, au ton conteur.
+R4. Les métadonnées montrent la durée estimée, la distance estimée, et le nombre d’étapes, sur une ligne. Les époques traversées (INV-08) se lisent sous chaque étape. La densité (trois niveaux) reste dans les données et s’affichera quand il y aura plusieurs parcours à comparer (DEC-124).
+R5. La liste des étapes est ordonnée : position, titre du pin, époque. Un tap sur une étape ouvre son aperçu dans la fiche, sans la quitter.
 R6. L’aperçu d’étape montre le pin (titre, teaser) et l’introduction d’étape si elle existe. Il propose d’ouvrir la consultation approfondie du pin (CAP-D2.5) ; le retour ramène à la fiche.
 R7. Les métadonnées et le teaser sont visibles avant l’action de démarrage. L’action n’est jamais masquée par eux.
 R8. L’action principale est unique, sans choix de mode (DEC-05) : « Démarrer ce parcours ». Elle devient « Reprendre » si le parcours est en cours, « Recommencer » s’il a été terminé ou abandonné.
@@ -53,7 +53,7 @@ R10. Le retour de la fiche ramène à la liste des parcours.
 
 ## Critères de fin
 CF1. Depuis la surface Parcours, l’utilisateur atteint la fiche en touchant la carte du parcours.
-CF2. Titre, teaser, durée, distance, nombre d’étapes, époques et densité sont affichés.
+CF2. Titre, teaser, durée, distance, nombre d’étapes et époques sont affichés.
 CF3. Un tap sur une étape affiche son aperçu dans la fiche ; la consultation approfondie s’ouvre depuis cet aperçu et le retour revient à la fiche.
 CF4. « Démarrer ce parcours » lance CAP-D3.4 ; l’action change selon l’état (en cours, terminé, abandonné).
 CF5. Aucun élément de favori, de partage ou de signalement n’apparaît.

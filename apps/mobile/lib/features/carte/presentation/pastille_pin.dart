@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/icones/icone.dart';
 import '../../../core/router/route_names.dart';
 import '../domain/pins_visibles.dart';
-import 'goutte_pin.dart';
+import '../../../core/carte_dessinee/goutte_pin.dart';
 import 'mouvement.dart';
 
 /// Zone de toucher d'un pin : 48 points, la cible minimale recommandée.

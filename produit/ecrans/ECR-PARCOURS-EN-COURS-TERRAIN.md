@@ -10,7 +10,7 @@ liens:
   flux: [FLX-C5, FLX-E3, FLX-C8]
   composants: [COMP-INFO-PROGRESS-ETAPE, COMP-ITEM-LISTE-ETAPE, COMP-BUTTON-PRIMARY, COMP-BUTTON-SECONDARY, COMP-BUTTON-TERTIARY, COMP-DIALOGUE-CONFIRMATION]
   entites: [ENT-PARCOURS, ENT-ETAPE, ENT-HISTORIQUE-DE-VISITE]
-  decisions: [DEC-05, DEC-07, DEC-09, DEC-40, DEC-123]
+  decisions: [DEC-05, DEC-07, DEC-09, DEC-40, DEC-123, DEC-124]
 anciens_ids: [E-PARCOURS-EN-COURS-TERRAIN]
 sources:
   - conception/07-ecrans/parcours/05-en-cours-terrain.yaml:16
@@ -27,7 +27,7 @@ Montre où l’on en est et mène à l’étape, sans quitter la carte (CAP-D3.5
 
 ## Composition
 1. **Carte** : tracé (COMP-TRACE-PARCOURS), étapes numérotées, autres lieux estompés.
-2. **Pastille d’époque** : l’époque affichée ; la toucher ouvre le slider, la retoucher le replie.
+2. **Pastille d’époque**, en haut à droite : l’époque affichée ; la toucher ouvre le slider, la retoucher le replie.
 3. **Panneau replié** : poignée, « Étape n sur Y » (COMP-INFO-PROGRESS-ETAPE), titre du pin, introduction d’étape si elle existe, une seule action (COMP-BUTTON-PRIMARY).
 4. **Panneau déplié**, tiré vers le haut ou par sa poignée : la liste des étapes (COMP-ITEM-LISTE-ETAPE), puis « Arrêter la balade » (COMP-BUTTON-TERTIARY).
 
