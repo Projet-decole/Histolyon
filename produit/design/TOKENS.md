@@ -99,10 +99,10 @@ Titres uniquement, jamais le texte courant. Graisses 700 et 800. Repli : Georgia
 Récit long ; italique pour les citations. Graisses 400 et 600. Repli : Georgia, puis serif système.
 
 ## TOK-FONT-INTERFACE — Inter
-Libellés, boutons, métadonnées, navigation. Graisses 400 et 500, et 700 pour une seule exception : les noms de la plage choisie au-dessus du slider d’époques (décision du 02/12/2026, CAP-D1.2 R5). Jamais pour un titre éditorial.
+Libellés, boutons, métadonnées, navigation. Graisses 400 et 500, 600 pour les libellés de boutons (DEC-124), et 700 pour une seule exception : les noms de la plage choisie au-dessus du slider d’époques (décision du 02/12/2026, CAP-D1.2 R5). Jamais pour un titre éditorial.
 
 ## Échelle typographique
-Chaque texte de l’app utilise un de ces 12 tokens (fonte, taille, graisse, interligne dans le package).
+Chaque texte de l’app utilise un de ces 13 tokens (fonte, taille, graisse, interligne dans le package).
 
 ## TOK-TYPO-DISPLAY-XL — Titre d’accueil et de célébration
 Titre de l’écran de fin de parcours (prévu aussi pour un écran d’accueil, hors MVP). Playfair, le plus grand.
@@ -115,6 +115,9 @@ Titre de l’aperçu rapide d’un pin et titres de section du récit.
 
 ## TOK-TYPO-DISPLAY-SM — Sous-titre
 Sous-titres et libellé du chip d’époque sélectionné.
+
+## TOK-TYPO-BODY-XL — Ouverture du récit
+Premier paragraphe du récit d’un pin (DEC-124).
 
 ## TOK-TYPO-BODY-LG — Récit principal
 Paragraphes du récit d’un pin, description longue d’un parcours.
@@ -172,10 +175,19 @@ Coin droit : séparateurs et filets.
 Badges, chips compacts, messages inline.
 
 ## TOK-RADIUS-MD — 8
-Boutons, champs de saisie, encart « Le saviez-vous ».
+Champs de saisie, état pressé d’une rangée.
 
 ## TOK-RADIUS-LG — 12
-Cartes, encarts, aperçu de pin, dialogues, surfaces ponctuelles.
+Messages éphémères.
+
+## TOK-RADIUS-XL — 16
+Boutons (DEC-124).
+
+## TOK-RADIUS-XXL — 20
+Cartes, encarts, dialogues, slider d’époques (DEC-124).
+
+## TOK-RADIUS-XXXL — 24
+Coins du haut des panneaux et des feuilles qui montent du bas (DEC-124).
 
 ## TOK-RADIUS-PILL — Pilule
 Chips (pilule) et formes circulaires. 9999 = rayon maximal.

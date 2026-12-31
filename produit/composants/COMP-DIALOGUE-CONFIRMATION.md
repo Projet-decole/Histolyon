@@ -31,7 +31,7 @@ Dialogue strictement bloquant à deux issues explicites, pour une action sensibl
 - Voile : COMP-BACKDROP.
 
 ## Tokens
-Rayon TOK-RADIUS-LG, voile TOK-OPACITY-BACKDROP-M8.
+Rayon TOK-RADIUS-XXL, voile TOK-OPACITY-BACKDROP-M8.
 
 ## Interactions natives
 Annuler : signal d’annulation, l’écran parent décide. Confirmer : signal de confirmation ; pour l’abandon, le parcours en cours est terminé. L’écran parent câble les deux issues. Le focus reste dans le dialogue tant qu’il est ouvert.

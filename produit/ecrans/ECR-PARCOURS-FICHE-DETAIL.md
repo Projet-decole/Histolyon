@@ -10,7 +10,7 @@ liens:
   flux: [FLX-C3, FLX-C4]
   composants: [COMP-BUTTON-PRIMARY, COMP-BUTTON-BACK, COMP-ITEM-LISTE-ETAPE, COMP-APERCU-RAPIDE-PIN]
   entites: [ENT-PARCOURS, ENT-ETAPE]
-  decisions: [DEC-04, DEC-05, DEC-09, DEC-13, DEC-14, DEC-123]
+  decisions: [DEC-04, DEC-05, DEC-09, DEC-13, DEC-14, DEC-123, DEC-124]
 anciens_ids: [E-PARCOURS-FICHE-DETAIL]
 sources:
   - conception/07-ecrans/parcours/03-fiche-detail.yaml:15
@@ -26,9 +26,9 @@ Permet de décider de démarrer l’unique parcours du MVP. Présente le teaser,
 
 ## Composition
 De haut en bas, :
-1. **En-tête narratif** : dessin du tracé et de ses étapes en image d’ouverture, titre, teaser narratif, marque « Officiel » ; bouton retour (COMP-BUTTON-BACK).
-2. **Métadonnées** : durée estimée, distance, nombre d’étapes, époques traversées, densité (légère, moyenne, dense).
-3. **Liste des étapes** : une rangée par étape (COMP-ITEM-LISTE-ETAPE) avec position, titre du pin, catégorie, époque.
+1. **En-tête narratif** : carte du parcours bord à bord, bouton retour posé dessus (COMP-BUTTON-BACK), titre, métadonnées, teaser narratif. La marque « Officiel » est réservée (DEC-124).
+2. **Métadonnées** : durée estimée, distance et nombre d’étapes, sur une ligne.
+3. **Liste des étapes** : une rangée par étape (COMP-ITEM-LISTE-ETAPE) avec position, titre du pin, époque ; un pointillé relie les étapes.
 4. **Aperçu d’étape** : zone interne à la fiche, affichée au tap sur une étape (COMP-APERCU-RAPIDE-PIN) : titre, teaser du pin, introduction d’étape si elle existe, accès à la consultation approfondie.
 5. **Action principale** (COMP-BUTTON-PRIMARY), toujours visible.
 
@@ -48,7 +48,7 @@ De haut en bas, :
 - Retour → liste des parcours.
 
 ## Libellés de l’écran
-Titre : titre du parcours. Métadonnées : « Durée estimée », « Distance », « {n} étapes », « Époques traversées », « Lecture légère », « Lecture moyenne », « Lecture dense » (le singulier de « {n} étapes » pour une seule étape reste à définir). Actions : « Démarrer ce parcours », « Reprendre », « Recommencer ». Le texte du message d’erreur est à écrire par le groupe contenu. Les valeurs visuelles viennent des tokens du groupe DESIGN.
+Titre : titre du parcours. Métadonnées : « {durée} · {distance} · {n} étapes » (le singulier de « {n} étapes » pour une seule étape reste à définir). Actions : « Démarrer ce parcours », « Reprendre », « Recommencer ». Le texte du message d’erreur est à écrire par le groupe contenu. Les valeurs visuelles viennent des tokens du groupe DESIGN.
 
 ## Hors MVP
 - Filtres : E-PARCOURS-FILTRES.

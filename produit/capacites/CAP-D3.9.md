@@ -11,7 +11,7 @@ liens:
   entites: [ENT-PARCOURS, ENT-ETAPE, ENT-HISTORIQUE-DE-VISITE]
   invariants: []
   composants: [COMP-ITEM-LISTE-ETAPE]
-  decisions: [DEC-05, DEC-09, DEC-123]
+  decisions: [DEC-05, DEC-09, DEC-123, DEC-124]
   questions: [QO-304]
 anciens_ids: [D3.9]
 sources:
@@ -38,7 +38,7 @@ R2. L’écran ne se ferme jamais tout seul.
 R3. L’en-tête porte le titre et la mention « Parcours achevé » si toutes les étapes sont vues, sinon une mention de fin adaptée (QO-304).
 R4. La phrase de conclusion du parcours s’affiche si elle existe (parcours éditorial) ; elle fait écho au début du parcours. Elle ne cite pas un lieu que l’utilisateur a pu ne pas voir.
 R5. Le récapitulatif affiche « X étapes vues sur Y » (DEC-09). Un parcours avec étapes sautées n’est jamais qualifié d’incomplet, et la célébration reste pleine.
-R6. Le récapitulatif affiche aussi les époques traversées. La durée totale n’est pas affichée (DEC-123).
+R6. Les époques traversées se lisent sous chaque étape (DEC-124). La durée totale n’est pas affichée (DEC-123).
 R7. La liste des étapes est rendue avec coche sur les étapes vues. Un tap sur une étape rouvre la consultation de son pin.
 R8. Le parcours est enregistré comme terminé dans l’historique avec les seules étapes réellement vues (DEC-09). Il reste relançable à tout moment (« Recommencer » sur la fiche).
 R9. Le moment est animé par TOK-CHO-FIN-PARCOURS ; avec la réduction des animations, un fondu simple.

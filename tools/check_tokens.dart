@@ -11,6 +11,9 @@
 // de texte et les ombres sont des styles Figma, pas des variables : ils n'y
 // figurent pas et restent vérifiés contre `figma_export.json` seulement.
 //
+// Les tokens décidés après l'export sont déclarés dans
+// `packages/design_tokens/ajouts.json`, chacun avec sa décision (DEC-124).
+//
 // Usage : dart run tools/check_tokens.dart
 // Sortie non vide + exit 1 si une divergence est trouvée.
 
@@ -85,6 +88,42 @@ List<Divergence> comparerCategorie({
   }
 
   return divergences;
+}
+
+/// Les tokens décidés après l'export Figma (DEC-124), par catégorie :
+/// `{id: {decision, valeur}}`. Chacun doit nommer une décision qui existe et
+/// disparaît d'ici dès que l'export le porte : ce n'est pas une porte dérobée
+/// pour des valeurs inventées.
+({Map<String, Map<String, Object?>> valeurs, List<Divergence> divergences})
+lireAjouts(
+  Map<String, dynamic> ajouts, {
+  required Map<String, dynamic> export,
+  required bool Function(String decision) decisionExiste,
+}) {
+  final valeurs = <String, Map<String, Object?>>{};
+  final divergences = <Divergence>[];
+  for (final MapEntry(key: categorie, value: tokens) in ajouts.entries) {
+    if (categorie.startsWith('_')) continue;
+    for (final MapEntry(key: id, value: ajout)
+        in (tokens as Map<String, dynamic>).entries) {
+      final decision = (ajout as Map<String, dynamic>)['decision'];
+      if (decision is! String || !decisionExiste(decision)) {
+        divergences.add(
+          Divergence(categorie, '$id ajouté sans décision connue ($decision)'),
+        );
+      }
+      if ((export[categorie] as Map?)?.containsKey(id) ?? false) {
+        divergences.add(
+          Divergence(
+            categorie,
+            "$id est dans l'export Figma : le retirer de ajouts.json",
+          ),
+        );
+      }
+      (valeurs[categorie] ??= {})[id] = ajout['valeur'];
+    }
+  }
+  return (valeurs: valeurs, divergences: divergences);
 }
 
 Map<String, String> parseCouleurs(String source) {
@@ -220,35 +259,47 @@ void main() {
     File('packages/design_tokens/lib/src/shadows.dart').readAsStringSync(),
   );
 
+  final ajouts = lireAjouts(
+    jsonDecode(File('packages/design_tokens/ajouts.json').readAsStringSync())
+        as Map<String, dynamic>,
+    export: export,
+    decisionExiste: (d) => File('produit/decisions/$d.md').existsSync(),
+  );
+  Map<String, Object?> attendus(String categorie) => {
+    ...Map<String, Object?>.from(export[categorie] as Map),
+    ...?ajouts.valeurs[categorie],
+  };
+
   final divergences = [
+    ...ajouts.divergences,
     ...comparerCategorie(
       categorie: 'colors',
-      attendu: Map<String, Object?>.from(export['colors'] as Map),
+      attendu: attendus('colors'),
       reel: couleurs,
     ),
     ...comparerCategorie(
       categorie: 'spacing',
-      attendu: Map<String, Object?>.from(export['spacing'] as Map),
+      attendu: attendus('spacing'),
       reel: espacement,
     ),
     ...comparerCategorie(
       categorie: 'radius',
-      attendu: Map<String, Object?>.from(export['radius'] as Map),
+      attendu: attendus('radius'),
       reel: rayons,
     ),
     ...comparerCategorie(
       categorie: 'opacity',
-      attendu: Map<String, Object?>.from(export['opacity'] as Map),
+      attendu: attendus('opacity'),
       reel: opacites,
     ),
     ...comparerCategorie(
       categorie: 'typography',
-      attendu: Map<String, Object?>.from(export['typography'] as Map),
+      attendu: attendus('typography'),
       reel: typographie,
     ),
     ...comparerCategorie(
       categorie: 'shadows',
-      attendu: Map<String, Object?>.from(export['shadows'] as Map),
+      attendu: attendus('shadows'),
       reel: ombres,
     ),
   ];
@@ -271,7 +322,11 @@ void main() {
         comparerCategorie(
           categorie: 'variables-figma:${entree.key}',
           attendu: entree.value,
-          reel: reelParCategorie[entree.key]!,
+          reel: {
+            for (final t in reelParCategorie[entree.key]!.entries)
+              if (!(ajouts.valeurs[entree.key]?.containsKey(t.key) ?? false))
+                t.key: t.value,
+          },
         ),
       );
     }

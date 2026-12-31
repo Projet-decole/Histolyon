@@ -70,6 +70,38 @@ const BoxShadow TOK_SHADOW_SM = BoxShadow(
     });
   });
 
+  group('lireAjouts', () {
+    final ajouts = {
+      '_role': 'commentaire',
+      'radius': {
+        'TOK_RADIUS_XL': {'decision': 'DEC-124', 'valeur': 16},
+      },
+    };
+
+    test('un ajout décidé, absent de Figma, est attendu dans le package', () {
+      final r = lireAjouts(
+        ajouts,
+        export: {'radius': <String, Object?>{}},
+        decisionExiste: (d) => d == 'DEC-124',
+      );
+      expect(r.divergences, isEmpty);
+      expect(r.valeurs, {
+        'radius': {'TOK_RADIUS_XL': 16},
+      });
+    });
+
+    test('sans décision connue, ou déjà dans Figma : divergence', () {
+      final r = lireAjouts(
+        ajouts,
+        export: {
+          'radius': {'TOK_RADIUS_XL': 16},
+        },
+        decisionExiste: (_) => false,
+      );
+      expect(r.divergences, hasLength(2));
+    });
+  });
+
   group('valeursEgales', () {
     test('nombres int vs double équivalents -> égaux', () {
       expect(valeursEgales(4, 4.0), isTrue);

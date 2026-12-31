@@ -27,7 +27,7 @@ Type : info, succès, avertissement, erreur (couleur et icône adaptées). Conte
 - `titre` (1), `contenu` (1) : COMP-LIBELLE-TEXTE.
 
 ## Tokens
-Rayon TOK-RADIUS-LG, marge interne TOK-SPACE-MD. Couleurs : TOK-COLOR-FONCTIONNEL-INFO, TOK-COLOR-FONCTIONNEL-SUCCES, TOK-COLOR-FONCTIONNEL-ERREUR (avertissement : pas de token fonctionnel dédié, voir QO-509).
+Rayon TOK-RADIUS-XXL, marge interne TOK-SPACE-MD. Couleurs : TOK-COLOR-FONCTIONNEL-INFO, TOK-COLOR-FONCTIONNEL-SUCCES, TOK-COLOR-FONCTIONNEL-ERREUR (avertissement : pas de token fonctionnel dédié, voir QO-509).
 
 ## Interactions natives
 Aucune.

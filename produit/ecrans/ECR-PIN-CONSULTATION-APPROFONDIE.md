@@ -10,7 +10,7 @@ liens:
   flux: [FLX-B2, FLX-B4]
   composants: [COMP-LAYOUT-CONSULTATION-PIN-APPROFONDIE, COMP-HEADER-RETOUR-TITRE, COMP-CHIP-CATEGORIE, COMP-CHIP-EPOQUE, COMP-ZONE-NARRATION, COMP-SAVIEZ-VOUS, COMP-CITATION, COMP-ZONE-SOURCES, COMP-BUTTON-SECONDARY, COMP-MESSAGE-EPHEMERE]
   entites: [ENT-PIN, ENT-CATEGORIE, ENT-EPOQUE, ENT-SOURCE, ENT-MEDIA]
-  decisions: [DEC-03, DEC-04, DEC-32, DEC-34, DEC-121]
+  decisions: [DEC-03, DEC-04, DEC-32, DEC-34, DEC-121, DEC-124]
 anciens_ids: [E-PIN-CONSULTATION-APPROFONDIE]
 sources:
   - conception/07-ecrans/pin/01-consultation-approfondie.yaml:14
@@ -26,12 +26,12 @@ Surface de lecture pleine page d’un pin : le récit, ses encarts et ses source
 
 ## Composition
 De haut en bas, en un seul défilement :
-1. **En-tête** : retour, titre du pin, chip de catégorie (`COMP-CHIP-CATEGORIE`), chip d’époque (`COMP-CHIP-EPOQUE`).
+1. **En-tête** : carte du lieu vu de près (la place d’une future photo), retour posé dessus, titre du pin, puis une ligne : icône de catégorie, catégorie, époque (DEC-124).
 2. **Récit principal** (`COMP-ZONE-NARRATION`) : image d’ouverture si elle existe, puis le texte.
 3. **Encarts** : « Le saviez-vous » (`COMP-SAVIEZ-VOUS`) et citations (`COMP-CITATION`), distincts du récit (CAP-D2.6).
 4. **Point d’accès 3D** : « Voir en 3D », présent seulement si le pin a un modèle 3D (CAP-D8.1). Absent sinon, jamais grisé.
-5. **Pied « Sources »** (`COMP-ZONE-SOURCES`) : liste des sources avec crédit.
-6. **Suite du parcours** : nom de l’étape suivante et « Continuer la balade », seulement sur une étape du parcours actif (CAP-D3.5, DEC-123).
+5. **Suite du parcours** : une carte avec le numéro et le nom de l’étape suivante et « Continuer la balade », seulement sur une étape du parcours actif (CAP-D3.5, DEC-123).
+6. **Pied « Sources »** (`COMP-ZONE-SOURCES`) : liste des sources avec crédit.
 
 ## États
 - **chargement** — quand : ouverture ; on voit : structure et titre, indicateur « Chargement ».

@@ -28,7 +28,7 @@ Action secondaire, visuellement subordonnée au bouton primaire (alternative ou 
 - `icone` (0..1) : COMP-ICONE.
 
 ## Tokens
-Libellé TOK-TYPO-UI-LG, rayon TOK-RADIUS-MD, désactivé TOK-OPACITY-DESACTIVE. Aucune couleur de fond propre documentée pour ce bouton : voir QO-501.
+Libellé TOK-TYPO-UI-LG, rayon TOK-RADIUS-XL, désactivé TOK-OPACITY-DESACTIVE. Aucune couleur de fond propre documentée pour ce bouton : voir QO-501.
 
 ## Interactions natives
 Tap : émet l’action au parent.
