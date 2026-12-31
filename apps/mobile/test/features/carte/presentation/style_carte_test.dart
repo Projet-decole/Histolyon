@@ -39,12 +39,21 @@ void main() {
         TOK_COLOR_FOND_SECONDAIRE,
         TOK_COLOR_FOND_TERTIAIRE,
         TOK_COLOR_BLANC_NARRATIF,
-        TOK_COLOR_FONCTIONNEL_INFO,
-        TOK_COLOR_FONCTIONNEL_SUCCES,
         TOK_COLOR_TEXTE_TERTIAIRE,
         TOK_COLOR_TEXTE_SECONDAIRE,
       ])
         _hex(c),
+      // L'eau et la végétation : ces deux tokens posés sur le parchemin.
+      for (final (c, alpha) in [
+        (TOK_COLOR_FONCTIONNEL_INFO, 0.32),
+        (TOK_COLOR_FONCTIONNEL_SUCCES, 0.22),
+      ])
+        _hex(
+          Color.alphaBlend(
+            c.withValues(alpha: alpha),
+            TOK_COLOR_FOND_PRINCIPAL,
+          ),
+        ),
     };
     final couleurs = _chaines(style)
         .where((s) => s.startsWith('#') || s.startsWith('rgb'))

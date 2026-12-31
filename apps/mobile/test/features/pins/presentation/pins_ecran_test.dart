@@ -73,8 +73,11 @@ void main() {
       );
 
       expect(find.text('La Cour des Voraces'), findsOneWidget);
-      expect(find.text('Architecture'), findsOneWidget);
-      expect(find.text('XIXe siècle'), findsOneWidget);
+      expect(find.text('Architecture · XIXe siècle'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Carte du lieu : La Cour des Voraces'),
+        findsOneWidget,
+      );
       expect(find.textContaining('Tu pousses la porte.'), findsOneWidget);
       expect(find.text('Le saviez-vous'), findsOneWidget);
       expect(

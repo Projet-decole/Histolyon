@@ -82,22 +82,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('titre, teaser, durée, distance, étapes, époques et densité '
-      '(CF2)', (tester) async {
+  testWidgets('titre, teaser, durée, distance, étapes et époques (CF2)', (
+    tester,
+  ) async {
     await afficher(tester);
 
     for (final texte in [
       'La ville qui recommence',
       'À Lyon, un lieu a rarement une seule vie.',
-      'Officiel',
-      'Une histoire signée HistoLyon',
-      '40 min',
-      'Durée estimée',
-      '2,6 km',
-      'Distance',
-      '3 étapes',
-      'Lecture légère',
-      'Époques traversées',
+      '40 min · 2,6 km · 3 étapes',
+      'Époque moderne',
     ]) {
       expect(find.text(texte), findsOneWidget, reason: texte);
     }
@@ -105,7 +99,27 @@ void main() {
     expect(find.text('Démarrer ce parcours').hitTestable(), findsOneWidget);
   });
 
-  testWidgets('les étapes sont dans l’ordre, avec catégorie et époque (R5)', (
+  testWidgets('un long teaser se déplie ; les étapes restent en vue', (
+    tester,
+  ) async {
+    final long = 'Un fossé devient une place. ' * 20;
+    await afficher(tester, resultat: Ok([parcoursFactice(teaser: long)]));
+    expect(find.text('La place des Terreaux').hitTestable(), findsOneWidget);
+    final avant = tester.getSize(find.text(long)).height;
+
+    await toucher(tester, find.text('Lire la suite'));
+    expect(tester.getSize(find.text(long)).height, greaterThan(avant));
+    expect(find.text('Lire la suite'), findsNothing);
+  });
+
+  testWidgets('« Officiel » n’est pas affiché tant que le public ne propose '
+      'rien (R3, DEC-124)', (tester) async {
+    await afficher(tester);
+    expect(find.textContaining('Officiel'), findsNothing);
+    expect(find.textContaining('signée'), findsNothing);
+  });
+
+  testWidgets('les étapes sont dans l’ordre, avec leur époque (R5)', (
     tester,
   ) async {
     await afficher(tester, ecran: const Size(390, 1600));
@@ -119,8 +133,8 @@ void main() {
       haut('Le palais de la Bourse'),
       lessThan(haut('La fontaine des Jacobins')),
     );
-    expect(find.text('Classique · Époque moderne'), findsOneWidget);
-    expect(find.text('Architecture · XIXe siècle'), findsNWidgets(2));
+    expect(find.text('Époque moderne'), findsOneWidget);
+    expect(find.text('XIXe siècle'), findsNWidgets(2));
   });
 
   testWidgets('toucher une étape ouvre son aperçu dans la fiche, puis le '
@@ -173,8 +187,6 @@ void main() {
       tester,
       resultat: Ok([parcoursFactice(dureeMinutes: null, distanceMetres: null)]),
     );
-    expect(find.text('Durée estimée'), findsNothing);
-    expect(find.text('Distance'), findsNothing);
     expect(find.text('3 étapes'), findsOneWidget);
   });
 
@@ -191,9 +203,9 @@ void main() {
     expect(repository.appels, 2);
   });
 
-  testWidgets('le dessin du trajet ouvre la fiche (R3)', (tester) async {
+  testWidgets('la carte du trajet ouvre la fiche (R3)', (tester) async {
     await afficher(tester);
-    expect(find.bySemanticsLabel('Dessin du trajet, 3 étapes'), findsOneWidget);
+    expect(find.bySemanticsLabel('Carte du trajet, 3 étapes'), findsOneWidget);
   });
 
   testWidgets('le retour ramène à la liste (R10)', (tester) async {

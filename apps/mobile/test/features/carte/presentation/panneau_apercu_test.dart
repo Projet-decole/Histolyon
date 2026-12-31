@@ -1,5 +1,6 @@
 import 'package:design_tokens/design_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:mobile/features/carte/domain/pins_visibles.dart';
@@ -23,16 +24,18 @@ class _Suivi {
   final deplies = <String>[];
 }
 
-Widget _ecran(PinCarte? pin, _Suivi suivi) => MaterialApp(
-  home: Scaffold(
-    body: Stack(
-      children: [
-        PanneauApercu(
-          pin: pin,
-          onFermer: () => suivi.fermetures++,
-          onDeplier: (p) async => suivi.deplies.add(p.slug),
-        ),
-      ],
+Widget _ecran(PinCarte? pin, _Suivi suivi) => ProviderScope(
+  child: MaterialApp(
+    home: Scaffold(
+      body: Stack(
+        children: [
+          PanneauApercu(
+            pin: pin,
+            onFermer: () => suivi.fermetures++,
+            onDeplier: (p) async => suivi.deplies.add(p.slug),
+          ),
+        ],
+      ),
     ),
   ),
 );
@@ -138,7 +141,7 @@ void main() {
   });
 
   testWidgets(
-    "à mi-dépliement, le titre reste au-dessus des chips, sans les croiser",
+    "à mi-dépliement, le titre reste au-dessus de la catégorie, sans la croiser",
     (tester) async {
       final suivi = _Suivi();
       await tester.pumpWidget(_ecran(_pin, suivi));
@@ -152,13 +155,13 @@ void main() {
         await tester.pump();
       }
 
-      // Pendant le geste, le titre et les chips visibles sont ceux de
+      // Pendant le geste, le titre et la catégorie visibles sont ceux de
       // l'en-tête partagé, dessiné par-dessus l'aperçu (les derniers).
       final titre = find.text('La Cour des Voraces').last;
-      final chips = find.text('Architecture').last;
+      final categorie = find.text('Architecture · XIXe siècle').last;
       expect(
         tester.getRect(titre).bottom,
-        lessThanOrEqualTo(tester.getRect(chips).top),
+        lessThanOrEqualTo(tester.getRect(categorie).top),
       );
       await geste.up();
       await tester.pumpAndSettle();

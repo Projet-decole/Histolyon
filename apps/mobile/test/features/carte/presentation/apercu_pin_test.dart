@@ -60,8 +60,7 @@ void main() {
     await _monter(tester);
 
     expect(find.text('La Cour des Voraces'), findsOneWidget);
-    expect(find.text('Architecture'), findsOneWidget);
-    expect(find.text('XIXe siècle'), findsOneWidget);
+    expect(find.text('Architecture · XIXe siècle'), findsOneWidget);
     expect(find.text('Tu pousses la porte, place Colbert.'), findsOneWidget);
     expect(find.text('Voir le récit'), findsOneWidget);
     final icone = tester.widget<IconeApp>(find.byType(IconeApp));
