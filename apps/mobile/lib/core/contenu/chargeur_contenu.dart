@@ -252,6 +252,7 @@ final class EtapeContenu {
     required this.pin,
     this.introduction,
     this.transitionDepuisPrecedente,
+    this.trace = const [],
   });
 
   factory EtapeContenu.depuisJson(Map<String, dynamic> j) => EtapeContenu(
@@ -259,6 +260,13 @@ final class EtapeContenu {
     pin: j['pin'] as String,
     introduction: j['introduction'] as String?,
     transitionDepuisPrecedente: j['transition_depuis_precedente'] as String?,
+    trace: [
+      for (final p in j['trace_depuis_precedente'] as List? ?? const [])
+        PointContenu(
+          lon: ((p as List)[0] as num).toDouble(),
+          lat: (p[1] as num).toDouble(),
+        ),
+    ],
   );
 
   /// À partir de 1, sans trou.
@@ -268,6 +276,10 @@ final class EtapeContenu {
   final String pin;
   final String? introduction;
   final String? transitionDepuisPrecedente;
+
+  /// Le chemin à pied depuis l'étape précédente, en suivant les rues
+  /// (DEC-123) ; vide pour la première étape.
+  final List<PointContenu> trace;
 }
 
 final class ParcoursContenu {

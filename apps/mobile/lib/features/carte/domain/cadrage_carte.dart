@@ -1,7 +1,11 @@
 import 'dart:math' as math;
 import 'dart:ui' show Size;
 
+import 'package:flutter/painting.dart' show EdgeInsets;
+
 import 'package:maplibre/maplibre.dart' show Geographic, LngLatBounds;
+
+import '../../../core/trace/projection.dart';
 
 /// Cadrage de la carte de Lyon (CAP-D1.1) : centrage, zoom de départ et
 /// bornes qui gardent l'écran entier dans l'emprise des tuiles (CF3).
@@ -28,8 +32,12 @@ const empriseTuiles = LngLatBounds(
 
 /// Centre géographique de [empriseTuiles] (en projection : voir [_versGeo]).
 final Geographic centreEmprise = _versGeo(
-  (_x(empriseTuiles.longitudeWest) + _x(empriseTuiles.longitudeEast)) / 2,
-  (_y(empriseTuiles.latitudeNorth) + _y(empriseTuiles.latitudeSouth)) / 2,
+  (xMercator(empriseTuiles.longitudeWest) +
+          xMercator(empriseTuiles.longitudeEast)) /
+      2,
+  (yMercator(empriseTuiles.latitudeNorth) +
+          yMercator(empriseTuiles.latitudeSouth)) /
+      2,
 );
 
 /// Zoom d'ouverture, celui du spike (DEC-110). Provisoire (QO-803).
@@ -46,9 +54,11 @@ const _tailleTuile = 512.0;
 /// logiques) : en dessous, on verrait du vide autour de Lyon.
 double zoomCouvrant(Size ecran) {
   final largeur =
-      _x(empriseTuiles.longitudeEast) - _x(empriseTuiles.longitudeWest);
+      xMercator(empriseTuiles.longitudeEast) -
+      xMercator(empriseTuiles.longitudeWest);
   final hauteur =
-      _y(empriseTuiles.latitudeSouth) - _y(empriseTuiles.latitudeNorth);
+      yMercator(empriseTuiles.latitudeSouth) -
+      yMercator(empriseTuiles.latitudeNorth);
   return math.max(
     _log2(ecran.width / (_tailleTuile * largeur)),
     _log2(ecran.height / (_tailleTuile * hauteur)),
@@ -67,12 +77,12 @@ LngLatBounds bornesDuCentre(Size ecran, double zoom) {
   final demiL = ecran.width / 2 / monde;
   final demiH = ecran.height / 2 / monde;
   final (ouest, est) = _resserrer(
-    _x(empriseTuiles.longitudeWest) + demiL,
-    _x(empriseTuiles.longitudeEast) - demiL,
+    xMercator(empriseTuiles.longitudeWest) + demiL,
+    xMercator(empriseTuiles.longitudeEast) - demiL,
   );
   final (nord, sud) = _resserrer(
-    _y(empriseTuiles.latitudeNorth) + demiH,
-    _y(empriseTuiles.latitudeSouth) - demiH,
+    yMercator(empriseTuiles.latitudeNorth) + demiH,
+    yMercator(empriseTuiles.latitudeSouth) - demiH,
   );
   final nordOuest = _versGeo(ouest, nord);
   final sudEst = _versGeo(est, sud);
@@ -90,20 +100,72 @@ Geographic contraindre(Geographic point, LngLatBounds bornes) => Geographic(
   lat: point.lat.clamp(bornes.latitudeSouth, bornes.latitudeNorth),
 );
 
+/// Zoom le plus fort d'un recadrage : on garde le quartier autour.
+const zoomRecadrageMax = 16.0;
+
+/// La vue qui montre tous les [points] dans l'écran, hors des [marges]
+/// (panneau du bas, barre d'état), sans sortir de l'emprise.
+({Geographic centre, double zoom}) cadrerSur(
+  List<PointTrace> points,
+  Size ecran,
+  EdgeInsets marges,
+) {
+  final xs = [for (final p in points) xMercator(p.lon)];
+  final ys = [for (final p in points) yMercator(p.lat)];
+  final (ouest, est) = (xs.reduce(math.min), xs.reduce(math.max));
+  final (nord, sud) = (ys.reduce(math.min), ys.reduce(math.max));
+  // Au moins un point logique de libre : des marges trop grandes donnent la
+  // vue la plus large, pas un calcul impossible.
+  final libreL = math.max(ecran.width - marges.horizontal, 1);
+  final libreH = math.max(ecran.height - marges.vertical, 1);
+  double zoomPour(double libre, double etendue) =>
+      etendue <= 0 ? zoomRecadrageMax : _log2(libre / (_tailleTuile * etendue));
+  final zoom = math.max(
+    math.min(
+      math.min(
+        zoomPour(libreL.toDouble(), est - ouest),
+        zoomPour(libreH.toDouble(), sud - nord),
+      ),
+      zoomRecadrageMax,
+    ),
+    zoomCouvrant(ecran),
+  );
+  // Le milieu des points va au milieu de la zone libre, pas de l'écran.
+  final monde = _tailleTuile * math.pow(2, zoom);
+  final centre = _versGeo(
+    (ouest + est) / 2 + (marges.right - marges.left) / 2 / monde,
+    (nord + sud) / 2 + (marges.bottom - marges.top) / 2 / monde,
+  );
+  return (centre: contraindre(centre, bornesDuCentre(ecran, zoom)), zoom: zoom);
+}
+
+/// La vue à la part [t] (0 à 1) du chemin entre deux vues : le centre glisse
+/// en ligne droite à l'écran, le zoom change d'un pas régulier.
+({Geographic centre, double zoom}) vueEntre(
+  ({Geographic centre, double zoom}) a,
+  ({Geographic centre, double zoom}) b,
+  double t,
+) {
+  if (t >= 1) return b;
+  final zoom = a.zoom + (b.zoom - a.zoom) * t;
+  // Le centre avance selon l'échelle du moment : sans cela, un zoom avant
+  // partirait d'abord de côté.
+  final part = (a.zoom - b.zoom).abs() < 1e-6
+      ? t
+      : (1 - math.pow(2, a.zoom - zoom)) / (1 - math.pow(2, a.zoom - b.zoom));
+  final (xa, ya) = (xMercator(a.centre.lon), yMercator(a.centre.lat));
+  final (xb, yb) = (xMercator(b.centre.lon), yMercator(b.centre.lat));
+  return (
+    centre: _versGeo(xa + (xb - xa) * part, ya + (yb - ya) * part),
+    zoom: zoom,
+  );
+}
+
 /// Un intervalle vide (vue plus grande que l'emprise) devient son milieu.
 (double, double) _resserrer(double debut, double fin) {
   if (debut <= fin) return (debut, fin);
   final milieu = (debut + fin) / 2;
   return (milieu, milieu);
-}
-
-// Projection Web Mercator, en fractions du monde : x de 0 (antiméridien
-// ouest) à 1, y de 0 (nord) à 1 (sud).
-double _x(double lon) => (lon + 180) / 360;
-
-double _y(double lat) {
-  final phi = lat * math.pi / 180;
-  return (1 - math.log(math.tan(math.pi / 4 + phi / 2)) / math.pi) / 2;
 }
 
 Geographic _versGeo(double x, double y) {

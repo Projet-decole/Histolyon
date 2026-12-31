@@ -11,7 +11,8 @@ class Coquille extends StatelessWidget {
 
   final StatefulNavigationShell shell;
 
-  /// Barre du parcours en cours, au-dessus des onglets ; vide hors parcours.
+  /// Barre du parcours en cours, au-dessus des onglets ; vide hors parcours,
+  /// absente de la carte.
   /// Elle vient de sa feature, que seul `router.dart` importe.
   final Widget barre;
 
@@ -22,7 +23,8 @@ class Coquille extends StatelessWidget {
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          barre,
+          // Sur la carte, le panneau du parcours la remplace.
+          if (shell.currentIndex != 0) barre,
           NavigationBar(
             selectedIndex: shell.currentIndex,
             onDestinationSelected: (index) => shell.goBranch(

@@ -38,8 +38,6 @@ Une question figure ici seulement si elle bloque encore une unité. Le détail (
 | QO-102 | Alternative non gestuelle au slider continu | groupe D1 |
 | QO-202 | format des encarts : citation et position d’insertion | groupe D2 |
 | QO-203 | le modèle 3D est-il embarqué avec l’instantané ? | groupe D2 |
-| QO-301 | Reprise du parcours après fermeture de l’app | groupe D3 |
-| QO-302 | Accès à la fiche sans catalogue | groupe D3 |
 | QO-303 | Transitions narratives entre étapes | groupe D3 |
 | QO-304 | Libellés à adapter au pas à pas | groupe D3 |
 | QO-401 | Le fichier du modèle 3D est-il embarqué ou téléchargé ? | groupe D8T |

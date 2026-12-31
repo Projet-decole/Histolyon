@@ -14,6 +14,9 @@ const dureeLongue = Duration(milliseconds: 400);
 /// TOK-CRV-EASE-OUT : apparitions et calage.
 const courbeApparition = Cubic(0, 0, 0.2, 1);
 
+/// TOK-CRV-EASE-IN-OUT : bascules, d'une étape à l'autre.
+const courbeBascule = Cubic(0.4, 0, 0.2, 1);
+
 /// TOK-CRV-EASE-IN : disparitions.
 const courbeDisparition = Cubic(0.4, 0, 1, 1);
 

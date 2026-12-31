@@ -1,7 +1,9 @@
 import 'package:design_tokens/design_tokens.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../domain/parcours_sur_carte.dart';
 import '../domain/tuiles_carte.dart';
 import 'carte_maplibre.dart';
 import 'style_carte.dart';
@@ -10,19 +12,35 @@ import 'style_carte.dart';
 /// widget, où la vue native de MapLibre ne s'instancie pas.
 typedef ConstructeurCarte = Widget Function(String style);
 
-Widget _carteMapLibre(String style) => CarteMapLibre(style: style);
-
 /// Fond de l'écran Carte (CAP-D1.1) : la carte de Lyon dès que le fichier de
 /// tuiles est prêt.
 class FondCarte extends ConsumerWidget {
-  const FondCarte({super.key, this.constructeur = _carteMapLibre});
+  const FondCarte({
+    super.key,
+    this.constructeur,
+    this.parcours,
+    this.onEtape,
+    this.basOccupe,
+  });
 
-  final ConstructeurCarte constructeur;
+  final ConstructeurCarte? constructeur;
+
+  /// Voir [CarteMapLibre].
+  final ParcoursSurCarte? parcours;
+  final ValueChanged<int>? onEtape;
+  final ValueListenable<double>? basOccupe;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
       switch (ref.watch(sourcesCarteProvider)) {
-        AsyncData(:final value) => constructeur(styleCarte(value)),
+        AsyncData(:final value) =>
+          constructeur?.call(styleCarte(value)) ??
+              CarteMapLibre(
+                style: styleCarte(value),
+                parcours: parcours,
+                onEtape: onEtape,
+                basOccupe: basOccupe,
+              ),
         // Sans tuiles (fichier absent du build) : la carte n'existe pas,
         // mais l'écran reste utilisable (slider, onglets).
         AsyncError() => Center(

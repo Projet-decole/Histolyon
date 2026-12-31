@@ -10,6 +10,7 @@ import 'package:mobile/core/db/app_database_provider.dart';
 import 'package:mobile/core/models/failure.dart';
 import 'package:mobile/core/router/route_names.dart';
 import 'package:mobile/features/parcours/data/parcours_embarque_repository.dart';
+import 'package:mobile/features/parcours/presentation/parcours_ecran.dart';
 import 'package:mobile/features/parcours/presentation/parcours_routes.dart';
 
 import '../parcours_factices.dart';
@@ -17,18 +18,18 @@ import '../parcours_factices.dart';
 void main() {
   Future<RepositoryFactice> afficher(
     WidgetTester tester, {
-    Result<Parcours>? resultat,
+    Result<List<Parcours>>? resultat,
     Size ecran = const Size(390, 844),
     double texte = 1,
   }) async {
     tester.view.physicalSize = ecran;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final repository = RepositoryFactice(resultat ?? Ok(parcoursFactice()));
+    final repository = RepositoryFactice(resultat ?? Ok([parcoursFactice()]));
     final db = AppDatabase.pour(NativeDatabase.memory());
     addTearDown(db.close);
     final routeur = GoRouter(
-      initialLocation: RouteNames.parcoursPath,
+      initialLocation: '/parcours/fiche/parcours-fictif',
       routes: [
         ...parcoursRoutes,
         GoRoute(
@@ -71,6 +72,10 @@ void main() {
   }
 
   Future<void> toucher(WidgetTester tester, Finder cible) async {
+    // La liste ne construit que ce qui est proche de l'écran.
+    if (cible.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(cible, 200);
+    }
     await tester.ensureVisible(cible);
     await tester.pumpAndSettle();
     await tester.tap(cible);
@@ -127,7 +132,7 @@ void main() {
     expect(find.text('Sous tes pieds, un fossé.'), findsOneWidget);
     expect(find.text('Tout commence au ras du sol.'), findsOneWidget);
 
-    await toucher(tester, find.text('Approfondir'));
+    await toucher(tester, find.text('Lire l’histoire'));
     expect(find.text('Fiche du pin terreaux'), findsOneWidget);
     await tester.tap(find.text('Fiche du pin terreaux'));
     await tester.pumpAndSettle();
@@ -152,7 +157,7 @@ void main() {
   ) async {
     await afficher(tester);
     await toucher(tester, find.text('La fontaine des Jacobins'));
-    expect(find.text('Approfondir').hitTestable(), findsOneWidget);
+    expect(find.text('Lire l’histoire').hitTestable(), findsOneWidget);
   });
 
   testWidgets('« Démarrer ce parcours » bascule sur la carte (CF4)', (
@@ -166,7 +171,7 @@ void main() {
   testWidgets('sans durée ni distance, elles sont absentes', (tester) async {
     await afficher(
       tester,
-      resultat: Ok(parcoursFactice(dureeMinutes: null, distanceMetres: null)),
+      resultat: Ok([parcoursFactice(dureeMinutes: null, distanceMetres: null)]),
     );
     expect(find.text('Durée estimée'), findsNothing);
     expect(find.text('Distance'), findsNothing);
@@ -180,17 +185,22 @@ void main() {
     );
     expect(find.text('Erreur de chargement'), findsOneWidget);
 
-    repository.resultat = Ok(parcoursFactice());
+    repository.resultat = Ok([parcoursFactice()]);
     await toucher(tester, find.text('Réessayer'));
     expect(find.text('La ville qui recommence'), findsOneWidget);
     expect(repository.appels, 2);
   });
 
-  testWidgets('le retour ramène à la carte', (tester) async {
+  testWidgets('le dessin du trajet ouvre la fiche (R3)', (tester) async {
+    await afficher(tester);
+    expect(find.bySemanticsLabel('Dessin du trajet, 3 étapes'), findsOneWidget);
+  });
+
+  testWidgets('le retour ramène à la liste (R10)', (tester) async {
     await afficher(tester);
     await tester.tap(find.byTooltip('Retour'));
     await tester.pumpAndSettle();
-    expect(find.text('La carte'), findsOneWidget);
+    expect(find.byType(ParcoursEcran), findsOneWidget);
   });
 
   testWidgets('grand texte sur petit écran : rien ne déborde', (tester) async {

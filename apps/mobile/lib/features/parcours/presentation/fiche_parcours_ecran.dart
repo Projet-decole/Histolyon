@@ -6,54 +6,51 @@ import 'package:go_router/go_router.dart';
 import '../../../core/icones/icone.dart';
 import '../../../core/navigation/bouton_retour.dart';
 import '../../../core/router/route_names.dart';
-import '../domain/fiche_parcours.dart';
+import '../domain/catalogue_parcours.dart';
 import '../domain/suivi_parcours.dart';
+import 'erreur_parcours.dart';
 import 'formats_parcours.dart';
 import 'puce.dart';
 import 'rangee_etape.dart';
+import 'vignette_trace.dart';
 
 /// TOK-DUR-STANDARD et TOK-CRV-EASE-OUT (MOUVEMENT.md) : l'aperçu d'une étape
 /// se déplie dans la fiche.
 const _dureeStandard = Duration(milliseconds: 250);
 const _courbeApparition = Cubic(0, 0, 0.2, 1);
 
-/// Fiche du parcours du MVP (CAP-D3.3, ECR-PARCOURS-FICHE-DETAIL), ouverte
-/// directement par l'onglet Parcours : il n'y a pas de catalogue (CF1).
+/// Fiche d'un parcours (CAP-D3.3, ECR-PARCOURS-FICHE-DETAIL), ouverte depuis
+/// la liste des parcours.
 class FicheParcoursEcran extends ConsumerWidget {
-  const FicheParcoursEcran({super.key});
+  const FicheParcoursEcran({super.key, required this.slug});
+
+  final String slug;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final fiche = ref.watch(ficheParcoursProvider);
+    final tous = ref.watch(catalogueParcoursProvider);
     return Scaffold(
       appBar: AppBar(leading: const BoutonRetour()),
-      body: switch (fiche) {
-        AsyncData(:final value) => _Fiche(value),
-        AsyncError() => _Erreur(
-          onReessayer: () => ref.invalidate(ficheParcoursProvider),
+      body: switch (tous) {
+        AsyncData(:final value) => switch (value
+            .where((p) => p.slug == slug)
+            .firstOrNull) {
+          final parcours? => _Fiche(parcours),
+          // Un lien vers un parcours qui n'existe plus.
+          null => Center(
+            child: Text(
+              'Ce parcours n’est plus disponible.',
+              style: TOK_TYPO_UI_LG,
+            ),
+          ),
+        },
+        AsyncError() => ErreurParcours(
+          onReessayer: () => ref.invalidate(catalogueParcoursProvider),
         ),
         _ => const Center(child: CircularProgressIndicator()),
       },
     );
   }
-}
-
-class _Erreur extends StatelessWidget {
-  const _Erreur({required this.onReessayer});
-
-  final VoidCallback onReessayer;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text('Erreur de chargement', style: TOK_TYPO_UI_LG),
-        const SizedBox(height: TOK_SPACE_MD),
-        OutlinedButton(onPressed: onReessayer, child: const Text('Réessayer')),
-      ],
-    ),
-  );
 }
 
 class _Fiche extends StatelessWidget {
@@ -73,6 +70,14 @@ class _Fiche extends StatelessWidget {
             TOK_SPACE_XL,
           ),
           children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(TOK_RADIUS_LG),
+              child: AspectRatio(
+                aspectRatio: 16 / 9,
+                child: VignetteTrace(parcours: parcours),
+              ),
+            ),
+            const SizedBox(height: TOK_SPACE_LG),
             Text(parcours.titre, style: TOK_TYPO_DISPLAY_LG),
             const SizedBox(height: TOK_SPACE_MD),
             Wrap(
@@ -131,9 +136,9 @@ class _ActionPrincipale extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final etat = ref.watch(suiviParcoursProvider);
     final fin = ref.watch(derniereFinProvider(parcours.id)).value;
-    if (etat is EnCours) {
+    if (etat is EnCours && etat.parcours.id == parcours.id) {
       return FilledButton(
-        onPressed: () => context.goNamed(RouteNames.parcoursEnCours),
+        onPressed: () => context.goNamed(RouteNames.carte),
         child: const Text('Reprendre'),
       );
     }
@@ -143,9 +148,9 @@ class _ActionPrincipale extends ConsumerWidget {
         context.goNamed(RouteNames.carte);
       },
       child: Text(
-        etat is JamaisCommence && fin == null
-            ? 'Démarrer ce parcours'
-            : 'Recommencer',
+        etat is Abandonne || fin != null
+            ? 'Recommencer'
+            : 'Démarrer ce parcours',
       ),
     );
     if (fin == null) return action;
@@ -154,7 +159,7 @@ class _ActionPrincipale extends ConsumerWidget {
       children: [
         Text(
           'Terminé le ${formaterDate(fin.date)} · '
-          '${formaterVues(fin.etapesVues, parcours.etapes.length)}',
+          '${formaterLues(fin.etapesVues, parcours.etapes.length)}',
           textAlign: TextAlign.center,
           style: TOK_TYPO_UI_SM.copyWith(color: TOK_COLOR_TEXTE_SECONDAIRE),
         ),
@@ -319,7 +324,7 @@ class _ApercuEtape extends StatelessWidget {
         const SizedBox(height: TOK_SPACE_MD),
         OutlinedButton(
           onPressed: () => _ouvrirPin(context, etape),
-          child: const Text('Approfondir'),
+          child: const Text('Lire l’histoire'),
         ),
       ],
     ),

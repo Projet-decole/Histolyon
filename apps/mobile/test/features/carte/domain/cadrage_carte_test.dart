@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show Size;
 
+import 'package:flutter/painting.dart' show EdgeInsets;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre/maplibre.dart' show Geographic, LngLatBounds;
 
@@ -175,6 +176,79 @@ void main() {
       final p = contraindre(const Geographic(lon: 4.95, lat: 45.60), bornes);
       expect(p.lon, 4.86);
       expect(p.lat, 45.74);
+    });
+  });
+
+  group('cadrerSur : montrer un parcours', () {
+    const points = [
+      (lat: 45.7674, lon: 4.8336),
+      (lat: 45.7600, lon: 4.8318),
+      (lat: 45.7622, lon: 4.8226),
+    ];
+    const marges = EdgeInsets.fromLTRB(24, 64, 24, 320);
+
+    test('tous les points sont dans la zone libre de chaque écran', () {
+      for (final ecran in _ecrans) {
+        final vue = cadrerSur(points, ecran, marges);
+        final monde = _monde(vue.zoom);
+        for (final p in points) {
+          final dx = (_x(p.lon) - _x(vue.centre.lon)) * monde + ecran.width / 2;
+          final dy =
+              (_y(p.lat) - _y(vue.centre.lat)) * monde + ecran.height / 2;
+          expect(dx, inInclusiveRange(23.9, ecran.width - 23.9));
+          expect(dy, inInclusiveRange(63.9, ecran.height - 319.9));
+        }
+        expect(_dansEmprise(vue.centre, ecran, vue.zoom), isTrue);
+      }
+    });
+
+    test('la vue est la plus proche possible', () {
+      final vue = cadrerSur(points, const Size(393, 780), marges);
+      final monde = _monde(vue.zoom);
+      final largeur = (_x(points.first.lon) - _x(points.last.lon)) * monde;
+      final hauteur = (_y(points[1].lat) - _y(points.first.lat)) * monde;
+      expect(largeur > 344 || hauteur > 395, isTrue);
+    });
+
+    test('un seul lieu, ou deux tout proches : pas de zoom extrême', () {
+      final vue = cadrerSur([points.first], _ecrans.first, marges);
+      expect(vue.zoom, zoomRecadrageMax);
+    });
+
+    test('des marges plus grandes que l’écran ne cassent rien', () {
+      final vue = cadrerSur(
+        points,
+        const Size(300, 200),
+        const EdgeInsets.all(400),
+      );
+      expect(vue.zoom.isFinite, isTrue);
+    });
+  });
+
+  group('vueEntre : glisser d’une vue à l’autre', () {
+    const a = (centre: Geographic(lon: 4.83, lat: 45.76), zoom: 13.0);
+    const b = (centre: Geographic(lon: 4.84, lat: 45.77), zoom: 16.0);
+
+    test('part de la première, arrive exactement sur la seconde', () {
+      expect(vueEntre(a, b, 0).centre.lon, closeTo(4.83, 1e-9));
+      expect(vueEntre(a, b, 0).zoom, 13);
+      expect(vueEntre(a, b, 1), b);
+    });
+
+    test('la destination avance droit vers le milieu, sans détour', () {
+      var avant = double.infinity;
+      for (var t = 0.0; t <= 1; t += 0.05) {
+        final v = vueEntre(a, b, t);
+        final ecart =
+            (_x(b.centre.lon) - _x(v.centre.lon)).abs() * _monde(v.zoom);
+        expect(ecart, lessThanOrEqualTo(avant + 1e-6));
+        avant = ecart;
+      }
+    });
+
+    test('à zoom égal, le centre avance d’un pas régulier', () {
+      final v = vueEntre(a, (centre: b.centre, zoom: 13), 0.5);
+      expect(v.centre.lon, closeTo(4.835, 1e-9));
     });
   });
 }

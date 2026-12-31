@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/icones/icone.dart';
 import '../../../core/router/route_names.dart';
 import '../domain/suivi_parcours.dart';
 import 'formats_parcours.dart';
 import 'puce.dart';
 import 'rangee_etape.dart';
+import 'vignette_trace.dart';
 
 /// TOK-DUR-LONG et TOK-CRV-EASE-OUT, ramenée à TOK-DUR-STANDARD si les
 /// animations sont réduites (MOUVEMENT.md, R4). Un simple fondu, avec ou
@@ -46,11 +46,11 @@ class _Bilan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Termine(:parcours, :vues, :duree) = etat;
+    final Termine(:parcours, :lues) = etat;
     final total = parcours.etapes.length;
-    // Traversées pour de vrai : celles des étapes vues.
-    final epoquesVues = {for (final i in vues) parcours.etapes[i].epoque};
-    final epoques = parcours.epoques.where(epoquesVues.contains);
+    // Traversées pour de vrai : celles des étapes lues.
+    final epoquesLues = {for (final i in lues) parcours.etapes[i].epoque};
+    final epoques = parcours.epoques.where(epoquesLues.contains);
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         TOK_SPACE_LG,
@@ -59,12 +59,22 @@ class _Bilan extends StatelessWidget {
         TOK_SPACE_XL,
       ),
       children: [
-        const Center(child: _Sceau()),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(TOK_RADIUS_LG),
+          child: AspectRatio(
+            aspectRatio: 16 / 9,
+            child: VignetteTrace(
+              parcours: parcours,
+              lues: lues,
+              avancement: total - 1,
+            ),
+          ),
+        ),
         const SizedBox(height: TOK_SPACE_LG),
         Semantics(
           header: true,
           child: Text(
-            vues.length == total ? 'Parcours achevé' : 'Fin du parcours',
+            lues.length == total ? 'Parcours achevé' : 'Fin du parcours',
             textAlign: TextAlign.center,
             style: TOK_TYPO_DISPLAY_LG,
           ),
@@ -82,10 +92,7 @@ class _Bilan extends StatelessWidget {
         const SizedBox(height: TOK_SPACE_XL),
         Text('En chemin', style: TOK_TYPO_DISPLAY_SM),
         const SizedBox(height: TOK_SPACE_SM),
-        Text(formaterVues(vues.length, total), style: TOK_TYPO_UI_LG),
-        const SizedBox(height: TOK_SPACE_MD),
-        const _Libelle('Durée totale'),
-        Text(formaterTemps(duree), style: TOK_TYPO_UI_LG),
+        Text(formaterLues(lues.length, total), style: TOK_TYPO_UI_LG),
         if (epoques.isNotEmpty) ...[
           const SizedBox(height: TOK_SPACE_MD),
           const _Libelle('Époques traversées'),
@@ -101,8 +108,8 @@ class _Bilan extends StatelessWidget {
         for (final (i, e) in parcours.etapes.indexed)
           RangeeEtape(
             etape: e,
-            // Une étape sautée n'est pas cochée, et rien ne la montre du doigt.
-            statut: vues.contains(i) ? StatutEtape.vue : null,
+            // Une étape non lue n'est pas cochée, et rien ne la montre du doigt.
+            lue: lues.contains(i),
             onTap: () => context.pushNamed<void>(
               RouteNames.pin,
               pathParameters: {'slug': e.pinSlug},
@@ -111,13 +118,8 @@ class _Bilan extends StatelessWidget {
         const Divider(),
         const SizedBox(height: TOK_SPACE_MD),
         FilledButton(
-          onPressed: () => context.goNamed(RouteNames.parcours),
-          child: const Text('Revenir au parcours'),
-        ),
-        const SizedBox(height: TOK_SPACE_SM),
-        TextButton(
           onPressed: () {
-            // L'onglet Parcours retrouve sa fiche, pas un vieux bilan.
+            // L'onglet Parcours retrouve sa liste, pas un vieux bilan.
             context.goNamed(RouteNames.parcours);
             context.goNamed(RouteNames.carte);
           },
@@ -126,24 +128,6 @@ class _Bilan extends StatelessWidget {
       ],
     );
   }
-}
-
-/// La grande coche de la maquette, décorative.
-class _Sceau extends StatelessWidget {
-  const _Sceau();
-
-  @override
-  Widget build(BuildContext context) => const DecoratedBox(
-    decoration: BoxDecoration(color: TOK_COLOR_PRIMARY, shape: BoxShape.circle),
-    child: Padding(
-      padding: EdgeInsets.all(TOK_SPACE_LG),
-      child: IconeApp(
-        Icone.uiCheck,
-        taille: TailleIcone.etatVide,
-        couleur: TOK_COLOR_BLANC_NARRATIF,
-      ),
-    ),
-  );
 }
 
 class _MotDeLaFin extends StatelessWidget {

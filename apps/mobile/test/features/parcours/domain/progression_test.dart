@@ -4,54 +4,37 @@ import 'package:mobile/features/parcours/domain/progression.dart';
 
 void main() {
   const depart = Progression(total: 4);
-  List<StatutEtape> statuts(Progression p) => [
-    for (var i = 0; i < p.total; i++) p.statutDe(i),
-  ];
 
-  test('au départ : étape 1 sur Y, les autres à venir', () {
+  test('au départ : étape 1 sur Y, rien de lu', () {
     expect(depart.numero, 1);
-    expect(depart.premiere, isTrue);
     expect(depart.derniere, isFalse);
-    expect(statuts(depart), [
-      StatutEtape.courante,
-      StatutEtape.aVenir,
-      StatutEtape.aVenir,
-      StatutEtape.aVenir,
-    ]);
+    expect(depart.couranteLue, isFalse);
   });
 
-  test('une étape passée sans être ouverte est sautée, pas vue (DEC-09)', () {
-    final p = depart.voir(0).aller(1).aller(2);
-    expect(p.vues, {0});
+  test('aller à une étape ne la marque pas lue (DEC-09)', () {
+    final p = depart.lire(0).aller(2);
+    expect(p.lues, {0});
     expect(p.numero, 3);
-    expect(statuts(p), [
-      StatutEtape.vue,
-      StatutEtape.sautee,
-      StatutEtape.courante,
-      StatutEtape.aVenir,
-    ]);
+    expect(p.couranteLue, isFalse);
   });
 
-  test('revenir en arrière ne change ni les vues ni ce qui a été passé', () {
-    final p = depart.voir(0).aller(1).aller(2).aller(0);
-    expect(p.vues, {0});
-    expect(statuts(p), [
-      StatutEtape.courante,
-      StatutEtape.sautee,
-      StatutEtape.aVenir,
-      StatutEtape.aVenir,
-    ]);
+  test('lire une étape la rend courante', () {
+    final p = depart.lire(2);
+    expect(p.courante, 2);
+    expect(p.lues, {2});
+    expect(p.couranteLue, isTrue);
   });
 
-  test('une étape sautée devient vue si on l’ouvre ensuite', () {
-    final p = depart.aller(1).aller(2).voir(1).aller(2);
-    expect(p.vues, {1});
-    expect(p.statutDe(1), StatutEtape.vue);
+  test('revenir en arrière garde ce qui est lu', () {
+    final p = depart.lire(0).lire(1).aller(0);
+    expect(p.lues, {0, 1});
+    expect(p.couranteLue, isTrue);
   });
 
   test('on ne sort jamais des bornes', () {
     expect(depart.aller(-1).courante, 0);
     expect(depart.aller(9).courante, 3);
     expect(depart.aller(9).derniere, isTrue);
+    expect(depart.lire(9).lues, {3});
   });
 }

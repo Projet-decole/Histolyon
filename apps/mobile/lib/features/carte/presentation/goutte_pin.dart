@@ -9,25 +9,32 @@ const Size tailleGoutte = Size(TOK_SPACE_XXL, TOK_SPACE_XXL + TOK_SPACE_SM);
 /// (l'icône de catégorie) centré dans la tête. Contour clair et ombre pour
 /// se détacher du fond de carte.
 class GouttePin extends StatelessWidget {
-  const GouttePin({super.key, required this.couleur, required this.enfant});
+  const GouttePin({
+    super.key,
+    required this.couleur,
+    this.contour = TOK_COLOR_BLANC_NARRATIF,
+    required this.enfant,
+  });
 
   final Color couleur;
+  final Color contour;
   final Widget enfant;
 
   @override
   Widget build(BuildContext context) => SizedBox.fromSize(
     size: tailleGoutte,
     child: CustomPaint(
-      painter: _PeintreGoutte(couleur),
+      painter: _PeintreGoutte(couleur, contour),
       child: Align(alignment: const Alignment(0, -0.35), child: enfant),
     ),
   );
 }
 
 class _PeintreGoutte extends CustomPainter {
-  const _PeintreGoutte(this.couleur);
+  const _PeintreGoutte(this.couleur, this.contour);
 
   final Color couleur;
+  final Color contour;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -45,12 +52,13 @@ class _PeintreGoutte extends CustomPainter {
     canvas.drawPath(
       chemin,
       Paint()
-        ..color = TOK_COLOR_BLANC_NARRATIF
+        ..color = contour
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5,
     );
   }
 
   @override
-  bool shouldRepaint(_PeintreGoutte ancien) => ancien.couleur != couleur;
+  bool shouldRepaint(_PeintreGoutte ancien) =>
+      ancien.couleur != couleur || ancien.contour != contour;
 }

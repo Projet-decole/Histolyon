@@ -41,7 +41,7 @@ R4. Le récit s’adresse au lecteur au tutoiement narratif ; l’interface (bou
 R5. Le point d’accès « Voir en 3D » (FLX-B4, ECR-PIN-CONSULTATION-3D) n’existe que si le pin a un modèle 3D (CAP-D8.1). Sinon il est absent, jamais grisé.
 R6. Le pied « Sources » liste toutes les sources du pin avec leur crédit (INV-04). Un pin publié a au moins une source.
 R7. Retour : à l’aperçu si la consultation en vient (carte conservée), à la carte pour un autre point d’entrée, à l’étape du parcours si elle en vient (CAP-D3.5).
-R8. Parcours actif : un accès « Étape suivante » est présent en pied de consultation (CAP-D3.5, DEC-05). La navigation reste manuelle.
+R8. Parcours actif : sur le récit d’une étape, « Étape n sur Y » est rappelé en tête ; le pied nomme l’étape suivante et porte « Continuer la balade » (« Terminer la balade » sur la dernière), qui ramène à la carte (CAP-D3.5, DEC-05, DEC-123). La navigation reste manuelle.
 R9. Un pin retiré entre l’ouverture et le rafraîchissement : message « Ce pin a été retiré. Retour à la carte. » puis retour gracieux.
 R10. Pin communautaire en vérification : marque « Sources en cours de vérification », durable (règle prévue, sans effet au MVP).
 R11. La progression reste fluide ; les images se chargent au fil de la lecture.
@@ -58,7 +58,7 @@ R12. Le texte du récit est lisible au lecteur d’écran ; chaque image a un te
 CF1. Depuis l’aperçu, « Voir le récit » ouvre la consultation du même pin.
 CF2. Un pin sans modèle 3D n’a aucun accès 3D ; un pin avec modèle ouvre ECR-PIN-CONSULTATION-3D.
 CF3. Le pied « Sources » liste les sources du pin avec crédit.
-CF4. Avec un parcours actif, « Étape suivante » est visible en pied ; hors parcours, il est absent.
+CF4. Avec un parcours actif, « Continuer la balade » est visible au pied du récit d’une étape ; hors parcours, ou sur un autre lieu, il est absent.
 CF5. Le retour ramène à la surface d’origine avec son contexte.
 CF6. Aucun onglet ni élément latéral n’ouvre un contenu : tout est dans le défilement.
 CF7. Un pin retiré ferme la consultation avec le message prévu.

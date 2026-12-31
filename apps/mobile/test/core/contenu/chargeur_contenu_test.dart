@@ -87,7 +87,14 @@ void main() {
         'duree_estimee_minutes': 40,
         'etapes': [
           {'position': 1, 'pin': 'pin-fictif', 'introduction': 'Une intro.'},
-          {'position': 2, 'pin': 'pin-sans-lieu'},
+          {
+            'position': 2,
+            'pin': 'pin-sans-lieu',
+            'trace_depuis_precedente': [
+              [4.83, 45.76],
+              [5, 45.77],
+            ],
+          },
         ],
       },
     ];
@@ -99,6 +106,12 @@ void main() {
     expect(p.etapes.map((e) => e.pin), ['pin-fictif', 'pin-sans-lieu']);
     expect(p.etapes.first.introduction, 'Une intro.');
     expect(p.etapes.last.introduction, isNull);
+    // Le chemin depuis l'étape précédente, en longitude puis latitude.
+    expect(p.etapes.first.trace, isEmpty);
+    expect(p.etapes.last.trace.map((t) => (t.lon, t.lat)), [
+      (4.83, 45.76),
+      (5.0, 45.77),
+    ]);
   });
 
   test('charger lit le fichier via le bundle', () async {
@@ -128,6 +141,11 @@ void main() {
       contenu.pins.map((p) => p.slug),
       containsAll(parcours.etapes.map((e) => e.pin)),
     );
+    // Toutes les étapes sont reliées par un chemin qui suit les rues.
+    expect(parcours.etapes.first.trace, isEmpty);
+    for (final e in parcours.etapes.skip(1)) {
+      expect(e.trace.length, greaterThan(4), reason: e.pin);
+    }
   });
 
   test('un fichier absent ou illisible lève ContenuIndisponible', () async {

@@ -52,6 +52,7 @@ Pas de description courte stockée : le schéma n’a pas de colonne pour elle (
 | `position` | 1, 2, 3… sans trou |
 | `pin` | un pin existant et publiable ; un pin par étape, une époque par pin (DEC-02) |
 | `introduction` | facultative, tu (récit), une à trois phrases : annonce ce qui change (lieu, époque, angle), oriente le regard, ne raconte pas le pin. À omettre si l’étape est dans la continuité ou si le teaser du pin suffit (:171-192) |
+| `trace_depuis_precedente` | facultatif, absent de l’étape 1 : le chemin à pied depuis l’étape précédente, liste de points `[longitude, latitude]` qui suit les rues (DEC-123). Généré, jamais dessiné à la main ; sans lui, la carte relie les deux étapes d’un trait droit |
 | `transition_depuis_precedente` | facultative, absente de l’étape 1 ; même voix et mêmes règles que l’introduction. Source : colonne du schéma, usage éditorial non détaillé dans la source (QO-905) |
 
 ## Squelette annoté (à remplir, rien n’est inventé)

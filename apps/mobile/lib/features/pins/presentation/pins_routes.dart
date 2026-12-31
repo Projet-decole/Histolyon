@@ -9,9 +9,12 @@ import 'pins_ecran.dart';
 const _dureeCourte = Duration(milliseconds: 150);
 const _courbeApparition = Cubic(0, 0, 0.2, 1);
 
+/// Un morceau d'écran fourni par `app/` pour le pin donné.
+typedef MorceauDePin = Widget Function(String slug);
+
 /// Routes exportées par la feature `pins`. Seul `app/router.dart` les
 /// assemble (AD-5). Ajouter ici les sous-routes de la feature.
-final List<RouteBase> pinsRoutes = [
+List<RouteBase> pinsRoutes({MorceauDePin? enTete, MorceauDePin? suite}) => [
   GoRoute(
     path: RouteNames.pinPath,
     name: RouteNames.pin,
@@ -21,7 +24,11 @@ final List<RouteBase> pinsRoutes = [
       key: state.pageKey,
       transitionDuration: _dureeCourte,
       reverseTransitionDuration: _dureeCourte,
-      child: PinEcran(slug: state.pathParameters['slug']!),
+      child: PinEcran(
+        slug: state.pathParameters['slug']!,
+        enTete: enTete?.call(state.pathParameters['slug']!),
+        suite: suite?.call(state.pathParameters['slug']!),
+      ),
       transitionsBuilder: (context, animation, _, enfant) => FadeTransition(
         opacity: CurvedAnimation(parent: animation, curve: _courbeApparition),
         child: enfant,

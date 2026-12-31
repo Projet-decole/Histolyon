@@ -16,6 +16,7 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:yaml/yaml.dart';
 
@@ -68,7 +69,12 @@ const _clesEtape = {
   'pin',
   'introduction',
   'transition_depuis_precedente',
+  'trace_depuis_precedente',
 };
+
+/// Écart toléré entre le bout d'un tracé et son pin : un pin est posé sur un
+/// bâtiment ou au milieu d'une place, le chemin s'arrête dans la rue.
+const _ecartTraceMetres = 100;
 
 /// `content/<dossier>` -> `content/schema/<table>.schema.json`. Un dossier
 /// de contenu peut ne pas exister encore — ignoré silencieusement plutôt
@@ -179,6 +185,11 @@ List<Violation> _validerParcours(Map<String, Map<String, YamlMap>> documents) {
       p['slug']: p['epoques'],
   };
 
+  final lieuParPin = {
+    for (final p in (documents['pins'] ?? const {}).values)
+      p['slug']: p[_champLocalisation],
+  };
+
   final violations = <Violation>[];
   for (final MapEntry(key: chemin, value: parcours)
       in (documents['parcours'] ?? const <String, YamlMap>{}).entries) {
@@ -237,6 +248,17 @@ List<Violation> _validerParcours(Map<String, Map<String, YamlMap>> documents) {
       if (i == 0 && etape.containsKey('transition_depuis_precedente')) {
         refuser("étape 1 : pas de transition, rien ne la précède.");
       }
+      if (etape.containsKey('trace_depuis_precedente')) {
+        final precedente = i == 0 ? null : etapes[i - 1];
+        final defaut = i == 0
+            ? 'pas de tracé, rien ne la précède.'
+            : _defautTrace(
+                etape['trace_depuis_precedente'],
+                lieuParPin[precedente is YamlMap ? precedente['pin'] : null],
+                lieuParPin[etape['pin']],
+              );
+        if (defaut != null) refuser('étape $position : $defaut');
+      }
       final pin = etape['pin'];
       if (!epoquesParPin.containsKey(pin)) {
         refuser("étape $position : pin inconnu '$pin'.");
@@ -258,6 +280,33 @@ List<Violation> _validerParcours(Map<String, Map<String, YamlMap>> documents) {
     }
   }
   return violations;
+}
+
+/// Ce qui ne va pas dans le tracé d'une étape, ou `null` : au moins deux
+/// points `[longitude, latitude]`, du pin [depart] au pin [arrivee].
+String? _defautTrace(Object? trace, Object? depart, Object? arrivee) {
+  bool estPoint(Object? p) =>
+      p is List && p.length == 2 && p.every((v) => v is num);
+  if (trace is! List || trace.length < 2 || !trace.every(estPoint)) {
+    return "'trace_depuis_precedente' : au moins deux points "
+        '[longitude, latitude] attendus.';
+  }
+  for (final (bout, lieu) in [(trace.first, depart), (trace.last, arrivee)]) {
+    if (lieu is! YamlMap) continue; // déjà refusé avec le pin
+    final [lon as num, lat as num] = bout as List;
+    final (latPin, lonPin) = (lieu['lat'], lieu['lon']);
+    if (latPin is! num || lonPin is! num) continue;
+    // Distance à plat : suffisante à l'échelle d'une rue.
+    const metresParDegre = 111320;
+    final dy = (lat - latPin) * metresParDegre;
+    final dx =
+        (lon - lonPin) * metresParDegre * math.cos(latPin * math.pi / 180);
+    if (math.sqrt(dx * dx + dy * dy) > _ecartTraceMetres) {
+      return "'trace_depuis_precedente' doit aller du pin précédent à "
+          'celui-ci.';
+    }
+  }
+  return null;
 }
 
 List<Violation> _validerContreSchema(
