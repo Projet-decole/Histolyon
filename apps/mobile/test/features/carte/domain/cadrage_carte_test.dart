@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show Size;
 
+import 'package:flutter/painting.dart' show EdgeInsets;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre/maplibre.dart' show Geographic, LngLatBounds;
 
@@ -175,6 +176,44 @@ void main() {
       final p = contraindre(const Geographic(lon: 4.95, lat: 45.60), bornes);
       expect(p.lon, 4.86);
       expect(p.lat, 45.74);
+    });
+  });
+
+  group('cadrerSur : montrer un parcours', () {
+    const points = [
+      (lat: 45.7674, lon: 4.8336),
+      (lat: 45.7600, lon: 4.8318),
+      (lat: 45.7622, lon: 4.8226),
+    ];
+    const marges = EdgeInsets.fromLTRB(24, 64, 24, 320);
+
+    test('tous les points sont dans la zone libre de chaque écran', () {
+      for (final ecran in _ecrans) {
+        final vue = cadrerSur(points, ecran, marges);
+        final monde = _monde(vue.zoom);
+        for (final p in points) {
+          final dx = (_x(p.lon) - _x(vue.centre.lon)) * monde + ecran.width / 2;
+          final dy =
+              (_y(p.lat) - _y(vue.centre.lat)) * monde + ecran.height / 2;
+          expect(dx, inInclusiveRange(23.9, ecran.width - 23.9));
+          expect(dy, inInclusiveRange(63.9, ecran.height - 319.9));
+        }
+        expect(_dansEmprise(vue.centre, ecran, vue.zoom), isTrue);
+      }
+    });
+
+    test('un seul lieu, ou deux tout proches : pas de zoom extrême', () {
+      final vue = cadrerSur([points.first], _ecrans.first, marges);
+      expect(vue.zoom, zoomRecadrageMax);
+    });
+
+    test('des marges plus grandes que l’écran ne cassent rien', () {
+      final vue = cadrerSur(
+        points,
+        const Size(300, 200),
+        const EdgeInsets.all(400),
+      );
+      expect(vue.zoom.isFinite, isTrue);
     });
   });
 }

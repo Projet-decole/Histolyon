@@ -1,7 +1,11 @@
 import 'dart:math' as math;
 import 'dart:ui' show Size;
 
+import 'package:flutter/painting.dart' show EdgeInsets;
+
 import 'package:maplibre/maplibre.dart' show Geographic, LngLatBounds;
+
+import '../../../core/trace/projection.dart';
 
 /// Cadrage de la carte de Lyon (CAP-D1.1) : centrage, zoom de départ et
 /// bornes qui gardent l'écran entier dans l'emprise des tuiles (CF3).
@@ -28,8 +32,12 @@ const empriseTuiles = LngLatBounds(
 
 /// Centre géographique de [empriseTuiles] (en projection : voir [_versGeo]).
 final Geographic centreEmprise = _versGeo(
-  (_x(empriseTuiles.longitudeWest) + _x(empriseTuiles.longitudeEast)) / 2,
-  (_y(empriseTuiles.latitudeNorth) + _y(empriseTuiles.latitudeSouth)) / 2,
+  (xMercator(empriseTuiles.longitudeWest) +
+          xMercator(empriseTuiles.longitudeEast)) /
+      2,
+  (yMercator(empriseTuiles.latitudeNorth) +
+          yMercator(empriseTuiles.latitudeSouth)) /
+      2,
 );
 
 /// Zoom d'ouverture, celui du spike (DEC-110). Provisoire (QO-803).
@@ -46,9 +54,11 @@ const _tailleTuile = 512.0;
 /// logiques) : en dessous, on verrait du vide autour de Lyon.
 double zoomCouvrant(Size ecran) {
   final largeur =
-      _x(empriseTuiles.longitudeEast) - _x(empriseTuiles.longitudeWest);
+      xMercator(empriseTuiles.longitudeEast) -
+      xMercator(empriseTuiles.longitudeWest);
   final hauteur =
-      _y(empriseTuiles.latitudeSouth) - _y(empriseTuiles.latitudeNorth);
+      yMercator(empriseTuiles.latitudeSouth) -
+      yMercator(empriseTuiles.latitudeNorth);
   return math.max(
     _log2(ecran.width / (_tailleTuile * largeur)),
     _log2(ecran.height / (_tailleTuile * hauteur)),
@@ -67,12 +77,12 @@ LngLatBounds bornesDuCentre(Size ecran, double zoom) {
   final demiL = ecran.width / 2 / monde;
   final demiH = ecran.height / 2 / monde;
   final (ouest, est) = _resserrer(
-    _x(empriseTuiles.longitudeWest) + demiL,
-    _x(empriseTuiles.longitudeEast) - demiL,
+    xMercator(empriseTuiles.longitudeWest) + demiL,
+    xMercator(empriseTuiles.longitudeEast) - demiL,
   );
   final (nord, sud) = _resserrer(
-    _y(empriseTuiles.latitudeNorth) + demiH,
-    _y(empriseTuiles.latitudeSouth) - demiH,
+    yMercator(empriseTuiles.latitudeNorth) + demiH,
+    yMercator(empriseTuiles.latitudeSouth) - demiH,
   );
   final nordOuest = _versGeo(ouest, nord);
   final sudEst = _versGeo(est, sud);
@@ -90,20 +100,22 @@ Geographic contraindre(Geographic point, LngLatBounds bornes) => Geographic(
   lat: point.lat.clamp(bornes.latitudeSouth, bornes.latitudeNorth),
 );
 
+/// Zoom le plus fort d'un recadrage : on garde le quartier autour.
+const zoomRecadrageMax = 16.0;
+
+/// La vue qui montre tous les [points] dans l'écran, hors des [marges]
+/// (panneau du bas, barre d'état), sans sortir de l'emprise.
+({Geographic centre, double zoom}) cadrerSur(
+  List<PointTrace> points,
+  Size ecran,
+  EdgeInsets marges,
+) => (centre: bellecour, zoom: zoomInitial);
+
 /// Un intervalle vide (vue plus grande que l'emprise) devient son milieu.
 (double, double) _resserrer(double debut, double fin) {
   if (debut <= fin) return (debut, fin);
   final milieu = (debut + fin) / 2;
   return (milieu, milieu);
-}
-
-// Projection Web Mercator, en fractions du monde : x de 0 (antiméridien
-// ouest) à 1, y de 0 (nord) à 1 (sud).
-double _x(double lon) => (lon + 180) / 360;
-
-double _y(double lat) {
-  final phi = lat * math.pi / 180;
-  return (1 - math.log(math.tan(math.pi / 4 + phi / 2)) / math.pi) / 2;
 }
 
 Geographic _versGeo(double x, double y) {
