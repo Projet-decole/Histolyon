@@ -37,12 +37,24 @@ final class ParcoursSurCarte {
   final int courante;
 
   /// Les chemins entre étapes, dans l'ordre : un de moins que d'étapes.
-  List<List<PointTrace>> get segments => const [];
+  List<List<PointTrace>> get segments => [
+    for (var i = 1; i < etapes.length; i++)
+      etapes[i].trace.length > 1
+          ? etapes[i].trace
+          : [etapes[i - 1].lieu, etapes[i].lieu],
+  ];
 
   /// Tous les points du parcours.
-  List<PointTrace> get tout => const [];
+  List<PointTrace> get tout => [
+    for (final e in etapes) e.lieu,
+    for (final s in segments) ...s,
+  ];
 
   /// Le chemin qui mène à l'étape courante ; pour la première, celui qui en
   /// part.
-  List<PointTrace> get abords => const [];
+  List<PointTrace> get abords {
+    final s = segments;
+    if (s.isEmpty) return tout;
+    return s[(courante - 1).clamp(0, s.length - 1)];
+  }
 }

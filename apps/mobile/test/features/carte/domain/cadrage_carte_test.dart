@@ -202,6 +202,14 @@ void main() {
       }
     });
 
+    test('la vue est la plus proche possible', () {
+      final vue = cadrerSur(points, const Size(393, 780), marges);
+      final monde = _monde(vue.zoom);
+      final largeur = (_x(points.first.lon) - _x(points.last.lon)) * monde;
+      final hauteur = (_y(points[1].lat) - _y(points.first.lat)) * monde;
+      expect(largeur > 344 || hauteur > 395, isTrue);
+    });
+
     test('un seul lieu, ou deux tout proches : pas de zoom extrême', () {
       final vue = cadrerSur([points.first], _ecrans.first, marges);
       expect(vue.zoom, zoomRecadrageMax);

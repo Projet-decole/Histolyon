@@ -109,7 +109,35 @@ const zoomRecadrageMax = 16.0;
   List<PointTrace> points,
   Size ecran,
   EdgeInsets marges,
-) => (centre: bellecour, zoom: zoomInitial);
+) {
+  final xs = [for (final p in points) xMercator(p.lon)];
+  final ys = [for (final p in points) yMercator(p.lat)];
+  final (ouest, est) = (xs.reduce(math.min), xs.reduce(math.max));
+  final (nord, sud) = (ys.reduce(math.min), ys.reduce(math.max));
+  // Au moins un point logique de libre : des marges trop grandes donnent la
+  // vue la plus large, pas un calcul impossible.
+  final libreL = math.max(ecran.width - marges.horizontal, 1);
+  final libreH = math.max(ecran.height - marges.vertical, 1);
+  double zoomPour(double libre, double etendue) =>
+      etendue <= 0 ? zoomRecadrageMax : _log2(libre / (_tailleTuile * etendue));
+  final zoom = math.max(
+    math.min(
+      math.min(
+        zoomPour(libreL.toDouble(), est - ouest),
+        zoomPour(libreH.toDouble(), sud - nord),
+      ),
+      zoomRecadrageMax,
+    ),
+    zoomCouvrant(ecran),
+  );
+  // Le milieu des points va au milieu de la zone libre, pas de l'écran.
+  final monde = _tailleTuile * math.pow(2, zoom);
+  final centre = _versGeo(
+    (ouest + est) / 2 + (marges.right - marges.left) / 2 / monde,
+    (nord + sud) / 2 + (marges.bottom - marges.top) / 2 / monde,
+  );
+  return (centre: contraindre(centre, bornesDuCentre(ecran, zoom)), zoom: zoom);
+}
 
 /// Un intervalle vide (vue plus grande que l'emprise) devient son milieu.
 (double, double) _resserrer(double debut, double fin) {
