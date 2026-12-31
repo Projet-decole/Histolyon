@@ -2,8 +2,7 @@ import 'package:design_tokens/design_tokens.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/icones/icone.dart';
-import '../domain/fiche_parcours.dart';
-import '../domain/progression.dart';
+import '../domain/catalogue_parcours.dart';
 
 /// Diamètre du numéro d'étape.
 const _tailleNumero = TOK_SPACE_XL + TOK_SPACE_XS;
@@ -15,7 +14,8 @@ class RangeeEtape extends StatelessWidget {
     required this.etape,
     required this.onTap,
     this.deplie,
-    this.statut,
+    this.lue = false,
+    this.courante = false,
   });
 
   final Etape etape;
@@ -23,14 +23,14 @@ class RangeeEtape extends StatelessWidget {
 
   /// Annoncé par le lecteur d'écran quand la rangée ouvre un aperçu.
   final bool? deplie;
-
-  /// État de l'étape dans le parcours en cours ; aucun dans la fiche.
-  final StatutEtape? statut;
+  final bool lue;
+  final bool courante;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
     expanded: deplie,
+    selected: courante,
     child: InkWell(
       onTap: onTap,
       hoverColor: Colors.transparent,
@@ -42,13 +42,18 @@ class RangeeEtape extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: TOK_SPACE_SM),
           child: Row(
             children: [
-              NumeroEtape(etape.position),
+              NumeroEtape(etape.position, plein: lue || courante),
               const SizedBox(width: TOK_SPACE_MD),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(etape.titre, style: TOK_TYPO_BODY_LG),
+                    Text(
+                      etape.titre,
+                      style: TOK_TYPO_UI_LG.copyWith(
+                        fontWeight: courante ? FontWeight.w700 : null,
+                      ),
+                    ),
                     Text(
                       '${etape.categorie} · ${etape.epoque}',
                       style: TOK_TYPO_UI_SM.copyWith(
@@ -58,9 +63,14 @@ class RangeeEtape extends StatelessWidget {
                   ],
                 ),
               ),
-              if (statut case final statut?) ...[
+              if (lue) ...[
                 const SizedBox(width: TOK_SPACE_SM),
-                _Statut(statut),
+                const IconeApp(
+                  Icone.uiCheck,
+                  taille: TailleIcone.md,
+                  couleur: TOK_COLOR_FONCTIONNEL_SUCCES,
+                  libelle: 'Lue',
+                ),
               ],
             ],
           ),
@@ -70,50 +80,31 @@ class RangeeEtape extends StatelessWidget {
   );
 }
 
-/// Les quatre états d'une étape (CAP-D3.5 R8) : une coche verte ou un mot,
-/// jamais la couleur seule.
-class _Statut extends StatelessWidget {
-  const _Statut(this.statut);
-
-  final StatutEtape statut;
-
-  @override
-  Widget build(BuildContext context) => switch (statut) {
-    StatutEtape.vue => const IconeApp(
-      Icone.uiCheck,
-      taille: TailleIcone.md,
-      couleur: TOK_COLOR_FONCTIONNEL_SUCCES,
-      libelle: 'Vue',
-    ),
-    StatutEtape.courante => _mot('En cours', TOK_COLOR_PRIMARY_FONCE),
-    StatutEtape.aVenir => _mot('À venir', TOK_COLOR_TEXTE_SECONDAIRE),
-    StatutEtape.sautee => _mot('Sautée', TOK_COLOR_TEXTE_SECONDAIRE),
-  };
-
-  Widget _mot(String mot, Color couleur) =>
-      Text(mot, style: TOK_TYPO_UI_SM.copyWith(color: couleur));
-}
-
-/// COMP-BADGE-NOMBRE : le numéro d'une étape dans un disque terracotta.
+/// COMP-BADGE-NOMBRE : le numéro d'une étape, plein ou clair comme sa goutte
+/// sur la carte.
 class NumeroEtape extends StatelessWidget {
-  const NumeroEtape(this.numero, {super.key});
+  const NumeroEtape(this.numero, {super.key, this.plein = true});
 
   final int numero;
+  final bool plein;
 
   @override
   Widget build(BuildContext context) => Container(
     width: _tailleNumero,
     height: _tailleNumero,
     alignment: Alignment.center,
-    decoration: const BoxDecoration(
-      color: TOK_COLOR_PRIMARY,
+    decoration: BoxDecoration(
+      color: plein ? TOK_COLOR_PRIMARY : TOK_COLOR_BLANC_NARRATIF,
       shape: BoxShape.circle,
+      border: Border.all(color: TOK_COLOR_PRIMARY, width: TOK_SPACE_XS / 2),
     ),
     // Le disque ne grandit pas : le chiffre non plus.
     child: Text(
       '$numero',
       textScaler: TextScaler.noScaling,
-      style: TOK_TYPO_UI_MD.copyWith(color: TOK_COLOR_BLANC_NARRATIF),
+      style: TOK_TYPO_UI_MD.copyWith(
+        color: plein ? TOK_COLOR_BLANC_NARRATIF : TOK_COLOR_PRIMARY_FONCE,
+      ),
     ),
   );
 }

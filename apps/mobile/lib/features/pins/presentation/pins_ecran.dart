@@ -14,11 +14,15 @@ import 'recit_qui_s_ecrit.dart';
 /// ouverte au-dessus des onglets : en-tête, récit, encarts, puis « Sources »,
 /// en un seul défilement (DEC-32).
 ///
-/// Pas encore ici : « Étape suivante » (parcours pas à pas).
+/// Pendant un parcours, [enTete] rappelle l'étape et [suite] mène à la
+/// suivante (R8). Ces deux emplacements sont remplis par `app/` : la fiche ne
+/// connaît pas la feature `parcours`.
 class PinEcran extends ConsumerStatefulWidget {
-  const PinEcran({super.key, required this.slug});
+  const PinEcran({super.key, required this.slug, this.enTete, this.suite});
 
   final String slug;
+  final Widget? enTete;
+  final Widget? suite;
 
   @override
   ConsumerState<PinEcran> createState() => _PinEcranState();
@@ -49,9 +53,12 @@ class _PinEcranState extends ConsumerState<PinEcran> {
     final fiche = ref.watch(fichePinProvider(widget.slug));
     if (fiche.value is FicheRetiree) _fermerPinRetire();
     return Scaffold(
-      appBar: AppBar(leading: const BoutonRetour()),
+      appBar: AppBar(leading: const BoutonRetour(), title: widget.enTete),
       body: switch (fiche) {
-        AsyncData(value: FicheDisponible() && final f) => _Fiche(f),
+        AsyncData(value: FicheDisponible() && final f) => _Fiche(
+          f,
+          suite: widget.suite,
+        ),
         AsyncError() => _Erreur(
           onReessayer: () => ref.invalidate(fichePinProvider(widget.slug)),
         ),
@@ -103,9 +110,10 @@ class _Erreur extends StatelessWidget {
 }
 
 class _Fiche extends StatefulWidget {
-  const _Fiche(this.fiche);
+  const _Fiche(this.fiche, {this.suite});
 
   final FicheDisponible fiche;
+  final Widget? suite;
 
   @override
   State<_Fiche> createState() => _FicheState();
@@ -206,6 +214,7 @@ class _FicheState extends State<_Fiche> {
                   const SizedBox(height: TOK_SPACE_XL),
                 ],
                 const SizedBox(height: TOK_SPACE_MD),
+                ?widget.suite,
                 _Sources(pin.sources),
               ],
             ),

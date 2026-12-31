@@ -102,30 +102,24 @@ final class DerniereFinFamily extends $Family
   String toString() => r'derniereFinProvider';
 }
 
-/// Fait vivre le parcours en pas à pas manuel (CAP-D3.4, CAP-D3.5). Il tient
-/// à jour `parcoursActif` et `etapeCourante` de la session, que les autres
-/// features lisent, et écrit l'historique local.
-///
-/// Gardé en mémoire tant que l'app est ouverte ; la reprise après une
-/// fermeture de l'app n'est pas décidée (QO-301).
+/// Fait vivre le parcours en pas à pas manuel (CAP-D3.4, CAP-D3.5, DEC-123).
+/// Il tient à jour `parcoursActif` et `etapeCourante` de la session et place le
+/// slider sur l'époque de l'étape, écrit l'historique local, et garde sur
+/// l'appareil de quoi reprendre.
 
 @ProviderFor(SuiviParcours)
 final suiviParcoursProvider = SuiviParcoursProvider._();
 
-/// Fait vivre le parcours en pas à pas manuel (CAP-D3.4, CAP-D3.5). Il tient
-/// à jour `parcoursActif` et `etapeCourante` de la session, que les autres
-/// features lisent, et écrit l'historique local.
-///
-/// Gardé en mémoire tant que l'app est ouverte ; la reprise après une
-/// fermeture de l'app n'est pas décidée (QO-301).
+/// Fait vivre le parcours en pas à pas manuel (CAP-D3.4, CAP-D3.5, DEC-123).
+/// Il tient à jour `parcoursActif` et `etapeCourante` de la session et place le
+/// slider sur l'époque de l'étape, écrit l'historique local, et garde sur
+/// l'appareil de quoi reprendre.
 final class SuiviParcoursProvider
     extends $NotifierProvider<SuiviParcours, EtatParcours> {
-  /// Fait vivre le parcours en pas à pas manuel (CAP-D3.4, CAP-D3.5). Il tient
-  /// à jour `parcoursActif` et `etapeCourante` de la session, que les autres
-  /// features lisent, et écrit l'historique local.
-  ///
-  /// Gardé en mémoire tant que l'app est ouverte ; la reprise après une
-  /// fermeture de l'app n'est pas décidée (QO-301).
+  /// Fait vivre le parcours en pas à pas manuel (CAP-D3.4, CAP-D3.5, DEC-123).
+  /// Il tient à jour `parcoursActif` et `etapeCourante` de la session et place le
+  /// slider sur l'époque de l'étape, écrit l'historique local, et garde sur
+  /// l'appareil de quoi reprendre.
   SuiviParcoursProvider._()
     : super(
         from: null,
@@ -153,14 +147,12 @@ final class SuiviParcoursProvider
   }
 }
 
-String _$suiviParcoursHash() => r'9fc93b34bcc8cd8b14b3e22adcb6ca2f9ad4434d';
+String _$suiviParcoursHash() => r'b12ca5e34f05d416cb697e60ae7a02b887596588';
 
-/// Fait vivre le parcours en pas à pas manuel (CAP-D3.4, CAP-D3.5). Il tient
-/// à jour `parcoursActif` et `etapeCourante` de la session, que les autres
-/// features lisent, et écrit l'historique local.
-///
-/// Gardé en mémoire tant que l'app est ouverte ; la reprise après une
-/// fermeture de l'app n'est pas décidée (QO-301).
+/// Fait vivre le parcours en pas à pas manuel (CAP-D3.4, CAP-D3.5, DEC-123).
+/// Il tient à jour `parcoursActif` et `etapeCourante` de la session et place le
+/// slider sur l'époque de l'étape, écrit l'historique local, et garde sur
+/// l'appareil de quoi reprendre.
 
 abstract class _$SuiviParcours extends $Notifier<EtatParcours> {
   EtatParcours build();

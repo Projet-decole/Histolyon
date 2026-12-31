@@ -1,4 +1,4 @@
-import '../domain/fiche_parcours.dart';
+import '../domain/catalogue_parcours.dart';
 
 /// « 40 min », « 1 h », « 1 h 05 ».
 String formaterDuree(int minutes) {
@@ -22,13 +22,10 @@ String libelleDensite(Densite densite) => switch (densite) {
   Densite.dense => 'Lecture dense',
 };
 
-/// « 3 étapes vues sur 5 » (DEC-09).
-String formaterVues(int vues, int total) =>
-    vues > 1 ? '$vues étapes vues sur $total' : '$vues étape vue sur $total';
-
-/// Temps passé, arrondi à la minute : « 1 h 05 », « Moins d’une minute ».
-String formaterTemps(Duration duree) =>
-    duree.inMinutes < 1 ? 'Moins d’une minute' : formaterDuree(duree.inMinutes);
+/// « 3 histoires lues sur 5 » (DEC-09, DEC-123).
+String formaterLues(int lues, int total) => lues > 1
+    ? '$lues histoires lues sur $total'
+    : '$lues histoire lue sur $total';
 
 /// « 29 décembre 2026 ».
 String formaterDate(DateTime date) =>

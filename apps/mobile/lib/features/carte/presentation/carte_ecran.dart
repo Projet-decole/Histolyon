@@ -5,11 +5,14 @@ import 'package:go_router/go_router.dart';
 import '../../../core/router/route_names.dart';
 import '../../../core/session/session_providers.dart';
 import '../domain/frise_epoques.dart';
+import '../domain/parcours_sur_carte.dart';
 import '../domain/pins_visibles.dart';
 import 'panneau_apercu.dart';
 import 'attribution_carte.dart';
 import 'au_dessus_de_la_carte.dart';
 import 'fond_carte.dart';
+import 'mesure.dart';
+import 'pastille_epoque.dart';
 import 'slider_epoques.dart';
 
 /// Surface S1 (D1) : carte de Lyon, slider d'époques, pins.
@@ -19,44 +22,101 @@ import 'slider_epoques.dart';
 /// l'attribution flottent par-dessus. Le toucher d'un pin ouvre son aperçu
 /// en bas de l'écran, à la place du slider (CAP-D2.4) ; le retour Android le
 /// referme avant de quitter la carte.
-class CarteEcran extends ConsumerWidget {
-  const CarteEcran({super.key});
+///
+/// Pendant un parcours (DEC-123), [panneauParcours] prend la place du slider,
+/// replié en pastille ; la carte dessine [parcours] et signale l'étape touchée
+/// par [onEtape]. Les trois sont fournis par `app/`.
+class CarteEcran extends ConsumerStatefulWidget {
+  const CarteEcran({
+    super.key,
+    this.parcours,
+    this.panneauParcours,
+    this.onEtape,
+  });
+
+  final ParcoursSurCarte? parcours;
+  final Widget? panneauParcours;
+  final ValueChanged<int>? onEtape;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final frise = ref.watch(friseProvider);
+  ConsumerState<CarteEcran> createState() => _CarteEcranState();
+}
+
+class _CarteEcranState extends ConsumerState<CarteEcran> {
+  /// Pendant un parcours : le slider est rouvert, à la place du panneau.
+  bool _sliderOuvert = false;
+
+  /// Hauteur de ce qui couvre le bas de la carte, pour le recadrage.
+  final _basOccupe = ValueNotifier<double>(0);
+
+  @override
+  void didUpdateWidget(CarteEcran ancien) {
+    super.didUpdateWidget(ancien);
+    // Nouvelle étape, départ ou arrêt : le panneau reprend sa place.
+    if (ancien.parcours?.courante != widget.parcours?.courante) {
+      _sliderOuvert = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _basOccupe.dispose();
+    super.dispose();
+  }
+
+  void _fermerApercu() => ref.read(pinCourantProvider.notifier).definir(null);
+
+  @override
+  Widget build(BuildContext context) {
+    final parcours = widget.parcours;
     final pin = ref.watch(pinSelectionneProvider).value;
-    void fermer() => ref.read(pinCourantProvider.notifier).definir(null);
+    final sliderOuvert = parcours != null && _sliderOuvert;
     return PopScope(
-      canPop: pin == null,
+      canPop: pin == null && !sliderOuvert,
       onPopInvokedWithResult: (aQuitte, _) {
-        if (!aQuitte) fermer();
+        if (aQuitte) return;
+        if (pin != null) return _fermerApercu();
+        setState(() => _sliderOuvert = false);
       },
       child: Scaffold(
         body: Stack(
           children: [
-            const Positioned.fill(child: FondCarte()),
-            Align(
-              alignment: Alignment.bottomCenter,
+            Positioned.fill(
+              child: FondCarte(
+                parcours: parcours,
+                basOccupe: _basOccupe,
+                onEtape: (index) {
+                  _fermerApercu();
+                  widget.onEtape?.call(index);
+                },
+              ),
+            ),
+            Positioned.fill(
               child: SafeArea(
-                top: false,
-                // Sur le web, glisser le slider ne déplace plus la carte
-                // (#230).
-                child: AuDessusDeLaCarte(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      switch (frise) {
-                        AsyncData(:final value) => SliderEpoques(frise: value),
-                        AsyncError() => const Text(
-                          'Les époques sont indisponibles.',
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Mesure(
+                    onTaille: (t) => _basOccupe.value = t.height,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (parcours != null) _pastilleEpoque(sliderOuvert),
+                        // CF4 : visible en permanence, même sans tuiles ni
+                        // époques.
+                        if (parcours != null) const AttributionCarte(),
+                        Flexible(
+                          // Sur le web, glisser le slider ne déplace plus la
+                          // carte (#230).
+                          child: AuDessusDeLaCarte(
+                            child: parcours == null || sliderOuvert
+                                ? _slider()
+                                : widget.panneauParcours ??
+                                      const SizedBox.shrink(),
+                          ),
                         ),
-                        _ => const SizedBox.shrink(),
-                      },
-                      // CF4 : visible en permanence, même sans tuiles ni
-                      // époques.
-                      const AttributionCarte(),
-                    ],
+                        if (parcours == null) const AttributionCarte(),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -65,7 +125,12 @@ class CarteEcran extends ConsumerWidget {
             Positioned.fill(
               child: PanneauApercu(
                 pin: pin,
-                onFermer: fermer,
+                mention:
+                    parcours != null &&
+                        !parcours.etapes.any((e) => e.slug == pin?.slug)
+                    ? 'Ce lieu n’est pas dans votre parcours.'
+                    : null,
+                onFermer: _fermerApercu,
                 onDeplier: (p) => context.pushNamed<void>(
                   RouteNames.pin,
                   pathParameters: {'slug': p.slug},
@@ -74,6 +139,24 @@ class CarteEcran extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _slider() => switch (ref.watch(friseProvider)) {
+    AsyncData(:final value) => SliderEpoques(frise: value),
+    AsyncError() => const Text('Les époques sont indisponibles.'),
+    _ => const SizedBox.shrink(),
+  };
+
+  Widget _pastilleEpoque(bool ouverte) {
+    final frise = ref.watch(friseProvider).value;
+    if (frise == null) return const SizedBox.shrink();
+    return AuDessusDeLaCarte(
+      child: PastilleEpoque(
+        libelle: libellePlage(frise, ref.watch(plageEpoquesSelectionProvider)),
+        ouverte: ouverte,
+        onTap: () => setState(() => _sliderOuvert = !_sliderOuvert),
       ),
     );
   }

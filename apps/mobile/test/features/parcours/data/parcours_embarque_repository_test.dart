@@ -30,7 +30,7 @@ PinContenu _pin(String slug, String epoque) => PinContenu(
   categorie: 'anecdote',
   epoques: [epoque],
   sources: const [],
-  localisation: null,
+  localisation: const PointContenu(lat: 45.76, lon: 4.83),
   teaser: 'Teaser $slug',
   narration: 'n',
   postNarratif: const [],
@@ -60,18 +60,23 @@ ContenuEmbarque _contenu({
         dureeMinutes: 40,
         etapes: [
           for (final (i, pin) in etapes.indexed)
-            EtapeContenu(position: i + 1, pin: pin, introduction: 'Intro $pin'),
+            EtapeContenu(
+              position: i + 1,
+              pin: pin,
+              introduction: 'Intro $pin',
+              trace: [if (i > 0) const PointContenu(lat: 45.75, lon: 4.82)],
+            ),
         ],
       ),
   ],
 );
 
-Future<Result<Parcours>> _lire(ContenuEmbarque? contenu) =>
-    ParcoursEmbarqueRepository(_ChargeurFactice(contenu)).parcours();
+Future<Result<List<Parcours>>> _lire(ContenuEmbarque? contenu) =>
+    ParcoursEmbarqueRepository(_ChargeurFactice(contenu)).tous();
 
 void main() {
   test('résout le pin, la catégorie et l’époque de chaque étape', () async {
-    final p = (await _lire(_contenu()) as Ok<Parcours>).value;
+    final p = (await _lire(_contenu()) as Ok<List<Parcours>>).value.single;
 
     expect(p.titre, 'Parcours');
     expect(p.densite, Densite.legere);
@@ -83,18 +88,32 @@ void main() {
     expect(e.categorie, 'Anecdote');
     expect(e.epoque, 'Libellé recente');
     expect(e.introduction, 'Intro b');
+    expect(e.epoqueSlug, 'recente');
+    expect(e.lieu, (lat: 45.76, lon: 4.83));
+    expect(e.trace, isEmpty);
+    expect(p.etapes.last.trace, [(lat: 45.75, lon: 4.82)]);
   });
 
   test('les époques traversées suivent l’ordre du slider', () async {
-    final p = (await _lire(_contenu()) as Ok<Parcours>).value;
+    final p = (await _lire(_contenu()) as Ok<List<Parcours>>).value.single;
     expect(p.epoques, ['Libellé ancienne', 'Libellé recente']);
   });
 
-  test('un contenu illisible, sans parcours, ou qui cite un pin ou une '
+  test(
+    'sans parcours dans le contenu : une liste vide, pas une erreur',
+    () async {
+      final r = await _lire(_contenu(avecParcours: false));
+      expect((r as Ok<List<Parcours>>).value, isEmpty);
+    },
+  );
+
+  test('un contenu illisible, ou qui cite un pin ou une '
       'densité inconnus est une Failure, jamais une exception', () async {
-    expect(await _lire(null), isA<Err<Parcours>>());
-    expect(await _lire(_contenu(avecParcours: false)), isA<Err<Parcours>>());
-    expect(await _lire(_contenu(etapes: ['a', 'x'])), isA<Err<Parcours>>());
-    expect(await _lire(_contenu(densite: 'x')), isA<Err<Parcours>>());
+    expect(await _lire(null), isA<Err<List<Parcours>>>());
+    expect(
+      await _lire(_contenu(etapes: ['a', 'x'])),
+      isA<Err<List<Parcours>>>(),
+    );
+    expect(await _lire(_contenu(densite: 'x')), isA<Err<List<Parcours>>>());
   });
 }

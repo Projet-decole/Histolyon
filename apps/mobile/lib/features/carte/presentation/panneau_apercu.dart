@@ -3,7 +3,6 @@ import 'dart:ui' show lerpDouble;
 import 'package:design_tokens/design_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
-import 'package:flutter/rendering.dart';
 
 import '../../../core/icones/icone.dart';
 import '../../../core/navigation/bouton_retour.dart';
@@ -12,6 +11,7 @@ import '../domain/pins_visibles.dart';
 import 'apercu_pin.dart';
 import 'attribution_carte.dart';
 import 'au_dessus_de_la_carte.dart';
+import 'mesure.dart';
 import 'mouvement.dart';
 
 /// Vitesse (points par seconde) au-delà de laquelle un lancer décide seul.
@@ -42,10 +42,14 @@ class PanneauApercu extends StatefulWidget {
     required this.pin,
     required this.onFermer,
     required this.onDeplier,
+    this.mention,
   });
 
   /// Pin courant, ou `null` : le panneau descend puis disparaît.
   final PinCarte? pin;
+
+  /// Mention discrète sous le titre (CAP-D2.4 R7), ou aucune.
+  final String? mention;
 
   /// Le geste demande la fermeture : la carte oublie le pin courant.
   final VoidCallback onFermer;
@@ -286,7 +290,7 @@ class _PanneauApercuState extends State<PanneauApercu>
                                         yTitre: _yTitre,
                                       )
                                     : null,
-                                child: _Mesure(
+                                child: Mesure(
                                   onTaille: (t) {
                                     if ((t.height - _hauteurApercu).abs() >
                                         0.5) {
@@ -311,6 +315,7 @@ class _PanneauApercuState extends State<PanneauApercu>
                                     child: ApercuPin(
                                       key: _cleContenu,
                                       pin: pin,
+                                      mention: widget.mention,
                                       depliement: ouvert,
                                       cleChips: _cleChips,
                                       cleTitre: _cleTitre,
@@ -457,37 +462,4 @@ class _EnTetePartage extends StatelessWidget {
       );
     },
   );
-}
-
-/// Mesure la hauteur naturelle de son enfant et la remonte après la mise en
-/// page.
-class _Mesure extends SingleChildRenderObjectWidget {
-  const _Mesure({required this.onTaille, required super.child});
-
-  final ValueChanged<Size> onTaille;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenduMesure(onTaille);
-
-  @override
-  void updateRenderObject(BuildContext context, _RenduMesure rendu) =>
-      rendu.onTaille = onTaille;
-}
-
-class _RenduMesure extends RenderProxyBox {
-  _RenduMesure(this.onTaille);
-
-  ValueChanged<Size> onTaille;
-  Size? _derniere;
-
-  @override
-  void performLayout() {
-    super.performLayout();
-    if (size != _derniere) {
-      _derniere = size;
-      final taille = size;
-      WidgetsBinding.instance.addPostFrameCallback((_) => onTaille(taille));
-    }
-  }
 }

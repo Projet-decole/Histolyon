@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:mobile/features/parcours/domain/fiche_parcours.dart';
+import 'package:mobile/features/parcours/domain/catalogue_parcours.dart';
 import 'package:mobile/features/parcours/presentation/formats_parcours.dart';
 
 void main() {
@@ -28,16 +28,10 @@ void main() {
     ]);
   });
 
-  test('étapes vues : le singulier jusqu’à 1', () {
-    expect(formaterVues(5, 5), '5 étapes vues sur 5');
-    expect(formaterVues(1, 5), '1 étape vue sur 5');
-    expect(formaterVues(0, 5), '0 étape vue sur 5');
-  });
-
-  test('temps passé, à la minute', () {
-    expect(formaterTemps(const Duration(seconds: 59)), 'Moins d’une minute');
-    expect(formaterTemps(const Duration(minutes: 1, seconds: 50)), '1 min');
-    expect(formaterTemps(const Duration(minutes: 65)), '1 h 05');
+  test('histoires lues : le singulier jusqu’à 1', () {
+    expect(formaterLues(5, 5), '5 histoires lues sur 5');
+    expect(formaterLues(1, 5), '1 histoire lue sur 5');
+    expect(formaterLues(0, 5), '0 histoire lue sur 5');
   });
 
   test('date en toutes lettres', () {

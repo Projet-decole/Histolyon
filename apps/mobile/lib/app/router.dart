@@ -5,9 +5,11 @@ import '../core/router/route_names.dart';
 import '../features/carte/presentation/carte_routes.dart';
 import '../features/immersion/presentation/immersion_routes.dart';
 import '../features/parcours/presentation/barre_parcours.dart';
+import '../features/parcours/presentation/etape_dans_le_recit.dart';
 import '../features/parcours/presentation/parcours_routes.dart';
 import '../features/pins/presentation/pins_routes.dart';
 import '../features/profil/presentation/profil_routes.dart';
+import 'carte_avec_parcours.dart';
 import 'coquille.dart';
 
 part 'router.g.dart';
@@ -26,13 +28,18 @@ GoRouter appRouter(Ref ref) {
         builder: (context, state, shell) =>
             Coquille(shell: shell, barre: const BarreParcours()),
         branches: [
-          StatefulShellBranch(routes: carteRoutes),
+          StatefulShellBranch(
+            routes: carteRoutes(construire: (_) => const CarteAvecParcours()),
+          ),
           StatefulShellBranch(routes: parcoursRoutes),
           StatefulShellBranch(routes: profilRoutes),
         ],
       ),
       // Écrans plein écran, au-dessus des onglets.
-      ...pinsRoutes,
+      ...pinsRoutes(
+        enTete: (slug) => EnTeteEtape(slug: slug),
+        suite: (slug) => SuiteEtape(slug: slug),
+      ),
       ...immersionRoutes,
     ],
   );

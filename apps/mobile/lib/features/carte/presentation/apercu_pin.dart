@@ -15,12 +15,16 @@ class ApercuPin extends StatelessWidget {
     required this.pin,
     required this.onPoignee,
     required this.onVoirRecit,
+    this.mention,
     this.depliement = 0,
     this.cleChips,
     this.cleTitre,
   });
 
   final PinCarte pin;
+
+  /// Mention discrète (CAP-D2.4 R7), ou aucune.
+  final String? mention;
 
   /// Toucher de la poignée : déplie le récit, comme une feuille iOS.
   final VoidCallback onPoignee;
@@ -74,6 +78,18 @@ class ApercuPin extends StatelessWidget {
             opacity: _enTete,
             child: ChipsPin(key: cleChips, pin: pin),
           ),
+          if (mention case final mention?) ...[
+            const SizedBox(height: TOK_SPACE_MD),
+            Opacity(
+              opacity: _fondu,
+              child: Text(
+                mention,
+                style: TOK_TYPO_UI_MD.copyWith(
+                  color: TOK_COLOR_TEXTE_SECONDAIRE,
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: TOK_SPACE_MD),
           if (pin.teaser.isNotEmpty) ...[
             Opacity(
