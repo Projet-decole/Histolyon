@@ -139,6 +139,28 @@ const zoomRecadrageMax = 16.0;
   return (centre: contraindre(centre, bornesDuCentre(ecran, zoom)), zoom: zoom);
 }
 
+/// La vue à la part [t] (0 à 1) du chemin entre deux vues : le centre glisse
+/// en ligne droite à l'écran, le zoom change d'un pas régulier.
+({Geographic centre, double zoom}) vueEntre(
+  ({Geographic centre, double zoom}) a,
+  ({Geographic centre, double zoom}) b,
+  double t,
+) {
+  if (t >= 1) return b;
+  final zoom = a.zoom + (b.zoom - a.zoom) * t;
+  // Le centre avance selon l'échelle du moment : sans cela, un zoom avant
+  // partirait d'abord de côté.
+  final part = (a.zoom - b.zoom).abs() < 1e-6
+      ? t
+      : (1 - math.pow(2, a.zoom - zoom)) / (1 - math.pow(2, a.zoom - b.zoom));
+  final (xa, ya) = (xMercator(a.centre.lon), yMercator(a.centre.lat));
+  final (xb, yb) = (xMercator(b.centre.lon), yMercator(b.centre.lat));
+  return (
+    centre: _versGeo(xa + (xb - xa) * part, ya + (yb - ya) * part),
+    zoom: zoom,
+  );
+}
+
 /// Un intervalle vide (vue plus grande que l'emprise) devient son milieu.
 (double, double) _resserrer(double debut, double fin) {
   if (debut <= fin) return (debut, fin);

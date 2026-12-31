@@ -224,4 +224,31 @@ void main() {
       expect(vue.zoom.isFinite, isTrue);
     });
   });
+
+  group('vueEntre : glisser d’une vue à l’autre', () {
+    const a = (centre: Geographic(lon: 4.83, lat: 45.76), zoom: 13.0);
+    const b = (centre: Geographic(lon: 4.84, lat: 45.77), zoom: 16.0);
+
+    test('part de la première, arrive exactement sur la seconde', () {
+      expect(vueEntre(a, b, 0).centre.lon, closeTo(4.83, 1e-9));
+      expect(vueEntre(a, b, 0).zoom, 13);
+      expect(vueEntre(a, b, 1), b);
+    });
+
+    test('la destination avance droit vers le milieu, sans détour', () {
+      var avant = double.infinity;
+      for (var t = 0.0; t <= 1; t += 0.05) {
+        final v = vueEntre(a, b, t);
+        final ecart =
+            (_x(b.centre.lon) - _x(v.centre.lon)).abs() * _monde(v.zoom);
+        expect(ecart, lessThanOrEqualTo(avant + 1e-6));
+        avant = ecart;
+      }
+    });
+
+    test('à zoom égal, le centre avance d’un pas régulier', () {
+      final v = vueEntre(a, (centre: b.centre, zoom: 13), 0.5);
+      expect(v.centre.lon, closeTo(4.835, 1e-9));
+    });
+  });
 }
