@@ -77,14 +77,14 @@ Emplacement : barre à trois onglets. (l. 104-106)
 ## M10. ECR-PARCOURS-EN-COURS-TERRAIN (pas à pas manuel)
 Écran retenu sous son identifiant d’origine (DEC-05). (l. 476-492, 494-506)
 - Progression : « Étape {n} sur {total} »
-- Navigation : « Étape suivante », « Étape précédente »
-- Autres actions : « Sauter cette étape », « Abandonner »
+- Action unique : « Lire l’histoire », « Continuer la balade », « Terminer la balade » (DEC-123)
+- Liste : « Voir les étapes », « Replier les étapes », « Lue », « Arrêter la balade »
 
 ## M11. ECR-PARCOURS-FIN-CELEBRATION
 (l. 517-532 ; DEC-09)
 - Titre : celui du parcours.
-- Récapitulatif : intitulé « En chemin », « Durée totale », « Époques traversées ».
-- Compteur : « X étapes vues sur Y » (formulation fixée par DEC-09 ; la source disait « {n} étapes parcourues » et « {n} étapes laissées de côté », l. 523-524).
+- Récapitulatif : intitulé « En chemin », « Époques traversées ».
+- Compteur : « X histoires lues sur Y » (DEC-09, DEC-123 ; la source disait « {n} étapes parcourues » et « {n} étapes laissées de côté », l. 523-524).
 - Les phrases d’ouverture du récit de fin sont au tutoiement : voir DOC-TRI-CONTENU et QO-909.
 
 ## M12. ECR-TRANSVERSES-PARCOURS-PERSISTANT
@@ -101,8 +101,8 @@ Emplacement : barre à trois onglets. (l. 104-106)
 
 ## M14. ECR-TRANSVERSES-DIALOGUE-CONFIRMATION
 (l. 251-271, 894-905)
-- Règle : le titre dit l’action (« Abandonner ce parcours ? »), la description dit ce qui sera fait et perdu, un bouton dit l’action, l’autre est « Annuler ». Jamais « Êtes-vous sûr ? » ni « OK ».
-- Abandon d’un parcours : titre « Abandonner ce parcours ? » ; description « Vous quittez le parcours en cours. Vous pourrez toujours le relancer plus tard depuis Mes parcours. » (voir QO-906) ; boutons « Abandonner », « Annuler ».
+- Règle : le titre dit l’action (« Arrêter la balade ? »), la description dit ce qui sera fait et perdu, un bouton dit l’action, l’autre est « Annuler ». Jamais « Êtes-vous sûr ? » ni « OK ».
+- Arrêt d’un parcours : titre « Arrêter la balade ? » ; description « Vous pourrez la recommencer depuis l’onglet Parcours. » ; boutons « Arrêter », « Annuler » (DEC-123).
 - Échec après confirmation : « L’action n’a pas pu aboutir. Vous pouvez réessayer. »
 
 ## M15. ECR-TRANSVERSES-MESSAGE-EPHEMERE

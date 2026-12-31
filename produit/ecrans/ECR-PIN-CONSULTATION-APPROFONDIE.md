@@ -31,7 +31,7 @@ De haut en bas, en un seul défilement :
 3. **Encarts** : « Le saviez-vous » (`COMP-SAVIEZ-VOUS`) et citations (`COMP-CITATION`), distincts du récit (CAP-D2.6).
 4. **Point d’accès 3D** : « Voir en 3D », présent seulement si le pin a un modèle 3D (CAP-D8.1). Absent sinon, jamais grisé.
 5. **Pied « Sources »** (`COMP-ZONE-SOURCES`) : liste des sources avec crédit.
-6. **Accès « Étape suivante »**, seulement avec un parcours actif (CAP-D3.5).
+6. **Suite du parcours** : nom de l’étape suivante et « Continuer la balade », seulement sur une étape du parcours actif (CAP-D3.5, DEC-123).
 
 ## États
 - **chargement** — quand : ouverture ; on voit : structure et titre, indicateur « Chargement ».
@@ -39,21 +39,21 @@ De haut en bas, en un seul défilement :
 - **nominal** — quand : récit écrit ; on voit : tout ce qui précède.
 - **sans modèle 3D** — le point d’accès 3D est absent.
 - **sans encart** — le récit enchaîne sur « Sources ».
-- **parcours actif** — « Étape suivante » en pied.
+- **parcours actif** — « Étape n sur Y » en tête, suite du parcours en pied.
 - **pin retiré** — message éphémère « Ce pin a été retiré. Retour à la carte. » puis retour.
 - **erreur de chargement** — « Erreur de chargement » et bouton « Réessayer » ; le retour reste possible.
 
 ## Interactions
 - Retour → surface d’origine (aperçu ou carte, FLX-B2).
 - « Voir en 3D » → ECR-PIN-CONSULTATION-3D (FLX-B4).
-- « Étape suivante » → étape suivante du parcours (CAP-D3.5).
+- « Continuer la balade » → la carte, à l’étape suivante (CAP-D3.5).
 - Défilement : lecture continue, médias chargés au fil du défilement ; pendant l’écriture, il affiche tout le récit (DEC-121).
 - Flèche vers le bas, pendant l’écriture → tout le récit, en fondu (DEC-121).
 
 ## Libellés de l’écran
 Interface au vouvoiement (DEC-14), récit au tutoiement.
 - Titre : titre du pin sans préfixe (« Bellecour », pas « Pin : Bellecour »).
-- « Voir en 3D » · « Sources » (pied) · « Étape suivante ».
+- « Voir en 3D » · « Sources » (pied) · « Continuer la balade », « Terminer la balade ».
 - « Ce pin a été retiré. Retour à la carte. »
 - « Chargement » · « Erreur de chargement » · « Réessayer ».
 - Pas de libellé de section pour le récit : le récit est l’écran.

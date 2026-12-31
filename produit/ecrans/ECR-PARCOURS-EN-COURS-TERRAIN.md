@@ -10,7 +10,7 @@ liens:
   flux: [FLX-C5, FLX-E3, FLX-C8]
   composants: [COMP-INFO-PROGRESS-ETAPE, COMP-ITEM-LISTE-ETAPE, COMP-BUTTON-PRIMARY, COMP-BUTTON-SECONDARY, COMP-BUTTON-TERTIARY, COMP-DIALOGUE-CONFIRMATION]
   entites: [ENT-PARCOURS, ENT-ETAPE, ENT-HISTORIQUE-DE-VISITE]
-  decisions: [DEC-05, DEC-07, DEC-09, DEC-40]
+  decisions: [DEC-05, DEC-07, DEC-09, DEC-40, DEC-123]
 anciens_ids: [E-PARCOURS-EN-COURS-TERRAIN]
 sources:
   - conception/07-ecrans/parcours/05-en-cours-terrain.yaml:16
@@ -23,30 +23,28 @@ derniere_verif: 2026-10-24
 ---
 
 ## Rôle
-Montre où l’on en est dans le parcours et donne les contrôles du pas à pas manuel (CAP-D3.5). L’id garde « TERRAIN » pour la traçabilité : il n’y a ni géolocalisation ni proximité (DEC-05). Le tracé et les pins se voient sur la carte, qui reste navigable.
+Montre où l’on en est et mène à l’étape, sans quitter la carte (CAP-D3.5, DEC-123). C’est la surface Carte avec un panneau posé en bas, pas une page à part. L’id garde « TERRAIN » pour la traçabilité : il n’y a ni géolocalisation ni proximité (DEC-05).
 
 ## Composition
-De haut en bas :
-1. **En-tête** : titre du parcours.
-2. **Progression** (COMP-INFO-PROGRESS-ETAPE) : « Étape n sur Y ».
-3. **Étape courante** : titre du pin, position, introduction d’étape si elle existe ; un tap ouvre la consultation approfondie.
-4. **Navigation manuelle** : « Étape précédente » (COMP-BUTTON-SECONDARY), « Étape suivante » (COMP-BUTTON-PRIMARY), « Sauter cette étape » (COMP-BUTTON-TERTIARY).
-5. **Liste des étapes** (COMP-ITEM-LISTE-ETAPE) : quatre états, vue, courante, à venir, sautée ; un tap rend l’étape courante.
-6. **Abandonner** (COMP-BUTTON-TERTIARY), avec dialogue de confirmation (COMP-DIALOGUE-CONFIRMATION).
+1. **Carte** : tracé (COMP-TRACE-PARCOURS), étapes numérotées, autres lieux estompés.
+2. **Pastille d’époque** : l’époque affichée ; la toucher ouvre le slider, la retoucher le replie.
+3. **Panneau replié** : poignée, « Étape n sur Y » (COMP-INFO-PROGRESS-ETAPE), titre du pin, introduction d’étape si elle existe, une seule action (COMP-BUTTON-PRIMARY).
+4. **Panneau déplié**, tiré vers le haut ou par sa poignée : la liste des étapes (COMP-ITEM-LISTE-ETAPE), puis « Arrêter la balade » (COMP-BUTTON-TERTIARY).
 
 ## États
-- **nominal** — quand : parcours en cours ; on voit : étape courante, progression, liste.
-- **dernière étape** — quand : étape Y ; on voit : l’ouvrir ou la sauter déclenche la fin (ECR-PARCOURS-FIN-CELEBRATION).
-- **fin** — quand : dernière étape vue ou sautée ; on voit : bascule vers la célébration, la surface persistante disparaît.
+- **étape à lire** — action « Lire l’histoire ».
+- **étape lue** — mention « Lue », action « Continuer la balade ».
+- **dernière étape lue** — action « Terminer la balade » (ECR-PARCOURS-FIN-CELEBRATION).
+- **lieu hors du parcours touché** — son aperçu passe devant le panneau ; le fermer rend le panneau.
 
 ## Interactions
-- Tap sur l’étape courante ou sur une étape de la liste → consultation approfondie du pin ; l’étape est marquée vue dès l’ouverture (FLX-E3). Le retour amène l’étape suivante comme courante.
-- « Étape suivante » / « Étape précédente » → change l’étape courante ; le slider se positionne sur son époque (DEC-07).
-- « Sauter cette étape » → étape non complétée, passage à la suivante, sans confirmation (FLX-C8, DEC-40, DEC-09).
-- « Abandonner » → dialogue ; si confirmé, parcours abandonné et retour à la fiche.
+- « Lire l’histoire » → consultation du pin, étape lue dès l’ouverture (FLX-E3). Le retour garde la même étape.
+- « Continuer la balade » → étape suivante courante ; la carte se recadre sur le chemin, le slider suit l’époque (DEC-07).
+- Toucher une étape, sur la carte ou dans la liste → elle devient courante (FLX-C8). Toucher dans la liste l’étape courante déjà lue rouvre son histoire.
+- « Arrêter la balade » → dialogue ; si confirmé, parcours abandonné, la carte retrouve son état d’avant.
 
 ## Libellés de l’écran
-« Étape {n} sur {total} », « Étape suivante », « Étape précédente », « Sauter cette étape », « Abandonner ». Dialogue : « Abandonner ce parcours ? » (description à adapter, QO-304).
+« Étape {n} sur {total} », « Lire l’histoire », « Continuer la balade », « Terminer la balade », « Lue », « Voir les étapes », « Replier les étapes », « Arrêter la balade ». Dialogue : « Arrêter la balade ? », « Vous pourrez la recommencer depuis l’onglet Parcours. », « Arrêter », « Annuler ».
 
 ## Hors MVP
 - Géolocalisation, position, alerte et indication de proximité (DEC-05).

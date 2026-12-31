@@ -10,7 +10,7 @@ liens:
   flux: [FLX-C5]
   composants: [COMP-SURFACE-PERSISTANTE-PARCOURS, COMP-INDICATEUR-PROGRESSION, COMP-DIALOGUE-CONFIRMATION]
   entites: [ENT-PARCOURS, ENT-ETAPE, ENT-HISTORIQUE-DE-VISITE]
-  decisions: [DEC-05, DEC-07, DEC-40]
+  decisions: [DEC-05, DEC-07, DEC-40, DEC-123]
 anciens_ids: [E-TRANSVERSES-PARCOURS-PERSISTANT]
 sources:
   - conception/07-ecrans/transverses/02-parcours-persistant.yaml:15
@@ -21,27 +21,20 @@ derniere_verif: 2026-10-24
 ---
 
 ## Rôle
-Barre qui reste visible tant qu’un parcours est en cours : elle évite de perdre le fil quand on va sur la carte ou le profil, et ramène d’un geste à l’étape courante.
+Barre qui reste visible sur les onglets Parcours et Profil tant qu’un parcours est en cours, et ramène d’un geste à l’étape courante. Sur la carte, le panneau du parcours la remplace (DEC-123).
 
 ## Composition
-Une barre en pied d’écran (COMP-SURFACE-PERSISTANTE-PARCOURS), visible sur les trois onglets :
-1. **Identité** : titre du parcours.
-2. **Progression** (COMP-INDICATEUR-PROGRESSION) : « Étape n sur Y » et titre court de l’étape courante, dérivés de l’historique.
-3. **Accès** : toute la barre est cliquable.
-4. **Fermeture explicite** : action d’abandon qui ouvre le dialogue de confirmation (COMP-DIALOGUE-CONFIRMATION).
+Une barre en pied d’écran (COMP-SURFACE-PERSISTANTE-PARCOURS), toute entière cliquable : numéro de l’étape, « Étape n sur Y », titre de l’étape courante.
 
 ## États
-- **nominal** — quand : parcours en cours ; on voit : la barre sur les trois onglets.
-- **fin** — quand : dernière étape vue ou sautée ; on voit : la barre cède la place à ECR-PARCOURS-FIN-CELEBRATION puis disparaît.
-- **abandon confirmé** — quand : abandon validé ; on voit : la barre disparaît.
+- **nominal** — parcours en cours, onglet Parcours ou Profil.
+- **absente** — sur la carte, hors parcours, après la fin ou l’arrêt.
 
 ## Interactions
-- Tap sur la barre → ECR-PARCOURS-EN-COURS-TERRAIN (FLX-C5).
-- Fermeture → dialogue « Abandonner ce parcours ? » ; annulation : la barre reste inchangée.
-- Le saut d’étape n’est pas dans la barre : il vit sur l’écran du parcours en cours (DEC-40).
+- Tap sur la barre → la carte, avec le panneau du parcours (FLX-C5).
 
 ## Libellés de l’écran
-Titre du parcours, « Étape {n} sur {total} », « Abandonner » (vouvoiement d’interface, DEC-14).
+« Étape {n} sur {total} », titre de l’étape (vouvoiement d’interface, DEC-14).
 
 ## Hors MVP
 - Indicateur de mode terrain/canapé (un seul mode, DEC-05).

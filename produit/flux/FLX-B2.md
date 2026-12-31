@@ -17,7 +17,7 @@ derniere_verif: 2026-10-24
 ---
 
 ## Déclencheur
-« Voir le récit » depuis l’aperçu (FLX-B1), ou « Étape suivante » dans un parcours actif (CAP-D3.5). Lien universel et alerte de proximité : hors MVP (DEC-05).
+« Voir le récit » depuis l’aperçu (FLX-B1), ou « Lire l’histoire » dans un parcours actif (CAP-D3.5). Lien universel et alerte de proximité : hors MVP (DEC-05).
 
 ## Déroulé
 1. La consultation (ECR-PIN-CONSULTATION-APPROFONDIE) remplace la carte à l’écran.
@@ -26,7 +26,7 @@ derniere_verif: 2026-10-24
 
 ## Bifurcations
 - « Voir en 3D » → FLX-B4.
-- « Étape suivante » (parcours actif) → étape suivante.
+- « Continuer la balade » (parcours actif) → la carte, à l’étape suivante.
 - Retour → aperçu s’il en vient, carte sinon, étape du parcours si elle en vient.
 
 ## Sorties

@@ -11,7 +11,7 @@ liens:
   entites: [ENT-PARCOURS, ENT-ETAPE, ENT-HISTORIQUE-DE-VISITE]
   invariants: []
   composants: [COMP-TRACE-PARCOURS, COMP-SLIDER-EPOQUE, COMP-SURFACE-PERSISTANTE-PARCOURS]
-  decisions: [DEC-05, DEC-07]
+  decisions: [DEC-05, DEC-07, DEC-123]
   questions: []
 anciens_ids: [D3.4]
 sources:
@@ -36,10 +36,10 @@ Une personne appuie sur « Démarrer ce parcours » et voit tout de suite où al
 R1. « Démarrer ce parcours » lance le parcours sans demande de mode ni de permission (DEC-05).
 R2. Il n’existe pas d’écran « Lancement » : la bascule se fait vers la surface Carte.
 R3. Le parcours passe à l’état « en cours » et un événement « parcours commencé » est écrit dans l’historique (ENT-HISTORIQUE-DE-VISITE).
-R4. La carte se recadre sur l’ensemble de l’itinéraire puis sur la première étape, en une seule transition fluide (TOK-CHO-LANCEMENT-PARCOURS).
-R5. L’itinéraire apparaît comme une ligne reliant les pins dans l’ordre (COMP-TRACE-PARCOURS), avec une distinction visuelle entre segments parcourus et à venir. Les pins du parcours sont mis en avant et numérotés ; les autres sont atténués mais restent cliquables (CAP-D2.1).
-R6. La surface persistante du parcours apparaît (ECR-TRANSVERSES-PARCOURS-PERSISTANT) avec le titre et « Étape 1 sur Y ».
-R7. Le slider d’époques se positionne sur l’époque de l’étape 1 si elle diffère de l’époque courante (DEC-07, TOK-CHO-PILOTAGE-AUTOMATIQUE-EPOQUE). La règle complète est dans CAP-D3.5.
+R4. La carte se recadre sur l’ensemble de l’itinéraire, dans la zone que le panneau laisse libre, en une seule transition fluide (TOK-CHO-LANCEMENT-PARCOURS). À chaque changement d’étape, elle se recadre sur le chemin qui y mène.
+R5. L’itinéraire apparaît comme une ligne qui suit les rues et relie les étapes dans l’ordre (COMP-TRACE-PARCOURS), avec une distinction visuelle entre segments parcourus et à venir. Les étapes sont mises en avant, numérotées, jamais regroupées et visibles quelle que soit la plage du slider ; les autres pins sont atténués mais restent cliquables (CAP-D2.1, DEC-123).
+R6. Le panneau du parcours apparaît en bas de la carte (ECR-PARCOURS-EN-COURS-TERRAIN) avec « Étape 1 sur Y ». Sur les autres onglets, la surface persistante (ECR-TRANSVERSES-PARCOURS-PERSISTANT) ramène à la carte.
+R7. Le slider d’époques se positionne sur l’époque de l’étape 1 si elle diffère de l’époque courante (DEC-07, TOK-CHO-PILOTAGE-AUTOMATIQUE-EPOQUE). Il est replié en une pastille qui nomme l’époque et le rouvre (DEC-123). La règle complète est dans CAP-D3.5.
 R8. Aucun tutoriel ni pop-up explicatif n’apparaît au lancement. Aucun guidage pas à pas type GPS.
 R9. Le lecteur d’écran annonce le démarrage du parcours ; les contrôles de la surface persistante ont un libellé vocal.
 R10. Le MVP n’a qu’un parcours : le cas « un autre parcours est déjà en cours » ne se présente pas.
@@ -51,7 +51,7 @@ R10. Le MVP n’a qu’un parcours : le cas « un autre parcours est déjà en c
 ## Critères de fin
 CF1. Depuis la fiche, un seul tap fait passer le parcours en cours, sans écran intermédiaire.
 CF2. La carte affiche le tracé, les pins du parcours numérotés et les autres atténués.
-CF3. La surface persistante indique « Étape 1 sur Y ».
+CF3. Le panneau du parcours indique « Étape 1 sur Y ».
 CF4. Le slider est sur l’époque de l’étape 1.
 CF5. Aucune demande de permission ni de choix de mode n’est présentée.
 
