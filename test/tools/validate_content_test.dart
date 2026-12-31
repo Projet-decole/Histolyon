@@ -538,6 +538,63 @@ $etapes
       );
     });
 
+    group('tracé depuis l’étape précédente (DEC-123)', () {
+      String avecTrace(String trace) =>
+          '$deuxEtapes\n    trace_depuis_precedente: $trace';
+
+      setUp(() {
+        ecrire('pins/un.yaml', '''
+slug: pin-un
+epoques: [epoque_a]
+localisation: {lat: 45.7600, lon: 4.8300}
+''');
+        ecrire('pins/deux.yaml', '''
+slug: pin-deux
+epoques: [epoque_b]
+localisation: {lat: 45.7650, lon: 4.8350}
+''');
+      });
+
+      test('relie les deux pins -> valide (0)', () {
+        expect(
+          valider(
+            etapes: avecTrace(
+              '[[4.8301, 45.7601], [4.832, 45.763], [4.8349, 45.7650]]',
+            ),
+          ),
+          0,
+        );
+      });
+
+      test('mal formé, trop court ou loin des pins -> refus (1)', () {
+        for (final trace in [
+          'non',
+          '[]',
+          '[[4.8300, 45.7600]]',
+          '[[4.8300, 45.7600], [4.8350]]',
+          '[[4.8300, 45.7600], [4.8350, loin]]',
+          // Latitude et longitude inversées.
+          '[[45.7600, 4.8300], [45.7650, 4.8350]]',
+          // À l'envers.
+          '[[4.8350, 45.7650], [4.8300, 45.7600]]',
+        ]) {
+          expect(valider(etapes: avecTrace(trace)), 1, reason: trace);
+        }
+      });
+
+      test('sur la première étape -> refus (1)', () {
+        expect(
+          valider(
+            etapes: deuxEtapes.replaceAll(
+              'introduction: Une introduction.',
+              'trace_depuis_precedente: [[4.83, 45.76], [4.83, 45.76]]',
+            ),
+          ),
+          1,
+        );
+      });
+    });
+
     test('une époque inconnue ou une liste vide -> refus (1)', () {
       expect(valider(epoques: '[epoque_a, epoque_b, absente]'), 1);
       expect(valider(epoques: '[]'), 1);
