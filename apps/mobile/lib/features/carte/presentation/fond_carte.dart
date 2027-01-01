@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/trace/position_balade.dart';
 import '../domain/parcours_sur_carte.dart';
 import '../domain/tuiles_carte.dart';
 import 'carte_maplibre.dart';
@@ -21,6 +22,7 @@ class FondCarte extends ConsumerWidget {
     this.parcours,
     this.onEtape,
     this.basOccupe,
+    this.position,
   });
 
   final ConstructeurCarte? constructeur;
@@ -29,6 +31,7 @@ class FondCarte extends ConsumerWidget {
   final ParcoursSurCarte? parcours;
   final ValueChanged<int>? onEtape;
   final ValueListenable<double>? basOccupe;
+  final ValueNotifier<PositionBalade?>? position;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
@@ -40,6 +43,7 @@ class FondCarte extends ConsumerWidget {
                 parcours: parcours,
                 onEtape: onEtape,
                 basOccupe: basOccupe,
+                position: position,
               ),
         // Sans tuiles (fichier absent du build) : la carte n'existe pas,
         // mais l'écran reste utilisable (slider, onglets).

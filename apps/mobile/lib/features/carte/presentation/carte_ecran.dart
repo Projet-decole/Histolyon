@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/carte_dessinee/carte_dessinee.dart';
 import '../../../core/router/route_names.dart';
 import '../../../core/session/session_providers.dart';
+import '../../../core/trace/position_balade.dart';
 import '../domain/frise_epoques.dart';
 import '../domain/parcours_sur_carte.dart';
 import '../domain/pins_visibles.dart';
@@ -33,11 +34,15 @@ class CarteEcran extends ConsumerStatefulWidget {
     this.parcours,
     this.panneauParcours,
     this.onEtape,
+    this.position,
   });
 
   final ParcoursSurCarte? parcours;
   final Widget? panneauParcours;
   final ValueChanged<int>? onEtape;
+
+  /// Où l'on en est le long du parcours ; la carte la fait avancer.
+  final ValueNotifier<PositionBalade?>? position;
 
   @override
   ConsumerState<CarteEcran> createState() => _CarteEcranState();
@@ -86,6 +91,7 @@ class _CarteEcranState extends ConsumerState<CarteEcran> {
               child: FondCarte(
                 parcours: parcours,
                 basOccupe: _basOccupe,
+                position: widget.position,
                 onEtape: (index) {
                   _fermerApercu();
                   widget.onEtape?.call(index);

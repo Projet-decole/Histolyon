@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:maplibre/maplibre.dart';
@@ -7,6 +8,7 @@ import '../domain/cadrage_carte.dart';
 import '../domain/parcours_sur_carte.dart';
 import '../domain/pins_visibles.dart';
 import '../domain/regroupement_pins.dart';
+import '../domain/trajet_etapes.dart';
 import 'mouvement.dart';
 import 'pastille_cluster.dart';
 import 'pastille_etape.dart';
@@ -25,7 +27,7 @@ const opaciteHorsParcours = 0.35;
 /// Le toucher d'un pin en fait le pin courant : l'écran ouvre son aperçu, ou
 /// le met à jour s'il est déjà ouvert (CAP-D2.4 R6), sans bouger la carte.
 class CouchePins extends ConsumerWidget {
-  const CouchePins({super.key, this.parcours, this.onEtape});
+  const CouchePins({super.key, this.parcours, this.onEtape, this.position});
 
   /// Parcours en cours : ses étapes sont numérotées, jamais regroupées,
   /// toujours visibles, et les autres lieux s'estompent (CAP-D3.4 R5).
@@ -33,6 +35,9 @@ class CouchePins extends ConsumerWidget {
 
   /// Toucher d'une étape, par son index.
   final ValueChanged<int>? onEtape;
+
+  /// Où l'on en est pendant un trajet d'une étape à une autre.
+  final ValueListenable<PositionBalade?>? position;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -116,10 +121,11 @@ class CouchePins extends ConsumerWidget {
             alignment: Alignment.bottomCenter,
             child: PastilleEtape(
               key: ValueKey('etape-${etapes[i].slug}'),
-              numero: i + 1,
+              index: i,
               titre: etapes[i].titre,
               lue: etapes[i].lue,
-              courante: i == parcours!.courante,
+              courante: parcours!.courante,
+              position: position,
               onTap: () => onEtape?.call(i),
             ),
           ),

@@ -2,6 +2,7 @@ import 'package:design_tokens/design_tokens.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../core/carte_dessinee/carte_dessinee.dart';
+import '../../../core/trace/position_balade.dart';
 import '../../../core/trace/projection.dart';
 import '../domain/catalogue_parcours.dart';
 import 'formats_parcours.dart';
@@ -53,9 +54,11 @@ class VignetteTrace extends StatelessWidget {
 /// Un chemin par paire d'étapes ; tout droit si le contenu n'en donne pas.
 List<List<PointTrace>> cheminsDe(Parcours parcours) => [
   for (var i = 1; i < parcours.etapes.length; i++)
-    parcours.etapes[i].trace.length > 1
-        ? parcours.etapes[i].trace
-        : [parcours.etapes[i - 1].lieu, parcours.etapes[i].lieu],
+    cheminEntre(
+      parcours.etapes[i - 1].lieu,
+      parcours.etapes[i].trace,
+      parcours.etapes[i].lieu,
+    ),
 ];
 
 /// « 40 min · 2,7 km · 5 étapes » : une mesure que le contenu ne donne pas est

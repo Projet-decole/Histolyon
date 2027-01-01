@@ -1,4 +1,5 @@
 import 'package:design_tokens/design_tokens.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/icones/icone.dart';
 import '../../../core/router/route_names.dart';
+import '../../../core/trace/position_balade.dart';
 import '../domain/suivi_parcours.dart';
 import 'arret_parcours.dart';
 import 'continuer_parcours.dart';
@@ -29,7 +31,11 @@ const _partMaximale = 0.87;
 /// Tiré vers le haut, ou au toucher de sa poignée, il montre les étapes et
 /// « Arrêter la balade ».
 class PanneauParcours extends ConsumerStatefulWidget {
-  const PanneauParcours({super.key});
+  const PanneauParcours({super.key, this.position});
+
+  /// Où la carte en est : tant qu'elle n'a pas atteint l'étape courante, le
+  /// panneau dit où l'on va (DEC-125).
+  final ValueListenable<PositionBalade?>? position;
 
   @override
   ConsumerState<PanneauParcours> createState() => _PanneauParcoursState();
@@ -79,6 +85,28 @@ class _PanneauParcoursState extends ConsumerState<PanneauParcours>
     RouteNames.pin,
     pathParameters: {'slug': etat.etape.pinSlug},
   );
+
+  Widget _selonPosition(EnCours etat) {
+    final etape = _EtapeCourante(etat, onLire: () => _lire(etat));
+    final position = widget.position;
+    if (position == null) return etape;
+    final reduit = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    return AnimatedSize(
+      duration: reduit ? _dureeCourte : _dureeStandard,
+      curve: _courbeApparition,
+      alignment: Alignment.topCenter,
+      child: ValueListenableBuilder(
+        valueListenable: position,
+        builder: (context, p, etape) => estArrive(p, etat.progression.courante)
+            ? etape!
+            : _EnRoute(
+                titre: etat.etape.titre,
+                part: partVers(p, etat.progression.courante),
+              ),
+        child: etape,
+      ),
+    );
+  }
 
   void _choisir(EnCours etat, int index) {
     HapticFeedback.lightImpact(); // TOK-HAP-LEGER
@@ -134,7 +162,7 @@ class _PanneauParcoursState extends ConsumerState<PanneauParcours>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _EtapeCourante(etat, onLire: () => _lire(etat)),
+                          _selonPosition(etat),
                           SizeTransition(
                             sizeFactor: _ouverture,
                             alignment: Alignment.topCenter,
@@ -277,6 +305,35 @@ class _EtapeCourante extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Pendant un trajet : où l'on va, et ce qu'il reste à parcourir.
+class _EnRoute extends StatelessWidget {
+  const _EnRoute({required this.titre, required this.part});
+
+  final String titre;
+  final double part;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Text(
+        'En route vers',
+        style: TOK_TYPO_UI_MD.copyWith(color: TOK_COLOR_TEXTE_SECONDAIRE),
+      ),
+      const SizedBox(height: TOK_SPACE_XS),
+      Text(titre, style: TOK_TYPO_DISPLAY_LG),
+      const SizedBox(height: TOK_SPACE_MD),
+      ExcludeSemantics(
+        child: LinearProgressIndicator(
+          value: part,
+          minHeight: TOK_SPACE_XS,
+          borderRadius: BorderRadius.circular(TOK_RADIUS_PILL),
+        ),
+      ),
+    ],
+  );
 }
 
 /// La liste des étapes et l'arrêt, invisibles et muets quand le panneau est
