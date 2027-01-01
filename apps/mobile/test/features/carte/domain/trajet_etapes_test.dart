@@ -70,7 +70,7 @@ void main() {
         }
       });
 
-      test('n’arrive pas avant la fin des pas', () {
+      test('n’arrive pas avant le contact', () {
         final p = trajet.positionA(trajet.arrivee - 0.05);
         expect(p.part, lessThan(1));
         expect(p.depuisArrivee, isNull);
@@ -114,19 +114,42 @@ void main() {
     });
   }
 
-  test('les pas sont de plus en plus serrés', () {
-    final pas = _trajet(0, 1).instants;
-    expect(pas.length, inInclusiveRange(7, 14));
-    for (var i = 2; i < pas.length; i++) {
-      expect(pas[i] - pas[i - 1], lessThan(pas[i - 1] - pas[i - 2]));
+  test('un mouvement continu, qui accélère jusqu’au pin, sans à-coup', () {
+    for (final (de, vers) in _tous) {
+      final t = _trajet(de, vers);
+      const dt = 1 / 60;
+      var vitesse = 0.0;
+      for (var i = 0.35; i + dt < t.arrivee; i += dt) {
+        final v = (t.positionA(i + dt).part - t.positionA(i).part) / dt;
+        // Jamais de ralentissement, jamais de bond.
+        expect(v, greaterThanOrEqualTo(vitesse - 1e-9), reason: '$de à $vers');
+        if (i > 0.5) expect(v, lessThan(vitesse * 1.15), reason: '$de à $vers');
+        vitesse = v;
+      }
     }
   });
 
-  test('un tic par pas, sauf au dernier : le pin répond', () {
-    final t = _trajet(0, 1);
-    expect(t.pasFaitsA(0), 0);
-    expect(t.pasFaitsA(t.instants[2]), 3);
-    expect(t.pasFaitsA(t.duree), t.instants.length);
+  test('la carte glisse sans coup de fouet et se pose en douceur', () {
+    for (final (de, vers) in _tous) {
+      final t = _trajet(de, vers);
+      // Vitesse à l'écran, d'une image à l'autre, une fois la tête rejointe.
+      Offset vitesse(double i) {
+        final z = t.vueA(i, _depuis, _marges).zoom;
+        final a = t.vueA(i, _depuis, _marges).centre;
+        final b = t.vueA(i + 1 / 60, _depuis, _marges).centre;
+        return Offset(
+              xMercator(b.lon) - xMercator(a.lon),
+              yMercator(b.lat) - yMercator(a.lat),
+            ) *
+            (512 * math.pow(2, z).toDouble());
+      }
+
+      for (var i = 0.6; i < t.duree - 2 / 60; i += 1 / 60) {
+        final ecart = (vitesse(i + 1 / 60) - vitesse(i)).distance;
+        expect(ecart, lessThan(2), reason: '$de à $vers, t=$i');
+      }
+      expect(vitesse(t.duree - 1 / 60).distance, lessThan(0.5));
+    }
   });
 
   test('en arrière, le même chemin à l’envers', () {
@@ -151,8 +174,6 @@ void main() {
         isTrue,
       );
     }
-    // Aucun temps mort : à chaque pas, le même bout de chemin.
-    expect(t.instants.length, lessThanOrEqualTo(14));
   });
 
   group('taille d’un pin', () {

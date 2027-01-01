@@ -128,7 +128,6 @@ class _CarteMapLibreState extends ConsumerState<CarteMapLibre>
 
   /// Le trajet que l'on vient d'abréger, le temps d'en rejoindre l'arrivée.
   TrajetEtapes? _abrege;
-  int _pasFaits = 0;
 
   /// Depuis le panneau, la liste ou un pin, en avant ou en arrière : le même
   /// trajet. Il repart d'où l'on est si un autre était en cours.
@@ -159,7 +158,6 @@ class _CarteMapLibreState extends ConsumerState<CarteMapLibre>
     );
     _trajet = trajet;
     _vueDepart = (centre: camera.center, zoom: camera.zoom);
-    _pasFaits = 0;
     _marche.duration = Duration(microseconds: (trajet.duree * 1e6).round());
     try {
       await _marche.forward(from: 0).orCancel;
@@ -190,16 +188,11 @@ class _CarteMapLibreState extends ConsumerState<CarteMapLibre>
     final t = _marche.value * trajet.duree;
     final vue = trajet.vueA(t, depart, _marges());
     _controleur?.moveCamera(center: vue.centre, zoom: vue.zoom);
-    widget.position?.value = trajet.positionA(t);
-    final faits = trajet.pasFaitsA(t);
-    if (faits > _pasFaits) {
-      if (faits == trajet.instants.length) {
-        HapticFeedback.mediumImpact(); // TOK-HAP-FRANC
-      } else {
-        HapticFeedback.selectionClick(); // TOK-HAP-PAS
-      }
+    final position = trajet.positionA(t);
+    if (position.part >= 1 && (widget.position?.value?.part ?? 1) < 1) {
+      HapticFeedback.mediumImpact(); // TOK-HAP-FRANC
     }
-    _pasFaits = faits;
+    widget.position?.value = position;
   }
 
   /// Coupe le trajet : le tracé est à l'arrivée, la carte reste où elle est.

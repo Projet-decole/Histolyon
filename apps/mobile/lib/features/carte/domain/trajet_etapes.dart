@@ -22,11 +22,19 @@ const _raccord = 0.6;
 /// Ce qui suit l'arrivée : le pin, l'onde, le panneau qui se rouvre.
 const _suite = 0.6;
 
-/// Resserre les pas : sous 1, chacun est plus court que le précédent.
-const _serrage = 0.72;
+/// Instants moyennés de chaque côté pour mener la carte sans secousse, répartis
+/// sur [_suite] : elle est posée à la fin du trajet.
+const _lissage = 16;
 
-/// Longueur à l'écran d'un pas, en points logiques, chemin entier cadré.
-const _longueurPas = 30;
+/// TOK-CRV-TRAJET : au-dessus de 1, la tête accélère jusqu'au pin.
+const _elan = 1 / 0.72;
+
+/// TOK-DUR-TRAJET (secondes) : du chemin le plus court au plus long à l'écran,
+/// chemin entier cadré.
+const _dureeMin = 1.1;
+const _dureeMax = 1.7;
+const _longueurMin = 210;
+const _longueurMax = 420;
 
 /// Chemin (en mètres) que la carte montre sans reculer.
 const _sansRecul = 350;
@@ -36,8 +44,8 @@ const _reculMax = 1.3;
 
 /// Le trajet jusqu'à une étape (TOK-CHO-TRAJET-ETAPE, DEC-125) : le même vers
 /// l'avant et vers l'arrière, d'un seul élan même s'il passe devant d'autres
-/// étapes. La tête du tracé avance en pas de plus en plus serrés ; la carte la
-/// suit d'un mouvement continu. Pur calcul : chaque valeur ne dépend que du
+/// étapes. La tête du tracé accélère jusqu'au pin, la carte la suit. Pur
+/// calcul : chaque valeur ne dépend que du
 /// temps, en secondes.
 class TrajetEtapes {
   factory TrajetEtapes({
@@ -62,8 +70,10 @@ class TrajetEtapes {
       ),
     );
     final longueur = cumul.last * 512 * math.pow(2, cadre.zoom);
-    final n = (longueur / _longueurPas).round().clamp(7, 14);
-    final marche = 0.5 + n * 0.085;
+    final x = ((longueur - _longueurMin) / (_longueurMax - _longueurMin)).clamp(
+      0.0,
+      1.0,
+    );
     return TrajetEtapes._(
       depart: de,
       vers: vers,
@@ -72,10 +82,7 @@ class TrajetEtapes {
       avancements: [for (final p in chemin) p.avancement],
       cumul: cumul,
       zoomCadre: cadre.zoom,
-      instants: [
-        for (var i = 1; i <= n; i++)
-          _attente + marche * math.pow(i / n, _serrage),
-      ],
+      arrivee: _attente + _dureeMin + (_dureeMax - _dureeMin) * x,
     );
   }
 
@@ -87,14 +94,14 @@ class TrajetEtapes {
     required this._avancements,
     required this._cumul,
     required this._zoomCadre,
-    required this.instants,
+    required this.arrivee,
   });
 
   final double depart;
   final int vers;
 
-  /// L'instant où chaque pas se pose ; le dernier touche le pin.
-  final List<double> instants;
+  /// L'instant où le tracé touche le pin.
+  final double arrivee;
 
   final Size _ecran;
 
@@ -105,11 +112,7 @@ class TrajetEtapes {
   final List<double> _cumul;
   final double _zoomCadre;
 
-  double get arrivee => instants.last;
   double get duree => arrivee + _suite;
-
-  /// Nombre de pas posés à l'instant [t].
-  int pasFaitsA(double t) => instants.where((i) => i <= t).length;
 
   PositionBalade positionA(double t) {
     final part = _partA(t);
@@ -131,12 +134,10 @@ class TrajetEtapes {
   /// La carte à l'instant [t], partie de [depuis]. [marges] : ce qui couvre la
   /// carte en ce moment même, le panneau changeant de taille en chemin.
   Vue vueA(double t, Vue depuis, EdgeInsets marges) {
-    final u = ((t - _attente) / (arrivee - _attente)).clamp(0.0, 1.0);
-    // Même allure que les pas, sans leurs à-coups.
-    final lieu = _adouci(math.pow(u, 1 / _serrage).toDouble());
+    final lieu = _adouci(t);
     final arrive = vueFinale(marges).zoom;
-    // Le recul se referme juste après le contact.
-    final c = (t / (arrivee + _suite / 2)).clamp(0.0, 1.0);
+    // Le recul finit de se refermer après le contact, quand plus rien ne file.
+    final c = (t / duree).clamp(0.0, 1.0);
     final zoom =
         arrive - _recul(arrive) * math.pow(math.sin(math.pi * c), 2).toDouble();
     return vueEntre(
@@ -181,12 +182,8 @@ class TrajetEtapes {
   }
 
   double _partA(double t) {
-    final faits = pasFaitsA(t);
-    final n = instants.length;
-    if (faits == n) return 1;
-    final debut = faits == 0 ? _attente : instants[faits - 1];
-    final x = ((t - debut) / (instants[faits] - debut)).clamp(0.0, 1.0);
-    return (faits + Curves.easeInOutCubic.transform(x)) / n;
+    final u = ((t - _attente) / (arrivee - _attente)).clamp(0.0, 1.0);
+    return math.pow(u, _elan).toDouble();
   }
 
   ({Offset lieu, double avancement}) _a(double part) {
@@ -204,18 +201,18 @@ class TrajetEtapes {
     );
   }
 
-  /// Le chemin de la carte : les rues, arrondies pour ne pas secouer. Il se
-  /// pose en douceur sur l'arrivée.
-  Offset _adouci(double part) {
+  /// Le lieu que vise la carte : la moyenne de la tête sur les instants
+  /// voisins. Elle arrondit les coins des rues, anticipe l'accélération et se
+  /// pose en douceur un peu après le contact.
+  Offset _adouci(double t) {
     var somme = Offset.zero;
     var poids = 0.0;
-    for (var k = -8; k <= 8; k++) {
-      final w = math.exp(-k * k / 24);
-      somme += _a(part + k * 0.025).lieu * w;
+    for (var k = -_lissage; k <= _lissage; k++) {
+      final w = math.pow(math.cos(math.pi / 2 * k / (_lissage + 1)), 2);
+      somme += _a(_partA(t + k * _suite / (_lissage + 1))).lieu * w.toDouble();
       poids += w;
     }
-    final fin = Curves.easeInOut.transform(((part - 0.7) / 0.3).clamp(0, 1));
-    return Offset.lerp(somme / poids, _points.last, fin)!;
+    return somme / poids;
   }
 
   /// Le chemin entre deux avancements, dans le sens de la marche.
