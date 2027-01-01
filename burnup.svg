@@ -16,14 +16,12 @@
 <line x1="72.0" y1="48.0" x2="696.0" y2="48.0" stroke="#d0d7de" stroke-width="1"/>
 <text x="66.0" y="48.0" dy="4" text-anchor="end" fill="#8c959f">125</text>
 <text x="72.0" y="290.0" text-anchor="middle" fill="#8c959f">09-17</text>
-<text x="155.2" y="290.0" text-anchor="middle" fill="#8c959f">10-01</text>
-<text x="238.4" y="290.0" text-anchor="middle" fill="#8c959f">10-15</text>
-<text x="321.6" y="290.0" text-anchor="middle" fill="#8c959f">10-29</text>
-<text x="404.8" y="290.0" text-anchor="middle" fill="#8c959f">11-12</text>
-<text x="488.0" y="290.0" text-anchor="middle" fill="#8c959f">11-26</text>
-<text x="571.2" y="290.0" text-anchor="middle" fill="#8c959f">12-10</text>
-<text x="654.4" y="290.0" text-anchor="middle" fill="#8c959f">12-24</text>
-<text x="696.0" y="290.0" text-anchor="middle" fill="#8c959f">12-25</text>
-<polyline fill="none" stroke="#8c959f" stroke-width="2.5" points="72.0,272.0 113.6,270.2 155.2,238.0 196.8,238.0 238.4,238.0 280.0,238.0 321.6,98.2 363.2,87.4 404.8,87.4 446.4,78.5 488.0,76.7 529.6,67.7 571.2,67.7 612.8,65.9 654.4,48.0 696.0,48.0"/>
-<polyline fill="none" stroke="#2da44e" stroke-width="2.5" points="72.0,272.0 113.6,272.0 155.2,272.0 196.8,272.0 238.4,272.0 280.0,272.0 321.6,272.0 363.2,246.9 404.8,246.9 446.4,225.4 488.0,225.4 529.6,212.9 571.2,143.0 612.8,132.2 654.4,112.5 696.0,112.5"/>
+<text x="189.0" y="290.0" text-anchor="middle" fill="#8c959f">10-08</text>
+<text x="306.0" y="290.0" text-anchor="middle" fill="#8c959f">10-29</text>
+<text x="423.0" y="290.0" text-anchor="middle" fill="#8c959f">11-19</text>
+<text x="540.0" y="290.0" text-anchor="middle" fill="#8c959f">12-10</text>
+<text x="657.0" y="290.0" text-anchor="middle" fill="#8c959f">12-31</text>
+<text x="696.0" y="290.0" text-anchor="middle" fill="#8c959f">01-01</text>
+<polyline fill="none" stroke="#8c959f" stroke-width="2.5" points="72.0,272.0 111.0,270.2 150.0,238.0 189.0,238.0 228.0,238.0 267.0,238.0 306.0,98.2 345.0,87.4 384.0,87.4 423.0,78.5 462.0,76.7 501.0,67.7 540.0,67.7 579.0,65.9 618.0,48.0 657.0,48.0 696.0,48.0"/>
+<polyline fill="none" stroke="#2da44e" stroke-width="2.5" points="72.0,272.0 111.0,272.0 150.0,272.0 189.0,272.0 228.0,272.0 267.0,272.0 306.0,272.0 345.0,246.9 384.0,246.9 423.0,225.4 462.0,225.4 501.0,212.9 540.0,143.0 579.0,132.2 618.0,112.5 657.0,112.5 696.0,112.5"/>
 </svg>
