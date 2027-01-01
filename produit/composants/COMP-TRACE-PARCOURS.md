@@ -8,7 +8,7 @@ jalon: JAL-FU3
 liens:
   composants: []
   ecrans: [ECR-PARCOURS-EN-COURS-TERRAIN, ECR-PARCOURS-FICHE-DETAIL]
-  decisions: [DEC-05, DEC-09, DEC-123]
+  decisions: [DEC-05, DEC-09, DEC-123, DEC-125]
 anciens_ids: [comp-trace-parcours]
 sources:
   - conception/10-composants/03-fonctionnels.yaml:226
@@ -21,7 +21,7 @@ Tracé d’un parcours sur la carte : couleur de provenance, parcouru ou à parc
 
 ## Variantes et états
 - Provenance : éditorial, communautaire (éditorial seul au MVP).
-- Segment : parcouru (trait plein), à parcourir (pointillé), étape courante (relief). Le trait suit les rues et peut se dessiner par fraction, pour avancer d’une étape à l’autre (DEC-123).
+- Segment : parcouru (trait plein), à parcourir (pointillé), étape courante (relief). Le trait suit les rues et peut se dessiner par fraction, pour avancer ou reculer d’une étape à l’autre (DEC-123). Il se prolonge jusqu’au pin (DEC-125).
 - Vérification : absente, en cours (contour distinctif, inutile au MVP).
 - Mode : en cours (pas à pas manuel, DEC-05), non commencé (aperçu depuis la fiche détail). Les modes terrain et canapé de la source sont réduits à un seul mode en cours.
 - États : défaut, chargement.

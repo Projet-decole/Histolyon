@@ -4,7 +4,7 @@ type: document
 titre: "Mouvement : durées, courbes, chorégraphies et comportements"
 statut: mvp
 liens:
-  decisions: [DEC-05, DEC-07, DEC-09, DEC-20, DEC-112]
+  decisions: [DEC-05, DEC-07, DEC-09, DEC-20, DEC-112, DEC-125]
   questions: [QO-804, QO-805, QO-806]
 anciens_ids: []
 sources:
@@ -28,7 +28,7 @@ Tout ce qui bouge ou réagit à un état. Les tokens statiques sont dans TOKENS.
 R1. Les opacités des voiles de surface ne sont pas ici mais dans TOKENS.md (`TOK-OPACITY-BACKDROP-M6`, `TOK-OPACITY-BACKDROP-M8`).
 R2. Apparition : courbe `TOK-CRV-EASE-OUT`. Disparition : `TOK-CRV-EASE-IN`. Bascule entre deux états équivalents : `TOK-CRV-EASE-IN-OUT`.
 R3. Une chorégraphie n’enchaîne jamais deux `TOK-DUR-LONG`.
-R4. Mouvement réduit (réglage système) : les transitions d’état d’un bouton, les messages éphémères, les dialogues et le chargement restent inchangés ; `TOK-DUR-AMPLE` et `TOK-DUR-LONG` deviennent `TOK-DUR-STANDARD`, `TOK-DUR-STANDARD` devient `TOK-DUR-COURT` ; les ressorts deviennent `TOK-CRV-EASE-OUT` ; la célébration de fin devient un fondu simple ; la mise en relief pulsée (si elle existe) est supprimée ; le recadrage automatique de la carte est instantané.
+R4. Mouvement réduit (réglage système) : les transitions d’état d’un bouton, les messages éphémères, les dialogues et le chargement restent inchangés ; `TOK-DUR-AMPLE` et `TOK-DUR-LONG` deviennent `TOK-DUR-STANDARD`, `TOK-DUR-STANDARD` devient `TOK-DUR-COURT` ; les ressorts deviennent `TOK-CRV-EASE-OUT` ; la célébration de fin devient un fondu simple ; la mise en relief pulsée (si elle existe) est supprimée ; le recadrage automatique de la carte est instantané, le trajet vers une étape aussi.
 R5. Exception : l’interpolation du fond pendant le glissement du slider est **conservée** en mouvement réduit, sans elle le slider n’est plus un voyage temporel (seul le rebond du calage disparaît).
 
 ## Durées
@@ -47,6 +47,9 @@ Transitions structurelles : ouverture de la consultation approfondie, lancement 
 
 ## TOK-DUR-AMPLE — Ample (600 ms)
 Réservée à la célébration de fin de parcours. Usage parcimonieux.
+
+## TOK-DUR-TRAJET — Trajet (1,1 à 1,7 s)
+Réservée à TOK-CHO-TRAJET-ETAPE : selon la longueur du chemin à l’écran. Toujours interruptible (DEC-125).
 
 ## TOK-DUR-CONTINU — Continu (piloté par le geste)
 Pas de durée fixe : l’animation suit le geste (glisser du slider, déplacer ou zoomer la carte).
@@ -69,7 +72,10 @@ Bascules équivalentes : saut entre sections, pilotage automatique du slider. `c
 Ressort sans rebond (masse 1, raideur 170, amortissement 26, environ 250 à 300 ms) pour l’arrivée d’une surface persistante.
 
 ## TOK-CRV-SPRING-NET — Ressort net
-Ressort avec léger dépassement (masse 1, raideur 300, amortissement 20). Usage prévu : confirmation d’un favori (hors MVP) ; option non retenue pour le calage du slider (voir QO-806).
+Ressort avec léger dépassement (masse 1, raideur 300, amortissement 20). Usage prévu : confirmation d’un favori (hors MVP) ; option non retenue pour le calage du slider (voir QO-806). Employé pour le pin qui répond à l’arrivée d’un trajet (DEC-125).
+
+## TOK-CRV-TRAJET — Élan
+Part doucement et accélère jusqu’au contact, sans jamais ralentir : la part du chemin vaut la part du temps à la puissance 1,39. Réservée à TOK-CHO-TRAJET-ETAPE (DEC-125).
 
 ## Haptique
 Trois classes. Le calage du slider est `franc`, le tap sur un élément interactif `léger`, la fin de parcours `net`. Le message éphémère et le dialogue n’ont pas d’haptique. L’haptique respecte le mode silencieux du système.
@@ -78,7 +84,7 @@ Trois classes. Le calage du slider est `franc`, le tap sur un élément interact
 Intensité relative 0,4, 10 ms. Tap, sélection d’un chip, ouverture d’un aperçu.
 
 ## TOK-HAP-FRANC — Franc
-Intensité relative 0,7, 15 ms. Calage du slider d’époque (pas en pilotage automatique).
+Intensité relative 0,7, 15 ms. Calage du slider d’époque (pas en pilotage automatique), arrivée d’un trajet sur une étape.
 
 ## TOK-HAP-NET — Net
 Intensité relative 1,0, 20 ms. Fin de parcours ; un par session courante au plus.
@@ -156,6 +162,9 @@ Au relâchement du doigt : la poignée déplacée se cale sur l’époque la plu
 
 ## TOK-CHO-LANCEMENT-PARCOURS — Lancement d’un parcours
 Tap sur « lancer » dans la fiche du parcours : la fiche sort en fondu et glisse vers le bas (`TOK-DUR-LONG`, `TOK-CRV-EASE-IN`, `TOK-HAP-LEGER`) ; à 100 ms les pins passent à leurs variantes de contexte et le tracé apparaît en fondu (`TOK-DUR-STANDARD`, `TOK-CRV-EASE-OUT`) ; à 200 ms la surface persistante de parcours arrive (`TOK-DUR-STANDARD`, `TOK-CRV-SPRING-DOUX`) ; enfin le slider se place sur l’époque de l’étape courante si elle est différente (variante raccourcie, `TOK-DUR-STANDARD`, `TOK-CRV-EASE-IN-OUT`). Un seul mode, pas à pas manuel (DEC-05).
+
+## TOK-CHO-TRAJET-ETAPE — Trajet vers une étape
+Même mouvement depuis « Continuer la balade », la liste et la carte, en avant comme en arrière, sans arrêt aux étapes intermédiaires (DEC-125). Au toucher (`TOK-HAP-LEGER`), le panneau se replie en « En route vers… » (`TOK-DUR-STANDARD`, `TOK-CRV-EASE-OUT`) et le pin quitté reprend sa taille. À 350 ms, la tête du tracé part d’un mouvement continu, qui accélère jusqu’au pin (`TOK-DUR-TRAJET`, `TOK-CRV-TRAJET`) ; la carte la suit, recule puis se rapproche. Au contact, le pin absorbe la tête et grandit (`TOK-CRV-SPRING-NET`, `TOK-HAP-FRANC`), une onde part, le panneau montre l’étape. Toucher la carte pose tout de suite l’arrivée (`TOK-DUR-STANDARD`) ; la déplacer termine le tracé et laisse la carte où elle est. Au retour d’un récit, le trajet attend que la carte soit découverte.
 
 ## TOK-CHO-ABANDON-PARCOURS — Abandon d’un parcours
 Fermer la surface persistante ouvre d’abord un dialogue de confirmation. Si l’utilisateur confirme : la surface sort, le tracé s’efface (`TOK-DUR-STANDARD`, `TOK-CRV-EASE-IN`), les pins reviennent à leur variante normale, puis un message éphémère « Parcours abandonné » apparaît. Si l’utilisateur annule, rien ne change.

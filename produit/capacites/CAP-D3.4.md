@@ -11,7 +11,7 @@ liens:
   entites: [ENT-PARCOURS, ENT-ETAPE, ENT-HISTORIQUE-DE-VISITE]
   invariants: []
   composants: [COMP-TRACE-PARCOURS, COMP-SLIDER-EPOQUE, COMP-SURFACE-PERSISTANTE-PARCOURS]
-  decisions: [DEC-05, DEC-07, DEC-123]
+  decisions: [DEC-05, DEC-07, DEC-123, DEC-125]
   questions: []
 anciens_ids: [D3.4]
 sources:
@@ -36,7 +36,7 @@ Une personne appuie sur « Démarrer ce parcours » et voit tout de suite où al
 R1. « Démarrer ce parcours » lance le parcours sans demande de mode ni de permission (DEC-05).
 R2. Il n’existe pas d’écran « Lancement » : la bascule se fait vers la surface Carte.
 R3. Le parcours passe à l’état « en cours » et un événement « parcours commencé » est écrit dans l’historique (ENT-HISTORIQUE-DE-VISITE).
-R4. La carte se recadre sur l’ensemble de l’itinéraire, dans la zone que le panneau laisse libre, en une seule transition fluide (TOK-CHO-LANCEMENT-PARCOURS). À chaque changement d’étape, elle se recadre sur le chemin qui y mène.
+R4. La carte se recadre sur l’ensemble de l’itinéraire, dans la zone que le panneau laisse libre, en une seule transition fluide (TOK-CHO-LANCEMENT-PARCOURS). À chaque changement d’étape, elle suit le chemin jusqu’au pin (TOK-CHO-TRAJET-ETAPE, DEC-125).
 R5. L’itinéraire apparaît comme une ligne qui suit les rues et relie les étapes dans l’ordre (COMP-TRACE-PARCOURS), avec une distinction visuelle entre segments parcourus et à venir. Les étapes sont mises en avant, numérotées, jamais regroupées et visibles quelle que soit la plage du slider ; les autres pins sont atténués mais restent cliquables (CAP-D2.1, DEC-123).
 R6. Le panneau du parcours apparaît en bas de la carte (ECR-PARCOURS-EN-COURS-TERRAIN) avec « Étape 1 sur Y ». Sur les autres onglets, la surface persistante (ECR-TRANSVERSES-PARCOURS-PERSISTANT) ramène à la carte.
 R7. Le slider d’époques se positionne sur l’époque de l’étape 1 si elle diffère de l’époque courante (DEC-07, TOK-CHO-PILOTAGE-AUTOMATIQUE-EPOQUE). Il est replié en une pastille qui nomme l’époque et le rouvre (DEC-123). La règle complète est dans CAP-D3.5.

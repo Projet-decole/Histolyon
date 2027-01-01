@@ -39,7 +39,7 @@ R2. L’étape courante est l’étape 1 au lancement. Elle est mise en avant su
 R3. L’utilisateur ouvre la consultation approfondie du pin d’étape (CAP-D2.5) par « Lire l’histoire », dans le panneau. L’ouverture n’est jamais automatique : elle exige un tap (DEC-05).
 R4. Dès l’ouverture, l’étape est marquée vue dans l’historique, sans vérification (FLX-E3), d’où qu’elle soit ouverte pendant le parcours : panneau, carte ou lien. Si l’utilisateur ferme aussitôt, elle reste vue.
 R5. Le retour de la consultation ne change pas d’étape. « Continuer la balade », au pied du récit ou dans le panneau, rend l’étape suivante courante. Le tracé sur la carte met à jour les segments parcourus et à venir.
-R6. La navigation est libre : toucher une étape, sur la carte ou dans la liste du panneau, la rend courante. Revenir à une étape déjà vue ne change pas la progression.
+R6. La navigation est libre : toucher une étape, sur la carte ou dans la liste du panneau, la rend courante, avec le même trajet que « Continuer la balade », en avant comme en arrière (DEC-125). Revenir à une étape déjà vue ne change pas la progression.
 R7. Une étape se saute en allant à une autre : elle reste non lue, sans confirmation ni jugement (DEC-09).
 R8. La liste marque les étapes lues et l’étape courante. Une étape passée sans être lue ne porte aucune mention particulière ; l’historique ne la stocke pas à part (DEC-09).
 R9. L’introduction d’étape, si elle existe, s’affiche sur l’étape courante.

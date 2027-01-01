@@ -1,3 +1,4 @@
+import '../../../core/trace/position_balade.dart';
 import '../../../core/trace/projection.dart';
 
 /// Une étape telle que la carte la dessine.
@@ -39,9 +40,7 @@ final class ParcoursSurCarte {
   /// Les chemins entre étapes, dans l'ordre : un de moins que d'étapes.
   List<List<PointTrace>> get segments => [
     for (var i = 1; i < etapes.length; i++)
-      etapes[i].trace.length > 1
-          ? etapes[i].trace
-          : [etapes[i - 1].lieu, etapes[i].lieu],
+      cheminEntre(etapes[i - 1].lieu, etapes[i].trace, etapes[i].lieu),
   ];
 
   /// Tous les points du parcours.
@@ -50,11 +49,9 @@ final class ParcoursSurCarte {
     for (final s in segments) ...s,
   ];
 
-  /// Le chemin qui mène à l'étape courante ; pour la première, celui qui en
-  /// part.
-  List<PointTrace> get abords {
-    final s = segments;
-    if (s.isEmpty) return tout;
-    return s[(courante - 1).clamp(0, s.length - 1)];
-  }
+  /// Le même parcours, repris de zéro : on ne revient pas sur ses pas.
+  bool recommence(ParcoursSurCarte avant) =>
+      courante == 0 &&
+      avant.etapes.any((e) => e.lue) &&
+      !etapes.any((e) => e.lue);
 }

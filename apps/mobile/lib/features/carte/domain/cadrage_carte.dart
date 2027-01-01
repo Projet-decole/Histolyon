@@ -30,8 +30,8 @@ const empriseTuiles = LngLatBounds(
   latitudeNorth: 45.80,
 );
 
-/// Centre géographique de [empriseTuiles] (en projection : voir [_versGeo]).
-final Geographic centreEmprise = _versGeo(
+/// Centre géographique de [empriseTuiles] (en projection : voir [versGeo]).
+final Geographic centreEmprise = versGeo(
   (xMercator(empriseTuiles.longitudeWest) +
           xMercator(empriseTuiles.longitudeEast)) /
       2,
@@ -84,8 +84,8 @@ LngLatBounds bornesDuCentre(Size ecran, double zoom) {
     yMercator(empriseTuiles.latitudeNorth) + demiH,
     yMercator(empriseTuiles.latitudeSouth) - demiH,
   );
-  final nordOuest = _versGeo(ouest, nord);
-  final sudEst = _versGeo(est, sud);
+  final nordOuest = versGeo(ouest, nord);
+  final sudEst = versGeo(est, sud);
   return LngLatBounds(
     longitudeWest: nordOuest.lon,
     longitudeEast: sudEst.lon,
@@ -132,7 +132,7 @@ const zoomRecadrageMax = 16.0;
   );
   // Le milieu des points va au milieu de la zone libre, pas de l'écran.
   final monde = _tailleTuile * math.pow(2, zoom);
-  final centre = _versGeo(
+  final centre = versGeo(
     (ouest + est) / 2 + (marges.right - marges.left) / 2 / monde,
     (nord + sud) / 2 + (marges.bottom - marges.top) / 2 / monde,
   );
@@ -156,7 +156,7 @@ const zoomRecadrageMax = 16.0;
   final (xa, ya) = (xMercator(a.centre.lon), yMercator(a.centre.lat));
   final (xb, yb) = (xMercator(b.centre.lon), yMercator(b.centre.lat));
   return (
-    centre: _versGeo(xa + (xb - xa) * part, ya + (yb - ya) * part),
+    centre: versGeo(xa + (xb - xa) * part, ya + (yb - ya) * part),
     zoom: zoom,
   );
 }
@@ -168,7 +168,8 @@ const zoomRecadrageMax = 16.0;
   return (milieu, milieu);
 }
 
-Geographic _versGeo(double x, double y) {
+/// Un point en fractions du monde (voir [xMercator]), en degrés.
+Geographic versGeo(double x, double y) {
   final n = math.pi * (1 - 2 * y);
   final lat = math.atan((math.exp(n) - math.exp(-n)) / 2) * 180 / math.pi;
   return Geographic(lon: x * 360 - 180, lat: lat);
