@@ -30,12 +30,27 @@ void main() {
     expect(_parcours(0).tout.toSet(), {_a, _coin, _b, _c});
   });
 
-  test('les abords : le chemin qui mène à l’étape courante', () {
-    expect(_parcours(1).abords, [_a, _coin, _b]);
-    expect(_parcours(2).abords, [_b, _c]);
+  test('un itinéraire qui s’arrête à la rue est prolongé jusqu’au pin', () {
+    const rue = (lat: 45.7699, lon: 4.8399);
+    const p = ParcoursSurCarte(
+      id: 'p',
+      courante: 0,
+      etapes: [
+        EtapeSurCarte(slug: 'a', titre: 'A', lieu: _a),
+        EtapeSurCarte(slug: 'b', titre: 'B', lieu: _b, trace: [_coin, rue]),
+      ],
+    );
+    expect(p.segments.single, [_a, _coin, rue, _b]);
   });
 
-  test('les abords de la première étape : le chemin qui en part', () {
-    expect(_parcours(0).abords, [_a, _coin, _b]);
+  test('recommencer n’est pas revenir en arrière', () {
+    ParcoursSurCarte p(int courante, {bool lue = false}) => ParcoursSurCarte(
+      id: 'p',
+      courante: courante,
+      etapes: [EtapeSurCarte(slug: 'a', titre: 'A', lieu: _a, lue: lue)],
+    );
+    expect(p(0).recommence(p(2, lue: true)), isTrue);
+    expect(p(0, lue: true).recommence(p(2, lue: true)), isFalse);
+    expect(p(1).recommence(p(0)), isFalse);
   });
 }

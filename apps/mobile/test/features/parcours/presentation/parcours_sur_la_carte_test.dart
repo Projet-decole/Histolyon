@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/db/app_database.dart';
 import 'package:mobile/core/carte_dessinee/lieu_en_ouverture.dart';
 import 'package:mobile/core/session/session_providers.dart';
+import 'package:mobile/core/trace/position_balade.dart';
 import 'package:mobile/features/carte/domain/parcours_sur_carte.dart';
 import 'package:mobile/features/carte/presentation/fond_carte.dart';
 import 'package:mobile/features/carte/presentation/pastille_epoque.dart';
@@ -170,6 +171,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Étape 2 sur 3').hitTestable(), findsOneWidget);
     expect(find.text('XIXe siècle').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('en route, le panneau dit où l’on va ; l’action revient à '
+      'l’arrivée (DEC-125)', (tester) async {
+    await ouvrirApp(tester, db);
+    await demarrer(tester);
+    // La carte, absente des tests, ferait avancer cette position.
+    final position = tester.widget<FondCarte>(find.byType(FondCarte)).position!;
+    position.value = const PositionBalade.posee(0);
+
+    // Depuis la liste, deux étapes plus loin.
+    await tester.tap(poignee);
+    await tester.pumpAndSettle();
+    await toucher(tester, find.text('La fontaine des Jacobins'));
+    expect(surCarte(tester)!.courante, 2);
+    expect(find.text('En route vers').hitTestable(), findsOneWidget);
+    expect(find.text('Lire l’histoire'), findsNothing);
+    expect(find.text('Étape 3 sur 3'), findsNothing);
+
+    position.value = const PositionBalade.posee(2);
+    await tester.pumpAndSettle();
+    expect(find.text('En route vers'), findsNothing);
+    expect(find.text('Étape 3 sur 3').hitTestable(), findsOneWidget);
+    expect(find.text('Lire l’histoire').hitTestable(), findsOneWidget);
+
+    // En arrière : la même chose.
+    tester.widget<FondCarte>(find.byType(FondCarte)).onEtape!(0);
+    await tester.pumpAndSettle();
+    expect(find.text('En route vers').hitTestable(), findsOneWidget);
   });
 
   testWidgets('la pastille d’époque ouvre le slider ; le retour Android rend '
